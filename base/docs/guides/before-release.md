@@ -33,6 +33,8 @@ The template ships with a placeholder brand. The rename
   `apple-icon.png`) and `web/public/` (`icon-192.png`, `icon-512.png` and any
   logo files) are the client's artwork. `web/src/app/manifest.ts` has the
   client's `name`, `short_name`, `theme_color` and `background_color`.
+  A logo is uploaded in Site settings: without one the header shows the starter's
+  own wordmark (`web/src/ui/header/default-logo.tsx`).
 - **Command:**
   ```bash
   curl -s  $SITE/manifest.webmanifest              # name / short_name / colors

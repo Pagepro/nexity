@@ -24,7 +24,9 @@ Two distinct things to rename — do them in this order:
    code: `studio/src/sanity/lib/seo-title.ts` (`FALLBACK_SITE_TITLE`, the default
    `<title>`), `studio/src/sanity/config.ts` (Studio title), `web/src/app/manifest.ts`
    and the styleguide (`web/src/app/(styleguide)/layout.tsx`,
-   `web/src/ui/styleguide/styleguide-nav.tsx`). Example copy (styleguide sample copy,
+   `web/src/ui/styleguide/styleguide-nav.tsx`) and the header's fallback wordmark
+   (`web/src/ui/header/default-logo.tsx`, shown until a logo is uploaded in Site settings:
+   replace the SVG or delete it and render the site title). Example copy (styleguide sample copy,
    schema example defaults in `studio/.../sections/{hero,faq}.ts` and
    `.../richText/blocks/callout.ts`, gallery fixtures) uses the fictional `Acme`:
    replace it with your own when you write real copy.
