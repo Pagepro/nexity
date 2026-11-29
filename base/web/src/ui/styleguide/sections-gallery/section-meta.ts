@@ -48,21 +48,6 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
       "cardStyle, linkStyle, pretitle, content, ctas, cards (size, icon, statLabel, statValue, title, description, link)",
     group: "Content",
   },
-  "integrations-grid": {
-    title: "Integrations grid",
-    description:
-      "Filterable grid of Integration documents with category tabs and a search box, plus an optional “View all” link. Tabs come from the picked integrations' categories.",
-    accepts:
-      "pretitle, content, allLabel, searchPlaceholder, emptyMessage, integrations (references), ctas",
-    group: "Content",
-  },
-  "impact-calculator": {
-    title: "Impact calculator",
-    description:
-      "Interactive ROI estimate: three hairline sliders (team size, deal size, cycle length) drive projected cycle reduction, pipeline recovered and payback. Copy is editable; the model lives in code.",
-    accepts: "pretitle, content, input labels, result labels, cta, note",
-    group: "Conversion",
-  },
   form: {
     title: "Form",
     description:
@@ -164,13 +149,6 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
     description:
       "The interactive grid of blog posts (search + pagination). Pure grid — heading/intro live on the listing page document.",
     accepts: "—  (data-driven grid)",
-    group: "Listings",
-  },
-  "podcast-listing": {
-    title: "Podcast listing",
-    description:
-      "The episode archive on the podcast page: topic chips, search, stacked rows with number, guest, topic and duration, pagination. Pure list — the show's hero and the latest episode live on the podcast page document.",
-    accepts: "—  (data-driven list)",
     group: "Listings",
   },
   "case-studies-listing": {

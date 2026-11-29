@@ -7,7 +7,7 @@ for domain vocabulary see [`CONCEPTS.md`](../CONCEPTS.md).
 All counts are verified against the codebase (`studio/src/sanity/schemaTypes/` and
 `web/src/ui/`). When sections or content types are added, update this file.
 
-## 🧱 Page builder — 23 ready-made content blocks
+## 🧱 Page builder — 20 ready-made content blocks
 
 Editors compose any page by stacking and reordering blocks — no developer needed.
 Every block also has shared options: show/hide, color theme, top/bottom dividers, and an
@@ -26,8 +26,6 @@ Dark, the transparent header on top of it switches to light text automatically.
 | **Split sections** | Alternating text/image rows (image side flips automatically), or full-width text rows; optional outcome badge, before/after comparison cards, titled checklist, “example insight” callout, proof point and in-page anchor |
 | **Stats** | Headline stats tiles (value + label), up to 4 — as a grid beside a heading, or a single divided band (left or centred) |
 | **Form** | Lead band: copy and checklist beside a form (name, work email, company, team size, message); validated, honeypot-protected, emailed via Resend. Two types that look the same: **Contact** shows a thank-you line, **Gated content** swaps the form for a Gated resource (thank-you copy and files to download) |
-| **Impact calculator** | Interactive ROI estimate: team size, deal size and cycle length drive projected cycle reduction, pipeline recovered and payback |
-| **Integrations grid** | Filterable grid of integrations (category tabs + search) from a reusable integrations library — shows every integration automatically or a hand-picked list |
 | **CTA banner** | Promotional card with buttons, background image, product screenshot |
 | **Testimonials** | Curated customer quotes pulled from a reusable quote library — a card carousel, or one large featured quote |
 | **Trust badges** | A thin row of icon + label claims (SOC 2, GDPR, SSO, uptime) |
@@ -37,23 +35,18 @@ Dark, the transparent header on top of it switches to light text automatically.
 | **Newsletter** | Email-signup band with social-proof line — as a card, or a centred closing CTA with extra buttons beside the form |
 | **Blog listing** | Auto-updating blog grid; editor just sets posts per page |
 | **Case studies listing** | Auto-updating case-study grid; editor just sets items per page |
-| **Podcast listing** | Auto-updating episode archive with topic filter and search; editor just sets episodes per page |
 | **Text block** | Simple rich text + CTA buttons, left-aligned or centred (e.g. a closing call to action) |
 | **Content section** | Long-form prose for legal pages and articles |
 | **Shared section** | Inserts a reusable block bundle (see below) |
 
-## 📝 Content types editors manage (16)
+## 📝 Content types editors manage (13)
 
 - **Pages** — any marketing page (home, about, pricing…) built from the blocks above
 - **Blog** — posts with category, cover image, author, excerpt; plus a configurable
   listing page with a featured-post pin
 - **Case studies** — client logo, industry, headline metrics, testimonial, full story;
   plus their own listing page
-- **Podcast** — episodes with number, season, topic, guest (from the Authors library),
-  summary, chapters, show notes, transcript and per-platform links; plus the podcast page
-  (show name, promise, host, cover art, where to listen, pinned latest episode) with a
-  searchable, topic-filtered archive
-- **Reusable libraries** — authors (bylines), testimonials and integrations, written once, reused everywhere
+- **Reusable libraries** — authors (bylines) and testimonials, written once, reused everywhere
 - **Gated resources** — thank-you copy and files (e-books, reports) that a gated Form unlocks after a
   submit; the page never carries them, though the files stay public to anyone with their link
 - **Shared sections** — author a bundle of blocks once, reference it on many pages;
@@ -83,7 +76,7 @@ Dark, the transparent header on top of it switches to light text automatically.
   ever see published content
 - **Instant publishing** — publishing refreshes just the affected pages automatically;
   no rebuild, no developer involved
-- **Sections gallery / styleguide** — a visual catalog of all 23 blocks with sample
+- **Sections gallery / styleguide** — a visual catalog of all 20 blocks with sample
   content and a "used on N pages" badge, plus brand color/typography galleries
 - **SEO guardrails built into the editor** — character counters (60 for titles, 160
   for descriptions), live Google-result preview, protected slugs on fixed-URL pages
@@ -112,7 +105,7 @@ Dark, the transparent header on top of it switches to light text automatically.
   social profiles) and the default page type per content type in Site settings →
   Structured Data, and can override the page type on any page
 - **AEO (Answer Engine Optimization): `llms.txt`** — the site publishes an
-  AI-crawler-friendly index of every public page, post, case study and episode (name,
+  AI-crawler-friendly index of every public page, post and case study (name,
   one-line summary from Site settings, a short description per item), so AI answer
   engines (ChatGPT, Perplexity, Google AI Overviews) can accurately represent the
   brand when users ask questions. It is built from the CMS, so it stays current with
@@ -121,11 +114,9 @@ Dark, the transparent header on top of it switches to light text automatically.
   `/blog/my-post.md`, the homepage is `/index.md`), or ask for `text/markdown`, and the
   site answers with a clean text version of the same page: headings, copy, prices,
   FAQs, tables and links, with images described by their alt text. Listing pages
-  (`/blog.md`, `/case-studies.md`, `/podcast.md`) hold every item in one file. The
+  (`/blog.md`, `/case-studies.md`) hold every item in one file. The
   Markdown versions are announced in each page's head and kept out of Google's index,
-  so they never compete with the real pages. Blog posts, case studies and podcast
-  episodes also get a **"Copy as Markdown"** button, so a reader can paste the page into
-  an AI chat. Every block above has a Markdown version, so nothing an editor adds is
+  so they never compete with the real pages. Every block above has a Markdown version, so nothing an editor adds is
   left out.
 - **GDPR cookie consent** — themed banner and preferences dialog site-wide
 - **Google Tag Manager** — activates via a single configuration value, no code changes

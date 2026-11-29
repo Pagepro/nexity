@@ -37,11 +37,11 @@ describe("isSelfOrDescendant", () => {
 });
 
 describe("findActivePath", () => {
-  const MENU = ["/", "/features", "/blog", "/podcast", "/case-studies", "/pricing"];
+  const MENU = ["/", "/features", "/blog", "/case-studies", "/pricing"];
 
   it("gives a detail page to its listing", () => {
     assert.equal(findActivePath(MENU, "/blog/what-500-b2b-sales-teams-told-us"), "/blog");
-    assert.equal(findActivePath(MENU, "/podcast/why-champions-go-dark"), "/podcast");
+    assert.equal(findActivePath(MENU, "/case-studies/northwind"), "/case-studies");
     assert.equal(findActivePath(MENU, "/case-studies/nanodea-win-rate"), "/case-studies");
   });
 

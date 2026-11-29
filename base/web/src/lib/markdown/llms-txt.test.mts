@@ -43,7 +43,6 @@ test("llms.txt: title, summary, groups, Markdown links and descriptions", () => 
         },
       ],
       caseStudies: [],
-      episodes: null,
     },
     urlFor,
   );

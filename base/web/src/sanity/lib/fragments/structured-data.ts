@@ -38,9 +38,7 @@ export const SITE_STRUCTURED_DATA_FRAGMENT = `
       post,
       caseStudy,
       blogListingPage,
-      caseStudiesListingPage,
-      podcastListingPage,
-      podcastEpisode
+      caseStudiesListingPage
     }
   }
 `;

@@ -38,8 +38,8 @@ Also on setup (not a rename, but "change first"):
 - **First content** — on an empty dataset every route shows the Next steps screen
   (`web/src/ui/getting-started/`, gated by `getSetupStatus()` in the frontend layout).
   There is no sample content: create and publish Site settings, Header, Footer and a page with
-  the slug `/` in the Studio (`/admin`), then the listing pages (Blog, Case studies,
-  Podcast) you need; their routes 404 until they exist. The Sections Gallery needs
+  the slug `/` in the Studio (`/admin`), then the listing pages (Blog, Case studies)
+  you need; their routes 404 until they exist. The Sections Gallery needs
   no content (its fixtures use local placeholder images).
 - **Keep it installable** — `.github/workflows/validate-template.yml` runs Sanity's
   template validator (the check `sanity init --template` runs). Every workspace package

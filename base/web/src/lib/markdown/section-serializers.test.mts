@@ -69,19 +69,12 @@ test("fixtures: the text a visitor sees is in the Markdown", () => {
       "| Price | $49 /mo | $249 /mo | Custom |",
       "Available as an add-on (Add-on)",
     ],
-    "impact-calculator": [
-      "[Interactive calculator",
-      "Sales team size: 40 reps",
-      "~1 month",
-    ],
-    "integrations-grid": ["**CRM**: Salesforce, HubSpot"],
     testimonials: ["— Maya Chen, Head of Marketing, Northwind"],
     "logos-carousel": ["Logos: Partner logo 1"],
     "trust-badges": ["- SOC 2 Type II"],
     stats: ["- **99.99%** Uptime across all regions"],
     form: ["[Contact form; fields: Full name"],
     "blog-listing": ["## Latest articles", "[All articles](https://example.com/blog)"],
-    "podcast-listing": ["## Every conversation, by topic."],
     "shared-section-ref": ["## One bundle, every page"],
   };
 

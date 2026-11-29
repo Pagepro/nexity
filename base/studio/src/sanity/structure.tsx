@@ -45,28 +45,12 @@ export const structure = structureTool({
               slugPrefix: "/case-studies",
             }),
           ),
-        S.divider().title("Podcast"),
-        createSingletonWithPreview(S, {
-          id: "podcastListingPage",
-          previewSlug: "/podcast",
-        }),
-        S.listItem()
-          .title("Episodes")
-          .schemaType("podcast-episode")
-          .child(
-            createDocumentListWithSlugPrefix(S, {
-              title: "Episodes",
-              type: "podcast-episode",
-              slugPrefix: "/podcast",
-            }),
-          ),
         S.divider().title("Sections"),
         S.documentTypeListItem("global-section").title("Global Sections"),
         S.documentTypeListItem("shared-section").title("Shared Sections"),
         S.divider().title("Collections"),
         S.documentTypeListItem("testimonial").title("Testimonials"),
         S.documentTypeListItem("author").title("Authors"),
-        S.documentTypeListItem("integration").title("Integrations"),
         S.documentTypeListItem("gated-resource").title("Gated resources"),
         S.divider().title("Configuration"),
         S.listItem().singleton("header"),
