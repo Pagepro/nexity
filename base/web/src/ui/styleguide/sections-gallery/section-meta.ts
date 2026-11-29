@@ -66,8 +66,8 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
   "feature-grid": {
     title: "Feature grid",
     description:
-      "A 3-up grid of framed cards — eyebrow, headline and image. Each card is written by hand or picked from a Case study document (title, category, date and image pulled in; links to it). Use for capabilities or case-study highlights.",
-    accepts: "pretitle, content, cards[] (card | case-study reference)",
+      "Eyebrow, headline and image per item, as a 3-up grid of framed cards or as rows with the text beside the image. Each item is written by hand or picked from a Case study document (title, category, date and image pulled in; links to it). Use for capabilities or case-study highlights.",
+    accepts: "layout, pretitle, content, cards[] (card | case-study reference)",
     group: "Content",
   },
   "split-sections": {
@@ -95,8 +95,8 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
   faq: {
     title: "FAQ",
     description:
-      "An accordion of question/answer pairs. Use to address common objections near the bottom of a page.",
-    accepts: "pretitle, content, items[] (question, answer)",
+      "Question/answer pairs as a two-column list or an accordion. Use to address common objections near the bottom of a page.",
+    accepts: "layout, pretitle, content, ctas, items[] (question, answer)",
     group: "Content",
   },
   testimonials: {
@@ -117,8 +117,8 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
   "cta-banner": {
     title: "CTA banner",
     description:
-      "A bold conversion banner with heading, copy, CTAs and an optional image. Use to drive a single action.",
-    accepts: "content, ctas, image",
+      "A conversion banner with heading, copy, CTAs and an optional image, as a framed card or a full-width band. Use to drive a single action.",
+    accepts: "layout, content, ctas, backgroundImage, image",
     group: "Conversion",
   },
   newsletter: {

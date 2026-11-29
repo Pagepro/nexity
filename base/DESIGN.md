@@ -200,6 +200,13 @@ sections 6rem.
 **Breakpoints.** Tailwind's defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280)
 plus `3xl` 1440px. Mobile first; every grid collapses to one column on a phone.
 
+**Layout options.** A section whose arrangement changes from project to project
+has a `layout` field under Section options, and the first value is the default:
+Feature grid (`grid`, `rows`), CTA banner (`card`, `band`), FAQ (`list`,
+`accordion`), plus Hero, Stats, Testimonials and Newsletter. When a project needs
+another arrangement of the same content, add a value to that field instead of
+restyling the default or copying the section.
+
 **Header.** Fixed and transparent over the first section; `<main>` pads the top
 by `--header-height`, and a first-module hero cancels that padding to bleed
 under the bar.

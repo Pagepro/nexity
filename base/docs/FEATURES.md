@@ -20,18 +20,18 @@ Dark, the transparent header on top of it switches to light text automatically.
 |---|---|
 | **Hero** | Page-top banner: headline, intro, CTA buttons, background or product image, optional “trusted by” logo row; two layout styles |
 | **Feature block** | Rich text + buttons with up to 3 images in three layout variants |
-| **Feature grid** | Grid of cards with eyebrow label, headline, image and optional link — each card written by hand or picked from a case study (case-study highlights) |
+| **Feature grid** | Cards with eyebrow label, headline, image and optional link, each written by hand or picked from a case study (case-study highlights); as a grid of up to 3 per row, or as rows with the text beside the image |
 | **Bento grid** | Capability overview: wide + regular cards with icon, optional stat, title, description and link (corner arrow or “See how ↓” label, incl. in-page anchors); framed, plain or compact icon-beside-text cards, plus an optional row of links |
 | **Logos carousel** | Auto-scrolling customer/partner logo strip with adjustable speed |
 | **Split sections** | Alternating text/image rows (image side flips automatically), or full-width text rows; optional outcome badge, before/after comparison cards, titled checklist, “example insight” callout, proof point and in-page anchor |
 | **Stats** | Headline stats tiles (value + label), up to 4 — as a grid beside a heading, or a single divided band (left or centred) |
 | **Form** | Lead band: copy and checklist beside a form (name, work email, company, team size, message); validated, honeypot-protected, emailed via Resend. Two types that look the same: **Contact** shows a thank-you line, **Gated content** swaps the form for a Gated resource (thank-you copy and files to download) |
-| **CTA banner** | Promotional card with buttons, background image, product screenshot |
+| **CTA banner** | Promotional card with buttons, background image and product screenshot, or a full-width band with centred copy and buttons |
 | **Testimonials** | Curated customer quotes pulled from a reusable quote library — a card carousel, or one large featured quote |
 | **Trust badges** | A thin row of icon + label claims (SOC 2, GDPR, SSO, uptime) |
 | **Pricing** | 1–4 plan cards with monthly/yearly toggle, "Most popular" badge, feature checklist |
 | **Comparison table** | Plan-comparison or “us vs alternatives” matrix (check/X/partial/text/add-on cells, optional prices and categories, tooltips, footnote) |
-| **FAQ** | Two-column Q&A list with optional buttons |
+| **FAQ** | Q&A with optional buttons: a two-column list with every answer visible, or an accordion with one answer open at a time |
 | **Newsletter** | Email-signup band with social-proof line — as a card, or a centred closing CTA with extra buttons beside the form |
 | **Blog listing** | Auto-updating blog grid; editor just sets posts per page |
 | **Case studies listing** | Auto-updating case-study grid; editor just sets items per page |

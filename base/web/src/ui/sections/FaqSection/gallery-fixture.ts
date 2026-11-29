@@ -3,6 +3,7 @@ import type { ExtractSectionProps } from "@/types/sections";
 export const faqFixture = {
   _type: "faq",
   _key: "gallery-fixture-faq",
+  layout: "list",
   pretitle: "Frequently asked questions",
   content: [
     {

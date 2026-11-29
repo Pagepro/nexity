@@ -68,8 +68,8 @@ Versions are the minimums in each starter's `package.json`; both starters use th
 
 | Entry | What you get | How to start |
 |---|---|---|
-| [`base/`](base/) | Unbranded foundation. Same features as Meridian, neutral look (default Tailwind palette, Inter). Starts on an empty dataset and shows a **Next steps** screen until you add the first content. | `npm create sanity@latest -- --template Pagepro/nexity/base` |
-| [`theme-meridian/`](theme-meridian/) | Demo site for Meridian, a fictional B2B brand: full design, product mocks and seed content. | `npm create sanity@latest -- --template Pagepro/nexity/theme-meridian`, then `pnpm seed` |
+| [`base/`](base/) | Unbranded foundation: the parts most projects use, in a neutral look (default Tailwind palette, Inter). Starts on an empty dataset and shows a **Next steps** screen until you add the first content. | `npm create sanity@latest -- --template Pagepro/nexity/base` |
+| [`theme-meridian/`](theme-meridian/) | Demo site for Meridian, a fictional B2B brand: everything in base plus a podcast, an integrations library, an impact calculator and a "Copy as Markdown" button, with full design, product mocks and seed content. | `npm create sanity@latest -- --template Pagepro/nexity/theme-meridian`, then `pnpm seed` |
 | [`.agents/`](.agents/) | The agent layer: skills and read-only agents for setting up a project, creating sections, fixing links, writing alt texts and auditing Sanity use. | Already in every project made from a starter; `pnpm agent:doctor` checks it (see [Agent layer](#agent-layer)) |
 | Marketing skills | Audits and content skills for any site and any CMS, read-only by default. | `/plugin marketplace add Pagepro/nexity`, then `/plugin install nexity-marketing-skills@nexity`. Start from [`MARKETING-SKILLS-README.md`](MARKETING-SKILLS-README.md) |
 
@@ -91,14 +91,14 @@ Each starter has its own `README.md` and `docs/` with setup details, environment
 
 ## Features
 
-Both starters have the same features. They differ only in look and seed content. The full list for editors and marketers is in each starter's `docs/FEATURES.md`.
+Both starters share the features below. Meridian adds its own look, seed content and a few extras (marked *Meridian only*). The full list for editors and marketers is in each starter's `docs/FEATURES.md`.
 
 - **Page builder**: about two dozen ready-made blocks (hero, feature grids, bento grid, split sections, stats, pricing, comparison table, testimonials, FAQ, contact form, CTA, listings and more). Each block has shared options: visibility, light/dark theme, dividers and an anchor ID.
-- **Content types**: pages, blog, case studies, podcast episodes, reusable libraries (authors, testimonials, integrations), shared sections, global sections injected across URL areas, header, footer and site settings.
+- **Content types**: pages, blog, case studies, reusable libraries (authors, testimonials), shared sections, global sections injected across URL areas, header, footer and site settings. *Meridian only*: podcast episodes and an integrations library.
 - **Editing**: Studio at `/admin` on the same domain, click-to-edit visual preview, live draft preview, tag-based revalidation on publish (no rebuilds), and a Sections Gallery with sample content for every block.
 - **Redirects and rewrites** managed in the CMS, live about two minutes after publishing, with patterns, query-string passthrough and loop protection.
 - **SEO**: per-page title, description, share image, noindex/nofollow, canonical and hreflang; generated share images; XML sitemap; `robots.txt` with a single `IS_INDEXABLE` launch switch; schema.org JSON-LD; pre-launch GROQ checks for missing or out-of-range titles and descriptions (`docs/guides/before-release.md`).
-- **Content for AI agents**: `llms.txt`, and every page as Markdown (add `.md` to any URL).
+- **Content for AI agents**: `llms.txt`, and every page as Markdown (add `.md` to any URL). *Meridian only*: a "Copy as Markdown" button on posts, case studies and episodes.
 - **Site basics**: GDPR cookie consent (c15t), Google Tag Manager by env var, a contact form sent through Resend, image optimization through the Sanity CDN, a PWA manifest.
 - **Infrastructure as code**: `sanity.blueprint.ts` sets up CORS origins and the revalidation webhook from env vars.
 - **Tooling**: TypeScript, Sanity TypeGen, Zod-validated env vars, Oxlint and Oxfmt.

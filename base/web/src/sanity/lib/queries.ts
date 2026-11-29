@@ -103,6 +103,7 @@ const SECTION_BRANCHES_QUERY = `
     }
   },
   _type == 'feature-grid' => {
+    layout,
     pretitle,
     content[] {
       ${RICHTEXT_QUERY}
@@ -236,6 +237,7 @@ const SECTION_BRANCHES_QUERY = `
     }
   },
   _type == 'cta-banner' => {
+    layout,
     content[] {
       ${RICHTEXT_QUERY}
     },
@@ -337,6 +339,7 @@ const SECTION_BRANCHES_QUERY = `
     footnote
   },
   _type == 'faq' => {
+    layout,
     pretitle,
     content[] {
       ${RICHTEXT_QUERY}
