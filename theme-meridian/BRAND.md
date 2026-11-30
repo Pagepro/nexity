@@ -163,11 +163,48 @@ numbers, says what they mean, and moves on.
 
 **Open decisions**
 
-- Pricing tiers beyond what the Pricing section shows.
 - Whether the podcast has its own player or links out (decided per surface).
-- **Team count disagrees between surfaces:** the homepage seed says "200+ revenue
-  teams" / "200+ mid-market teams", the Features page "2,400+". Pick one and align
-  both before adding a new surface that quotes it.
+
+**Canon**
+
+These facts are stated on more than one page. Every page, fixture and seed file
+gives the same value. `/pricing` is the source of truth for plans, the case study
+for a customer's numbers. Change a value here first, then everywhere it appears
+(`git grep` the old value, and search the dataset).
+
+- **Plans.** Starter $49/mo ($39 billed annually), 3 seats, win/loss reporting,
+  single-touch attribution, 5 dashboards, 90-day history. Growth $249/mo ($199),
+  10 seats, multi-touch attribution, pipeline influence and forecasting, alerts in
+  Slack, warehouse sync. Enterprise custom, unlimited seats, custom attribution,
+  SSO/SAML and SCIM, US or EU data residency, dedicated CSM, 99.9% uptime SLA.
+  Annual billing saves 20%. SOC 2 Type II is on every plan.
+- **Trial.** Starter and Growth have a 14-day free trial, no credit card.
+  Enterprise gets a tailored proof of concept.
+- **CRMs.** Salesforce, HubSpot and Pipedrive on every plan.
+- **Scale.** 2,400+ revenue teams are customers. "200+ mid-market customers in
+  the US and UK, 2023–2025" is the sample behind the homepage averages (43% win
+  rate, 2.4× pipeline from content, 11 days faster cycle, 94.5% retention). No
+  single customer reuses those four numbers as its own result.
+- **Time to value.** Connecting the CRM takes under 30 minutes. The first
+  win/loss report arrives within 24 hours. Full onboarding takes a few days.
+- **Churn signal.** At-risk accounts are flagged 21 days before renewal on
+  average. "21 days" is never the length of the silence that triggers the flag.
+- **Customers.** Nanodea: Sarah Mitchell, VP of Sales; Rachel Moreno, CRO; win
+  rate 38% to 54% (42%). Finmo: Dana Whitfield, CRO; cycle 47 to 32 days (32%).
+  Clearpath: Priya Raman, Head of Marketing; attributed pipeline 2× in 90 days.
+  Orionbo: Marcus Bell, VP Customer Success; Priya Natarajan, VP Marketing;
+  Michael Vidga, Head of Demand Generation. Starlight: Lena Hartmann, RevOps
+  Lead; win rate +37%. Geoaura: James Okafor, Head of Marketing; revenue +31%
+  quarter over quarter. Buzzsnap: Tom Okafor, Head of Sales. Revahub: Hannah
+  Lindqvist, VP Finance. Dashstar: David Kim, Content Lead; Ingrid Halvorsen, VP
+  Revenue Operations; the $680K ROI calculator is Dashstar's.
+- **Meridian staff.** Mark Richards, Head of Revenue Research and podcast host;
+  Priya Nair, Principal Analyst; Sarah Chen, VP of Sales Strategy; Marcus Webb,
+  Content Lead; Marcus Johnson and Emily Rodriguez, account executives. One
+  person holds one job at one company.
+- **Podcast.** The Deal Record: every other Tuesday, about 35 minutes. Episode
+  dates are Tuesdays. Its email list (1,900+) is separate from the weekly
+  Thursday newsletter (4,200+).
 
 ## The invented world
 
@@ -180,6 +217,18 @@ Binding for all copy, fixtures and seed data:
 
 New content reuses these or adds names in the same register. Never a real company,
 never a real person.
+
+**Real on purpose.** Two things on the demo site are not part of the fiction, and
+an audit must not report them as contradictions or try to "fix" them:
+
+- On the live demo (meridian.nexity.build) the Privacy Policy names Pagepro
+  sp. z o.o. as data controller and refers to pagepro.co. Pagepro operates the
+  demo site, so the legal page is Pagepro's own. The seed archive carries a
+  version without those details (see `seed/README.md`).
+- Links with no destination yet (Documentation, Academy, Changelog) are `#`.
+  Footer social links point at the network's home page (`https://x.com`), never
+  at an account: the footer picks the icon from the domain, and a `#` there hides
+  the link.
 
 ## Evidence on hand
 
