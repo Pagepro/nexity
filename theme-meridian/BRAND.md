@@ -94,7 +94,7 @@ numbers, says what they mean, and moves on.
 | Write | Not |
 |---|---|
 | See why you lost the Acme renewal, two weeks before it closed. | Unlock powerful AI-driven insights into your revenue. |
-| Connect Cumulo and get your first win/loss report in under 24 hours. | Seamless integrations that empower your team! |
+| Connect Salesforce and get your first win/loss report in under 24 hours. | Seamless integrations that empower your team! |
 | Three of your top ten assets have never touched a closed deal. | Revolutionize your content strategy. |
 
 **Vocabulary**
@@ -150,12 +150,16 @@ numbers, says what they mean, and moves on.
 
 - Capabilities named on the site: Win/Loss Intelligence, Content Attribution,
   Conversation Intelligence, Pipeline Signals, Revenue Dashboards, Integrations
-  (40+ connectors: Cumulo, Harborline, Relay, Vista Meet, Frostbase, Quarrystack, Lenswise,
-  Outpost Mail, Foliobase, Porchlight …). Personas: Sales, Marketing, RevOps.
-- The connectors are invented like everything else: Cumulo and Harborline are the
-  CRMs, Relay and Parley the chat tools, Vista Meet the video calls, Callwell the
-  call recorder, Frostbase, Quarrystack and Basalt the warehouses, Tributary the
-  event pipeline. Never name a real vendor or use its logo.
+  (40+ connectors: Salesforce, HubSpot, Pipedrive, Slack, Zoom, Microsoft Teams,
+  Gong, Snowflake, BigQuery, Segment, Marketo, Intercom …). Personas: Sales,
+  Marketing, RevOps.
+- The connectors are real tools, named and shown with their logos: a buyer
+  recognises them, and the logos carry the integrations design. They are the one
+  exception to the invented world. Name a tool only as something Meridian
+  connects to, never as a customer, a partner or a source of a quote or a number.
+  The product mocks (`tools/product-mocks/`) and the Sections Gallery fixtures
+  still show invented connectors (Cumulo, Harborline, Relay …) from before this
+  rule. They are not wrong, and nobody has redrawn them yet.
 - Trust claims used: SOC 2 Type II, GDPR ready, SSO/SAML, 99.9% uptime. The last
   two are Enterprise only and carry "(Enterprise)" wherever no plan is named.
 - Scale claims used (Features page): 2,400+ revenue teams, $4.2B pipeline
@@ -165,9 +169,6 @@ numbers, says what they mean, and moves on.
 **Open decisions**
 
 - Whether the podcast has its own player or links out (decided per surface).
-- Connector names. The rule above says invented vendors, but the demo dataset
-  and the seed still name real ones (Salesforce, HubSpot, Slack …), and the canon
-  below records what the site says today. Renaming them is not done yet.
 
 **Canon**
 
@@ -228,12 +229,15 @@ Binding for all copy, fixtures and seed data:
 - **Customers:** Dana Whitfield, CRO at Finmo, and the testimonial authors in Sanity.
 - **Logo row:** Orionbo, Revahub, Starlight, Buzzsnap, Dashstar.
 
-New content reuses these or adds names in the same register. Never a real company,
-never a real person.
+New content reuses these or adds names in the same register. Never a real company
+as a customer, never a real person. The only real names are the integrations
+(see Product facts).
 
-**Real on purpose.** Three things on the demo site are deliberate, and an audit
+**Real on purpose.** Four things on the demo site are deliberate, and an audit
 must not report them as contradictions or try to "fix" them:
 
+- Integrations name real tools (Salesforce, HubSpot, Slack …) and use their
+  logos. Customers, people, quotes and numbers stay invented.
 - On the live demo (meridian.nexity.build) the Privacy Policy names Pagepro
   sp. z o.o. as data controller and refers to pagepro.co. Pagepro operates the
   demo site, so the legal page is Pagepro's own. The seed archive carries a
