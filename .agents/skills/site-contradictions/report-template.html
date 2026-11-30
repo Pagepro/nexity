@@ -15,6 +15,7 @@
   --fg:#fafafa; --muted:#a1a1a1; --faint:#8a8a8a;
   --border:rgba(255,255,255,.1); --input:rgba(255,255,255,.15); --ring:#737373;
   --destructive:#ff6467; --destructive-soft:rgba(255,100,103,.14);
+  --positive:#05df72; --positive-soft:rgba(5,223,114,.13);
   --heading:"Libre Caslon Text",Georgia,"Times New Roman",serif;
   --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -231,10 +232,33 @@ details.sources[open] summary::after{content:"Hide"}
 .vals li a.fact:hover{text-decoration:underline}
 .vals .where{font:400 12px/1.5 var(--mono);color:var(--faint)}
 
+/* ---------- 2026-11-30: the clean run (no contradictions) ---------- */
+/* Two blocks are marked data-when. The skill deletes the one that does not apply; these rules hide it if it stays. */
+.sheet:has(#claims .gap) [data-when="clean"]{display:none}
+.sheet:not(:has(#claims .gap)) [data-when="found"]{display:none}
+.okmark{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--positive-soft);color:var(--positive)}
+.okmark svg{width:16px;height:16px}
+.figures .v.ok{display:flex;align-items:center;gap:10px;color:var(--positive)}
+.figures .l .delta{display:block;margin-top:2px;color:var(--faint)}
+.figures .l .delta:empty{display:none}
+.verdict{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.verdict .okmark{margin-top:2px}
+.brief.clean{padding-bottom:8px}
+.brief.clean .brief-list{margin-top:20px}
+.brief-list .n{font:400 18px/1.45 var(--heading);color:var(--muted)}
+.brief-list .t{color:var(--muted)}
+.brief-list .t a{color:var(--fg)}
+.none{display:flex;gap:14px;align-items:flex-start;margin:24px 0 0;max-width:68ch}
+.none p{margin:0;color:var(--muted)}
+.none p + p{margin-top:4px}
+@media (max-width: 920px){
+  .verdict{grid-template-columns:36px minmax(0,1fr);gap:8px}
+}
+
 /* ---------- print: light, no chrome ---------- */
 @media print{
   a.fact.is-conflict{background:#fde6e7;box-shadow:0 0 0 2px #fde6e7}
-  :root{color-scheme:light;--bg:#fff;--card:#f5f5f5;--secondary:#f5f5f5;--fg:#0a0a0a;--muted:#404040;--faint:#5c5c5c;--border:#e5e5e5;--input:#d4d4d4;--destructive:#c70036;--destructive-soft:#fde6e7}
+  :root{color-scheme:light;--bg:#fff;--card:#f5f5f5;--secondary:#f5f5f5;--fg:#0a0a0a;--muted:#404040;--faint:#5c5c5c;--border:#e5e5e5;--input:#d4d4d4;--destructive:#c70036;--destructive-soft:#fde6e7;--positive:#008236;--positive-soft:#dcfce7}
   .topbar,.sidenav{display:none}
   .app{display:block}
   .main{padding:0}
@@ -273,10 +297,12 @@ details.sources[open] summary::after{content:"Hide"}
       <div class="figures">
         <a href="#evidence"><span class="v">{{PAGE_COUNT}}</span><span class="l">pages read</span></a>
         <a href="#evidence"><span class="v">{{FACT_COUNT}}</span><span class="l">claims collected</span></a>
-        <a href="#claims"><span class="v">{{CONTRADICTION_COUNT}}</span><span class="l">contradictions</span></a>
+        <a href="#claims"><span class="v">{{CONTRADICTION_COUNT}}</span><span class="l">contradictions<span class="delta"><!-- SLOT:SINCE_LAST_RUN — only when an earlier report for this site exists: what changed since it, as plain text.
+               Pattern: 15 closed since 3 Nov  ·  or: 3 closed, 2 new since 3 Nov. No earlier report: leave the span empty. --></span></span></a>
         <a href="#gaps"><span class="v">{{QUESTION_COUNT}}</span><span class="l">open questions</span></a>
       </div>
-      <div class="brief">
+      <!-- WHEN:FOUND — keep this card when there is at least one contradiction. On a clean run delete it. -->
+      <div class="brief" data-when="found">
         <h2>Fix these first</h2>
         <p class="brief-lede">The contradictions a buyer is most likely to notice. Each one links to both quotes and to the fix or the question.</p>
         <ol class="brief-list">
@@ -285,18 +311,36 @@ details.sources[open] summary::after{content:"Hide"}
           <li><a class="xref" href="#c1">C1</a><span>Starter price: $499 a month on the homepage, $49 a month on /pricing.</span></li> -->
         </ol>
       </div>
+      <!-- WHEN:CLEAN — keep this card when there are no contradictions. Otherwise delete it. The heading and the sentence stay as written. -->
+      <div class="brief clean" data-when="clean">
+        <div class="verdict">
+          <span class="okmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10"/></svg></span>
+          <div>
+            <h2>Your site agrees with itself</h2>
+            <p class="brief-lede">{{FACT_COUNT}} claims on {{PAGE_COUNT}} pages, and no fact is stated in two ways that can't both be true.</p>
+          </div>
+        </div>
+        <ul class="brief-list">
+          <!-- SLOT:CLEAN_NEXT — what is left to do, one row per count that is not zero, in this order. Singular when the count is 1.
+               No stale or tension rows and no questions: only the last row stays. Pattern:
+          <li><span class="n">9</span><span class="t"><a href="#findings">softer findings</a> to check before your next edit: 1 stale, 8 in tension</span></li>
+          <li><span class="n">7</span><span class="t"><a href="#gaps">questions</a> for the people who own the facts</span></li>
+          <li><span class="n">41</span><span class="t"><a href="#findings">facts</a> that read the same on every page. You can safely repeat them.</span></li> -->
+        </ul>
+      </div>
     </div>
 
     <section id="claims">
       <h2>Contradictions</h2>
-      <div class="helper"><div>Your site gives two or more different values for the same fact, and they can't all be true. Each one shows:
+      <!-- WHEN:FOUND — the guide and the list. On a clean run delete both. -->
+      <div class="helper" data-when="found"><div>Your site gives two or more different values for the same fact, and they can't all be true. Each one shows:
         <ul>
           <li>the exact quote and the page it's on, for every value</li>
           <li>why it matters</li>
           <li>a fix, if your source-of-truth page settles it</li>
           <li>or a question for whoever owns the fact, if nothing does</li>
         </ul></div></div>
-      <div class="gapgroup">
+      <div class="gapgroup" data-when="found">
         <!-- SLOT:CONTRADICTIONS — one .gap per contradiction, C1.. by severity. Title ends in one
              full stop. Severity tag: high uses .tag, medium and low use .tag soft. Values link to
              evidence rows. Pattern:
@@ -306,6 +350,13 @@ details.sources[open] summary::after{content:"Hide"}
             <li><a class="fact" href="#e20">"$49/mo"</a><span class="where">/pricing</span></li>
           </ul></div>
           <p class="why">Fix: /pricing is the canonical page, so change the homepage to $49/mo. Or: Question 3.</p></div> -->
+      </div>
+      <!-- WHEN:CLEAN — keep this when there are no contradictions. Otherwise delete it. Never write "none" as a .gap row. -->
+      <div class="none" data-when="clean">
+        <span class="okmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10"/></svg></span>
+        <div><p><strong>None on this run.</strong></p>
+          <p><!-- SLOT:CLEAN_COVERAGE — one sentence naming the kinds of facts that were compared and agree, most important first. Pattern:
+          Prices, seats, plan contents, the trial, customer counts, named results and people's roles each have one value on every page that states them. --></p></div>
       </div>
     </section>
 
@@ -474,6 +525,10 @@ details.sources[open] summary::after{content:"Hide"}
   }
   [].forEach.call(document.querySelectorAll('#claims .gap .why, #gaps .gap .why'),linkify);
 
+  /* a clean run: the zero in the masthead turns positive */
+  var zero=document.querySelector('.figures a[href="#claims"] .v');
+  if(zero&&zero.textContent.trim()==='0'){zero.classList.add('ok');var ok=document.createElement('span');ok.className='okmark';ok.setAttribute('aria-hidden','true');ok.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10"/></svg>';zero.appendChild(document.createTextNode(' '));zero.appendChild(ok);}
+
   /* trust status of every evidence row: conflict (tag or a conflict row cites it), tension, unverified */
   var status={};
   function mark(id,kind){if(!status[id])status[id]={kind:kind,c:[]};else if(kind==='conflict')status[id].kind='conflict';return status[id];}
@@ -510,7 +565,7 @@ details.sources[open] summary::after{content:"Hide"}
     return out.join('\n\n');
   }
   ['claims','gaps'].forEach(function(id){
-    var sec=document.getElementById(id);if(!sec)return;var h=sec.querySelector('h2');if(!h||h.parentNode.classList.contains('sechead'))return;
+    var sec=document.getElementById(id);if(!sec||!sec.querySelector('.gap'))return;var h=sec.querySelector('h2');if(!h||h.parentNode.classList.contains('sechead'))return;
     var head=document.createElement('div');head.className='sechead';h.parentNode.insertBefore(head,h);head.appendChild(h);
     var b=document.createElement('button');b.type='button';b.className='copybtn';var label=id==='gaps'?'Copy questions':'Copy list';b.innerHTML=icon+'<span>'+label+'</span>';
     b.addEventListener('click',function(){var txt=toText(sec);var done=function(){b.querySelector('span').textContent='Copied';setTimeout(function(){b.querySelector('span').textContent=label;},1600);};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,function(){});});
