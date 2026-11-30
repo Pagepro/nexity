@@ -156,7 +156,8 @@ numbers, says what they mean, and moves on.
   CRMs, Relay and Parley the chat tools, Vista Meet the video calls, Callwell the
   call recorder, Frostbase, Quarrystack and Basalt the warehouses, Tributary the
   event pipeline. Never name a real vendor or use its logo.
-- Trust claims used: SOC 2 Type II, GDPR ready, SSO/SAML, 99.9% uptime.
+- Trust claims used: SOC 2 Type II, GDPR ready, SSO/SAML, 99.9% uptime. The last
+  two are Enterprise only and carry "(Enterprise)" wherever no plan is named.
 - Scale claims used (Features page): 2,400+ revenue teams, $4.2B pipeline
   influenced, 40+ integrations, 9.1/10 satisfaction. Outcome deltas (+43% win rate,
   2.4× pipeline from content) live on the homepage.
@@ -164,6 +165,9 @@ numbers, says what they mean, and moves on.
 **Open decisions**
 
 - Whether the podcast has its own player or links out (decided per surface).
+- Connector names. The rule above says invented vendors, but the demo dataset
+  and the seed still name real ones (Salesforce, HubSpot, Slack …), and the canon
+  below records what the site says today. Renaming them is not done yet.
 
 **Canon**
 
@@ -174,19 +178,28 @@ for a customer's numbers. Change a value here first, then everywhere it appears
 
 - **Plans.** Starter $49/mo ($39 billed annually), 3 seats, win/loss reporting,
   single-touch attribution, 5 dashboards, 90-day history. Growth $249/mo ($199),
-  10 seats, multi-touch attribution, pipeline influence and forecasting, alerts in
-  Slack, warehouse sync. Enterprise custom, unlimited seats, custom attribution,
+  10 seats, multi-touch attribution, pipeline influence and forecasting,
+  Conversation Intelligence, Pipeline Signals with alerts in Slack, warehouse
+  sync. Enterprise custom, unlimited seats, custom attribution,
   SSO/SAML and SCIM, US or EU data residency, dedicated CSM, 99.9% uptime SLA.
   Annual billing saves 20%. SOC 2 Type II is on every plan.
 - **Trial.** Starter and Growth have a 14-day free trial, no credit card.
   Enterprise gets a tailored proof of concept.
-- **CRMs.** Salesforce, HubSpot and Pipedrive on every plan.
+- **Integrations by plan.** Every plan: the CRMs (Salesforce, HubSpot,
+  Pipedrive) plus Marketo, Notion and Intercom. Growth and Enterprise add calls
+  and messaging (Slack, Zoom, Microsoft Teams, Gong, Outreach), data and BI
+  (Segment, Looker, Zapier) and the warehouses Snowflake and BigQuery. Enterprise
+  adds Redshift and custom connectors. There are three CRMs; Outreach is a
+  comms tool. The `/pricing` table and the `/features` grid use these groups.
+- **Compliance wording.** "SOC 2 Type II certified" and "GDPR ready", never
+  "GDPR compliant".
 - **Scale.** 2,400+ revenue teams are customers. "200+ mid-market customers in
   the US and UK, 2023–2025" is the sample behind the homepage averages (43% win
   rate, 2.4× pipeline from content, 11 days faster cycle, 94.5% retention). No
   single customer reuses those four numbers as its own result.
 - **Time to value.** Connecting the CRM takes under 30 minutes. The first
-  win/loss report arrives within 24 hours. Full onboarding takes a few days.
+  win/loss report arrives within 24 hours. Full onboarding, with call and content
+  sources connected, takes a few days, never "about a day".
 - **Churn signal.** At-risk accounts are flagged 21 days before renewal on
   average. "21 days" is never the length of the silence that triggers the flag.
 - **Customers.** Nanodea: Sarah Mitchell, VP of Sales; Rachel Moreno, CRO; win
@@ -218,8 +231,8 @@ Binding for all copy, fixtures and seed data:
 New content reuses these or adds names in the same register. Never a real company,
 never a real person.
 
-**Real on purpose.** Two things on the demo site are not part of the fiction, and
-an audit must not report them as contradictions or try to "fix" them:
+**Real on purpose.** Three things on the demo site are deliberate, and an audit
+must not report them as contradictions or try to "fix" them:
 
 - On the live demo (meridian.nexity.build) the Privacy Policy names Pagepro
   sp. z o.o. as data controller and refers to pagepro.co. Pagepro operates the
@@ -229,6 +242,9 @@ an audit must not report them as contradictions or try to "fix" them:
   Footer social links point at the network's home page (`https://x.com`), never
   at an account: the footer picks the icon from the domain, and a `#` there hides
   the link.
+- The podcast feed is fixed at 14 episodes, the latest dated 6 October 2026. The
+  demo does not get new episodes, so "every other Tuesday" with no recent episode
+  is expected and not a stale page.
 
 ## Evidence on hand
 
