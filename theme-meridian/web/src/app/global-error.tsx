@@ -7,8 +7,8 @@ import "@/styles/app.css";
 
 /** Replaces the root layout when it throws (e.g. Sanity unreachable), so no header or footer. */
 const GlobalError = ({ retry }: { error: unknown; retry: () => void }) => (
-  <html lang="en">
-    <body className={`antialiased ${monaSans.variable}`}>
+  <html lang="en" className={monaSans.variable}>
+    <body className="antialiased">
       <title>Something went wrong</title>
       <main id="main-content">
         <ErrorState
