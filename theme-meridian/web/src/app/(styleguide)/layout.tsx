@@ -9,10 +9,12 @@ export const metadata: Metadata = {
 };
 
 const StyleguideLayout = ({ children }: { children: React.ReactNode }) => (
-  <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
-    <body className={`bg-background text-foreground antialiased ${monaSans.variable}`}>
-      {children}
-    </body>
+  <html
+    lang="en"
+    className={`scroll-smooth ${monaSans.variable}`}
+    data-scroll-behavior="smooth"
+  >
+    <body className="bg-background text-foreground antialiased">{children}</body>
   </html>
 );
 
