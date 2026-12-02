@@ -164,6 +164,12 @@ product screenshots and review feedback are not token sources.
 **Font:** Inter via `next/font/google` (`--font-inter` → `font-sans`), weights
 300 to 700 from one variable file. **Mono:** the system monospace stack.
 
+**Heading font:** every heading carries the `font-heading` class, which reads
+`--font-heading` in `web/src/styles/app.css` (today the same family as
+`--font-sans`). Point that one token at another family and all headings follow,
+while body copy stays on `font-sans`. The Studio editor does not read the token:
+set the same family in `studio/src/sanity/schemaTypes/objects/richText/editor.css`.
+
 ### Hierarchy
 
 - **Display** (500, 36px → 44px at `md`): hero headline. `heading-1` /

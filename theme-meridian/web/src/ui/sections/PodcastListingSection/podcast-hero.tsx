@@ -17,7 +17,7 @@ export const PodcastHero = ({ page }: PodcastHeroProps) => {
       <div className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-4 text-balance">
           {page.pretitle && <p className="pretitle">{page.pretitle}</p>}
-          <h1 className="text-36 leading-tighter font-medium tracking-tight text-foreground md:text-44">
+          <h1 className="font-heading text-36 leading-tighter font-medium tracking-tight text-foreground md:text-44">
             {page.title}
           </h1>
           {page.content && <RichText value={page.content} className="max-w-xl" />}
@@ -43,7 +43,7 @@ export const PodcastHero = ({ page }: PodcastHeroProps) => {
             <>
               <span className="size-30 rounded-full bg-foreground" aria-hidden />
               <div>
-                <p className="text-30 leading-none font-medium tracking-tight text-foreground">
+                <p className="font-heading text-30 leading-none font-medium tracking-tight text-foreground">
                   {page.title}
                 </p>
               </div>

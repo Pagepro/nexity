@@ -247,6 +247,12 @@ fine either way.
 700, loaded through `next/font/local` as `--font-mona-sans`).
 **Mono:** the system monospace stack, used only for numbers that must line up.
 
+**Heading font:** every heading carries the `font-heading` class, which reads
+`--font-heading` in `web/src/styles/app.css` (today the same family as
+`--font-sans`). Point that one token at another family and all headings follow,
+while body copy stays on `font-sans`. The Studio editor does not read the token:
+set the same family in `studio/src/sanity/schemaTypes/objects/richText/editor.css`.
+
 **Character:** one family at one width does all the work. Headings are medium,
 never bold, with negative tracking; body is regular with loose leading. The
 extended width gives the page its calm, technical feel, so nothing else needs to.
