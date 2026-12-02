@@ -168,8 +168,8 @@ product screenshots and review feedback are not token sources.
 `--font-heading` in `web/src/styles/app.css` (today the same family as
 `--font-sans`). Point that one token at another family and all headings follow,
 while body copy stays on `font-sans`. A family loaded through `next/font` also
-needs its `.variable` class on every `<body>` (the layouts, `global-error`,
-`global-not-found`). The Studio editor does not read the token:
+needs its `.variable` class wherever the current one is set (the layouts,
+`global-error`, `global-not-found`). The Studio editor does not read the token:
 set the same family in `studio/src/sanity/schemaTypes/objects/richText/editor.css`.
 
 ### Hierarchy
