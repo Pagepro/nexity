@@ -1,0 +1,132 @@
+/*
+ * The block-style class names (styles.tsx) are Tailwind strings on the web
+ * (web/src/ui/RichText/block-styles.ts), not CSS, so the Studio needs this
+ * approximation of the desktop scale. Keep in sync with block-styles.ts.
+ */
+
+.heading-1,
+.alt-heading-1 {
+  font-family: Georgia, serif;
+  font-size: 4rem; /* text-64 */
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+}
+
+.heading-2,
+.alt-heading-2 {
+  font-family: Georgia, serif;
+  font-size: 2.5rem; /* text-40 */
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.heading-3,
+.alt-heading-3 {
+  font-family: Georgia, serif;
+  font-size: 2rem; /* text-32 */
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+}
+
+.heading-4,
+.alt-heading-4 {
+  font-size: 1.5rem; /* text-24 */
+  font-weight: 600;
+  line-height: 1.375; /* leading-snug */
+  letter-spacing: -0.02em;
+}
+
+.heading-5,
+.alt-heading-5 {
+  font-size: 1.25rem; /* text-20 */
+  font-weight: 600;
+  line-height: 1.375;
+  letter-spacing: -0.015em;
+}
+
+.heading-6,
+.alt-heading-6 {
+  font-size: 1.125rem; /* text-18 */
+  font-weight: 600;
+  line-height: 1.375;
+}
+
+.section-heading-xl {
+  font-family: Georgia, serif;
+  font-size: 4rem; /* text-64 */
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+}
+
+.section-heading-lg {
+  font-family: Georgia, serif;
+  font-size: 2.8125rem; /* text-45 */
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.section-heading-md {
+  font-size: 1.5rem; /* text-24 */
+  font-weight: 600;
+  line-height: 1.375; /* leading-snug */
+  letter-spacing: -0.02em;
+}
+
+.section-heading-sm {
+  font-size: 1.25rem; /* text-20 */
+  font-weight: 600;
+  line-height: 1.375;
+  letter-spacing: -0.015em;
+}
+
+.body-1,
+.alt-body-1 {
+  font-size: 1.125rem; /* text-18 */
+  line-height: 1.625; /* leading-relaxed */
+}
+
+.body-2,
+.alt-body-2 {
+  font-size: 1rem; /* text-16 */
+  line-height: 1.625;
+}
+
+.body-3,
+.alt-body-3 {
+  font-size: 1rem; /* text-16 */
+  line-height: 1.625;
+}
+
+.body-4,
+.alt-body-4 {
+  font-size: 0.875rem; /* text-14 */
+  line-height: 1.5; /* leading-normal */
+}
+
+.body-5,
+.alt-body-5,
+.alt-body-6 {
+  font-size: 0.75rem; /* text-12 */
+  line-height: 1.5;
+}
+
+/* Italic (`em`) inside display/section headings renders as the brand green accent on the web. */
+:is(
+    .heading-1,
+    .heading-2,
+    .heading-3,
+    .alt-heading-1,
+    .alt-heading-2,
+    .alt-heading-3,
+    .section-heading-xl,
+    .section-heading-lg
+  )
+  em {
+  color: #297c3b;
+  font-style: italic;
+}
