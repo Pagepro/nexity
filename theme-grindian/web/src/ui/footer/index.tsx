@@ -1,6 +1,7 @@
+import NextImage from "next/image";
+
 import { getFooter } from "@/sanity/lib/queries/footer";
 
-import BrandLockup from "./BrandLockup";
 import FooterSocial from "./FooterSocial";
 import Navigation from "./Navigation";
 import SubscribeBand from "./SubscribeBand";
@@ -19,8 +20,18 @@ const Footer = async () => {
           <Navigation menus={navigation} />
           <FooterSocial social={social} />
         </div>
+      </div>
 
-        <BrandLockup className="-mb-3 md:-mb-5" />
+      <div aria-hidden className="mt-10 w-full overflow-hidden select-none md:mt-16">
+        <NextImage
+          src="/images/footer-landscape.webp"
+          alt=""
+          width={1376}
+          height={502}
+          sizes="100vw"
+          quality={85}
+          className="pointer-events-none block h-[clamp(11.5rem,28vw,27rem)] w-full object-cover object-top"
+        />
       </div>
     </footer>
   );

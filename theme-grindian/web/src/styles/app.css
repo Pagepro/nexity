@@ -952,16 +952,6 @@
     }
   }
 
-  .footer-wordmark {
-    font-size: clamp(4.25rem, 15vw, 13.5rem);
-    font-weight: 400;
-    line-height: 0.82;
-    letter-spacing: -0.04em;
-    color: color-mix(in oklab, var(--foreground) 7.5%, transparent);
-    user-select: none;
-    pointer-events: none;
-  }
-
   /* A band's own default surface. Never a bare `bg-card-muted` on the band's
      `<section>`: it would override the editor's Color theme. `.section-themed`
      on the wrapper switches it off. Plain classes, never `@utility`. */

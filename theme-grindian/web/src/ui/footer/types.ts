@@ -15,7 +15,3 @@ export interface SubscribeBandProps {
 export interface FooterSocialProps {
   social: Footer["social"];
 }
-
-export interface BrandLockupProps {
-  className?: string;
-}
