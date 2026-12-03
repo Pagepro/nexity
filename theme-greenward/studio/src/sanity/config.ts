@@ -86,11 +86,23 @@ export const createSanityConfig = ({
       productionUrl,
       singletons: SINGLETONS,
       // Native singletons only drop `duplicate`; a deleted or unpublished singleton breaks the production build.
-      actions: (prev, context) =>
-        context.singleton
-          ? prev.filter(
-              ({ action }) => !action || !SINGLETON_BLOCKED_ACTIONS.includes(action),
-            )
-          : prev,
+      actions: (prev, context) => {
+        if (context.singleton) {
+          return prev.filter(
+            ({ action }) => !action || !SINGLETON_BLOCKED_ACTIONS.includes(action),
+          );
+        }
+
+        // Keep chat-gap strictly as private `drafts.*` documents so visitor questions are never exposed via anonymous GROQ.
+        if (context.schemaType === "chat-gap") {
+          return prev.filter(
+            ({ action }) =>
+              !action ||
+              !["publish", "unpublish", "schedule", "duplicate"].includes(action),
+          );
+        }
+
+        return prev;
+      },
     },
   });

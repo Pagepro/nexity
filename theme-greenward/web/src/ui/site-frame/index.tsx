@@ -1,4 +1,5 @@
 import { getSetupStatus } from "@/sanity/lib/queries/setup-status";
+import { ChatConcierge } from "@/ui/chat";
 import { RevealObserver } from "@/ui/components/reveal-observer";
 import { ConsentManagerLazy } from "@/ui/cookie-consent/consent-manager-lazy";
 import Footer from "@/ui/footer";
@@ -21,6 +22,7 @@ export const SiteFrame = async ({ children }: { children: React.ReactNode }) => 
             {children}
           </main>
           <Footer />
+          <ChatConcierge />
         </>
       ) : (
         <main id="main-content" tabIndex={-1}>

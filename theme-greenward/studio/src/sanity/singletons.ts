@@ -1,5 +1,6 @@
 import {
   VscBook,
+  VscCommentDiscussion,
   VscFileSubmodule,
   VscMenu,
   VscServerProcess,
@@ -46,5 +47,11 @@ export const SINGLETONS = [
     schemaType: "site",
     title: "Settings",
     icon: VscServerProcess,
+  }),
+  defineSingleton({
+    documentId: "chatAssistant",
+    schemaType: "chat-assistant",
+    title: "AI Concierge",
+    icon: VscCommentDiscussion,
   }),
 ];

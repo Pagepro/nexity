@@ -1010,6 +1010,31 @@
     }
   }
 
+  /* V1 AI Concierge split drawer + floating dock coordination. */
+  .chat-split-drawer {
+    transition: transform 320ms var(--ease-drawer);
+  }
+
+  .chat-msg-enter {
+    animation: greenward-rise-sm 240ms var(--ease-out) both;
+  }
+
+  html.header-open .chat-dock-container {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-split-drawer {
+      transition-duration: 120ms;
+    }
+
+    .chat-msg-enter {
+      animation-name: greenward-fade;
+      animation-duration: 160ms;
+    }
+  }
+
   /* A band's own default surface. Never a bare `bg-card-muted` on the band's
      `<section>`: it would override the editor's Color theme. `.section-themed`
      on the wrapper switches it off. Plain classes, never `@utility`. */
