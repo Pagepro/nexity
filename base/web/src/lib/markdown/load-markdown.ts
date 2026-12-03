@@ -13,18 +13,7 @@ import {
   buildCaseStudiesPageQuery,
 } from "@/sanity/lib/queries/case-studies";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
-import {
-  PodcastEpisodeDetailQuery,
-  PodcastListingPageQuery,
-  buildPodcastEpisodesPageQuery,
-} from "@/sanity/lib/queries/podcast";
-import {
-  SANITY_TAGS,
-  caseStudyTag,
-  pageTag,
-  podcastEpisodeTag,
-  postTag,
-} from "@/sanity/lib/tags";
+import { SANITY_TAGS, caseStudyTag, pageTag, postTag } from "@/sanity/lib/tags";
 import type {
   BlogListingPageQueryResult,
   BlogPostsPageQueryResult,
@@ -32,9 +21,6 @@ import type {
   CaseStudiesPageQueryResult,
   CaseStudyDetailQueryResult,
   PageQueryResult,
-  PodcastEpisodeDetailQueryResult,
-  PodcastEpisodesPageQueryResult,
-  PodcastListingPageQueryResult,
   PostDetailQueryResult,
 } from "@/types/sanity.types";
 
@@ -42,9 +28,7 @@ import {
   blogListingPageToMarkdown,
   caseStudiesListingPageToMarkdown,
   caseStudyToMarkdown,
-  episodeToMarkdown,
   pageToMarkdown,
-  podcastListingPageToMarkdown,
   postToMarkdown,
   type MarkdownFrontmatter,
 } from "./documents";
@@ -181,36 +165,6 @@ const loadCaseStudy = async (slug: string): Promise<MarkdownResult | null> => {
   );
 };
 
-const loadEpisode = async (slug: string): Promise<MarkdownResult | null> => {
-  const episode = await fetchPublished<PodcastEpisodeDetailQueryResult>({
-    query: PodcastEpisodeDetailQuery,
-    params: { slug: `podcast/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS["podcast-episode"], podcastEpisodeTag(slug)],
-  });
-  if (!episode) return null;
-
-  const globals = await globalsFor(`podcast/${slug}`);
-  const url = resolveUrl({
-    _type: "podcast-episode",
-    metadata: { slug: { _type: "slug", current: slug } },
-  });
-  const meta = frontmatterOf(episode, url, {
-    title: episode.title,
-    excerpt: episode.summary,
-    publishedAt: episode.publishedAt,
-  });
-
-  return result(
-    episodeToMarkdown({
-      meta,
-      document: episode,
-      globals: globals as Parameters<typeof episodeToMarkdown>[0]["globals"],
-      context: markdownContext,
-    }),
-    meta,
-  );
-};
-
 const withListingItems = <TItems>(
   sections: unknown[] | null | undefined,
   type: string,
@@ -298,50 +252,6 @@ const loadCaseStudiesListing = async (): Promise<MarkdownResult | null> => {
   );
 };
 
-const loadPodcastListing = async (): Promise<MarkdownResult | null> => {
-  const page = await fetchPublished<PodcastListingPageQueryResult>({
-    query: PodcastListingPageQuery,
-    params: { slug: "podcast" },
-    tags: [SANITY_TAGS["podcast-listing-page"], SANITY_TAGS["podcast-episode"]],
-  });
-  if (!page) return null;
-
-  const featured = page.featuredEpisode;
-  const [episodes, globals] = await Promise.all([
-    fetchPublished<PodcastEpisodesPageQueryResult>({
-      query: buildPodcastEpisodesPageQuery(0, LISTING_LIMIT),
-      params: {
-        topic: "",
-        season: 0,
-        q: "",
-        excludeIds: featured?._id ? [featured._id] : [],
-      },
-      tags: [SANITY_TAGS["podcast-episode"]],
-    }),
-    globalsFor("podcast"),
-  ]);
-  const meta = frontmatterOf(page, resolveUrl({ _type: "podcast-listing-page" }), {
-    title: page.title,
-  });
-
-  return result(
-    podcastListingPageToMarkdown({
-      meta,
-      page,
-      featured,
-      sections: [
-        ...globals.before,
-        ...withListingItems(page.sections, "podcast-listing", {
-          episodes: episodes?.episodes ?? [],
-        }),
-        ...globals.after,
-      ] as SectionsInput,
-      context: markdownContext,
-    }),
-    meta,
-  );
-};
-
 // Keep in sync with the dedicated routes in `app/(frontend)/`.
 const ROUTED_LOADERS: Record<
   string,
@@ -352,7 +262,6 @@ const ROUTED_LOADERS: Record<
 > = {
   blog: { listing: loadBlogListing, detail: loadPost },
   "case-studies": { listing: loadCaseStudiesListing, detail: loadCaseStudy },
-  podcast: { listing: loadPodcastListing, detail: loadEpisode },
 };
 
 /** `contentPath` must already be normalised (`/`, `/pricing`, `/blog/my-post`). */

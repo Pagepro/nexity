@@ -1,3 +1,6 @@
+import clsx from "clsx";
+import { stegaClean } from "next-sanity";
+
 import sectionProps from "@/lib/sectionProps";
 import Image from "@/ui/components/image";
 
@@ -6,9 +9,18 @@ import RichText from "../../RichText";
 
 import { CtaBannerProps } from "./types";
 
-const CtaBannerCtas = ({ ctas }: Pick<CtaBannerProps, "ctas">) =>
+interface CtaBannerCtasProps extends Pick<CtaBannerProps, "ctas"> {
+  className?: string;
+}
+
+const CtaBannerCtas = ({ ctas, className }: CtaBannerCtasProps) =>
   ctas?.length ? (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <div
+      className={clsx(
+        "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center",
+        className,
+      )}
+    >
       {ctas.map((cta, key) =>
         cta.link ? (
           <ButtonLink
@@ -26,6 +38,7 @@ const CtaBannerCtas = ({ ctas }: Pick<CtaBannerProps, "ctas">) =>
   ) : null;
 
 const CtaBanner = ({
+  layout,
   content,
   ctas,
   backgroundImage,
@@ -34,6 +47,35 @@ const CtaBanner = ({
 }: CtaBannerProps) => {
   const hasBackground = !!backgroundImage?.image;
   const hasProductImage = !!image?.image;
+
+  if (stegaClean(layout) === "band") {
+    return (
+      <section {...sectionProps(props)}>
+        <div className="relative isolate overflow-hidden border-y border-border bg-muted py-16 md:py-24">
+          {hasBackground && (
+            <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden select-none">
+              <Image
+                sanityImage={backgroundImage}
+                sizes="100vw"
+                className="object-cover"
+                draggable={false}
+                fill
+              />
+            </div>
+          )}
+
+          <div className="section flex flex-col items-center gap-7 text-center">
+            {content && (
+              <div className="richtext max-w-2xl text-balance">
+                <RichText value={content} />
+              </div>
+            )}
+            <CtaBannerCtas ctas={ctas} className="sm:justify-center" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

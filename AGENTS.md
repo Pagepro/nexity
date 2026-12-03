@@ -6,7 +6,8 @@ agent layer in `.agents/`. Each starter has its own `AGENTS.md`, `DESIGN.md` and
 
 - **A fix goes into both starters** in the same change (schemas, GROQ, preview, SEO, a
   section bug, a rule in `AGENTS.md` or `docs/agents/`). Only the look and content of one
-  starter stay in one folder. See `CONTRIBUTING.md` → "Fixes go to both starters".
+  starter stay in one folder, plus the extras `theme-meridian/` has and `base/` leaves out
+  (podcast, integrations, impact calculator, "Copy as Markdown" button). See `CONTRIBUTING.md` → "Fixes go to both starters".
 - **Neither starter mentions the other.** A project is made from one of them and never sees
   the other folder.
 - **No comments that restate the code**, in the starters and in `.agents/` scripts alike: only

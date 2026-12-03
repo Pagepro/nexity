@@ -187,7 +187,6 @@ const IMAGE_IN_CLIENT_ALLOWED = new Set(
   [
     "ui/sections/BlogListingSection/post-card.tsx",
     "ui/sections/CaseStudiesListingSection/case-study-card.tsx",
-    "ui/sections/IntegrationsGrid/integration-tile.tsx",
   ].map((file) => path.join(SOURCE_ROOT, file)),
 );
 for (const clientFile of boundaries) {

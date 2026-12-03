@@ -104,9 +104,8 @@ export const GettingStarted = ({ status }: GettingStartedProps) => {
           </li>
         </ol>
         <p>
-          The blog, case studies and podcast pages answer 404 until you publish their
-          listing page in the Studio (Blog Listing Page, Case Studies Listing Page,
-          Podcast Page).
+          The blog and case studies pages answer 404 until you publish their listing page
+          in the Studio (Blog Listing Page, Case Studies Listing Page).
         </p>
       </Step>
 
