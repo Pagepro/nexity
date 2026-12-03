@@ -1,5 +1,5 @@
 ---
-name: Grindian
+name: Greenward
 description: Marketing site design system — Radix Colors Sage + Grass in OKLCH, Instrument Serif display + Plus Jakarta Sans UI + JetBrains Mono figures, hairline double frames, dark focal cards, sunlit green landscape imagery.
 colors:
   background: "oklch(0.9942 0.0041 157.2)"
@@ -137,7 +137,7 @@ components:
     padding: "0.28rem 0.8rem"
 ---
 
-# Design System: Grindian
+# Design System: Greenward
 
 This file is the visual contract for every section, page and component in `web/`.
 Read it before building anything a visitor sees. The tokens above are normative and
@@ -151,7 +151,7 @@ scale) and `docs/guides/product-mocks.md` (product imagery pipeline).
 
 **Creative North Star: "Sunlit Editorial Precision"**
 
-Grindian pairs an airy, daylight-inspired Radix **Sage + Grass** palette with
+Greenward pairs an airy, daylight-inspired Radix **Sage + Grass** palette with
 sharp editorial typography (**Instrument Serif** headlines over crisp **Plus
 Jakarta Sans** UI copy and **JetBrains Mono** figures). Light sections breathe on
 whisper-sage paper (`#fbfefc`) and soft sage panels (`#f4f9f5`), punctuated by

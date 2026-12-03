@@ -32,7 +32,7 @@ export const createSanityConfig = ({
   productionUrl,
 }: SanityConfigOptions) =>
   defineConfig({
-    title: "Grindian",
+    title: "Greenward",
     projectId,
     dataset,
     basePath,

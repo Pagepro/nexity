@@ -1,11 +1,11 @@
 # Brand
 
-This file is **who Grindian is and what it says**: the company, its audience, its
+This file is **who Greenward is and what it says**: the company, its audience, its
 voice, its messages, its product facts and the invented world every page reuses.
 `DESIGN.md` is how it looks. Together they are the base any person or AI agent
 reads before writing copy, building a section, filling a fixture or seeding content.
 
-Grindian is the reference brand of this starter: a fictional B2B SaaS whose content
+Greenward is the reference brand of this starter: a fictional B2B SaaS whose content
 is demo material (see `AGENTS.md` → "This repo is a TEMPLATE"). Work on the site
 treats it as a real company with a consistent invented world, and never presents
 its customers, quotes or numbers as real companies or results. A real project
@@ -25,14 +25,14 @@ web
 **Mission.** Help revenue teams stop arguing from anecdotes and act on the deal
 record.
 
-**What Grindian does.** Grindian is a revenue intelligence platform that connects a
+**What Greenward does.** Greenward is a revenue intelligence platform that connects a
 company's CRM, sales call recordings and marketing content into one signal: why
 deals are won or lost, which content actually closes pipeline, and which accounts
 are about to churn. Success is a team that sees risk weeks before a renewal and
 knows which asset to send next.
 
-**Positioning.** Grindian generates the data other tools only chart. BI dashboards
-plot what the CRM already holds; Grindian produces the win/loss reasons, the
+**Positioning.** Greenward generates the data other tools only chart. BI dashboards
+plot what the CRM already holds; Greenward produces the win/loss reasons, the
 content-to-pipeline attribution and the churn signals from calls, surveys and
 content touches, then ships the revenue views built in. Setup is days, not months:
 native two-way connectors, no engineering.
@@ -51,10 +51,10 @@ native two-way connectors, no engineering.
 
 ## Personality
 
-Grindian sounds like the best RevOps lead the reader has worked with: has the
+Greenward sounds like the best RevOps lead the reader has worked with: has the
 numbers, says what they mean, and moves on.
 
-| Grindian is | Grindian is not |
+| Greenward is | Greenward is not |
 |---|---|
 | **Direct**: the outcome first, the reasoning after | Breathless: no hype, no "game-changing" |
 | **Evidence-led**: a number, an account, a call | Vague: no "insights", "synergies" or "unlock value" without a noun attached |
@@ -107,9 +107,9 @@ numbers, says what they mean, and moves on.
 ## Messaging
 
 - **Tagline:** Stop guessing why you lose deals.
-- **One-liner:** Grindian shows revenue teams why deals are won or lost and which
+- **One-liner:** Greenward shows revenue teams why deals are won or lost and which
   content moves pipeline.
-- **Elevator pitch:** Your CRM tells you what happened, not why. Grindian reads
+- **Elevator pitch:** Your CRM tells you what happened, not why. Greenward reads
   your calls, surveys and content touches, and turns them into win/loss reasons,
   content-to-pipeline attribution and churn signals. Connect your CRM in days and
   get your first win/loss report in under 24 hours.
@@ -121,13 +121,13 @@ numbers, says what they mean, and moves on.
   3. **See risk before the renewal.** Churn and deal-health signals weeks ahead.
   4. **Live in days.** Native two-way connectors, no engineering project.
 - **Primary CTAs:** "Book free demo" and "Start free trial", the same pair everywhere.
-- **Boilerplate:** Grindian is a revenue intelligence platform for B2B SaaS revenue
+- **Boilerplate:** Greenward is a revenue intelligence platform for B2B SaaS revenue
   teams. It connects CRM, call recordings and marketing content to explain why deals
   are won or lost, which content drives pipeline and which accounts are at risk.
 
 ## Name and logo
 
-- Name **Grindian**, always one word, capital G, never "GrindianAI" or all caps.
+- Name **Greenward**, always one word, capital G, never "GreenwardAI" or all caps.
 - The double-ridge mark and wordmark live in `web/public/grindian-logo.svg`,
   `web/src/app/icon.svg`, and the Sanity site logo. Placeholder brand: a real project
   renames it (see `AGENTS.md`).
@@ -137,7 +137,7 @@ numbers, says what they mean, and moves on.
 
 **Operating context**
 
-- The site's product screens are HTML mocks of the Grindian app (sidebar, metrics
+- The site's product screens are HTML mocks of the Greenward app (sidebar, metrics
   strip, performance trend, content attribution, at-risk deals, intelligence feed),
   generated with `tools/product-mocks/` and uploaded to Sanity as PNGs.
 - Content is CMS-driven (Sanity). Pages are built from the section types listed in
@@ -156,7 +156,7 @@ numbers, says what they mean, and moves on.
   Marketing, RevOps.
 - The connectors are real tools, named and shown with their logos: a buyer
   recognises them, and the logos carry the integrations design. They are the one
-  exception to the invented world. Name a tool only as something Grindian
+  exception to the invented world. Name a tool only as something Greenward
   connects to, never as a customer, a partner or a source of a quote or a number.
   The product mocks (`tools/product-mocks/`) and the Sections Gallery fixtures
   still show invented connectors (Cumulo, Harborline, Relay …) from before this
@@ -213,7 +213,7 @@ for a customer's numbers. Change a value here first, then everywhere it appears
   quarter over quarter. Buzzsnap: Tom Okafor, Head of Sales. Revahub: Hannah
   Lindqvist, VP Finance. Dashstar: David Kim, Content Lead; Ingrid Halvorsen, VP
   Revenue Operations; the $680K ROI calculator is Dashstar's.
-- **Grindian staff.** Mark Richards, Head of Revenue Research and podcast host;
+- **Greenward staff.** Mark Richards, Head of Revenue Research and podcast host;
   Priya Nair, Principal Analyst; Sarah Chen, VP of Sales Strategy; Marcus Webb,
   Content Lead; Marcus Johnson and Emily Rodriguez, account executives. One
   person holds one job at one company.
@@ -239,7 +239,7 @@ must not report them as contradictions or try to "fix" them:
 
 - Integrations name real tools (Salesforce, HubSpot, Slack …) and use their
   logos. Customers, people, quotes and numbers stay invented.
-- On the live demo (grindian.nexity.build) the Privacy Policy names Pagepro
+- On the live demo (greenward.nexity.build) the Privacy Policy names Pagepro
   sp. z o.o. as data controller and refers to pagepro.co. Pagepro operates the
   demo site, so the legal page is Pagepro's own. The seed archive carries a
   version without those details (see `seed/README.md`).

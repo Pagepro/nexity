@@ -44,7 +44,7 @@ export const newsletterFixture = {
         {
           _type: "span",
           _key: "body-span",
-          text: "The Grindian newsletter. Practical insights on win/loss, content strategy, and pipeline — every Thursday. No fluff.",
+          text: "The Greenward newsletter. Practical insights on win/loss, content strategy, and pipeline — every Thursday. No fluff.",
           marks: [],
         },
       ],

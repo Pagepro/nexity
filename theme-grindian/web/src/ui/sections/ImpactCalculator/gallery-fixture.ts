@@ -42,7 +42,7 @@ export const impactCalculatorFixture = {
   teamSizeLabel: "Sales team size",
   dealSizeLabel: "Average deal size",
   cycleLengthLabel: "Current sales-cycle length",
-  resultsTitle: "Projected with Grindian",
+  resultsTitle: "Projected with Greenward",
   cycleReductionLabel: "projected cycle reduction",
   pipelineLabel: "pipeline recovered per year",
   paybackLabel: "payback period",

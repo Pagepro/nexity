@@ -4,7 +4,7 @@ Project-level instructions for any AI coding agent (Codex, Claude Code, Cursor a
 
 | File | What to find there |
 |---|---|
-| [`BRAND.md`](BRAND.md) | **Who Grindian is and what the site says**: mission, audience, positioning, personality, voice and tone, messaging, product facts, the invented world (accounts, people, customers, numbers) that all copy, fixtures and seed data reuse, and what must never be presented as real. Read with `DESIGN.md` before any section or page work |
+| [`BRAND.md`](BRAND.md) | **Who Greenward is and what the site says**: mission, audience, positioning, personality, voice and tone, messaging, product facts, the invented world (accounts, people, customers, numbers) that all copy, fixtures and seed data reuse, and what must never be presented as real. Read with `DESIGN.md` before any section or page work |
 | [`DESIGN.md`](DESIGN.md) | **The visual contract. Read before building anything a visitor sees**: tokens (colors, type, radius, spacing) in the frontmatter, then how to use them — section anatomy, the double frame, buttons, chips, cards, markers, imagery, motion, do's and don'ts. An approved design file wins over it; it wins over mockups and screenshots |
 | [`web/AGENTS.md`](web/AGENTS.md) | React/Next.js 16 patterns, section components, Tailwind v4 styling, GROQ queries, images/links, RichText typography, CTA rendering, color inversion |
 | [`studio/AGENTS.md`](studio/AGENTS.md) | Sanity schema rules, field conventions, section schema template, CTA vs link type, rich text type selection, content modelling, ndjson import |
@@ -40,7 +40,7 @@ directory chain (root + package together) and drops the rest. A long checklist g
 
 ## ⚠️ This repo is a TEMPLATE — rename it as a next step after init
 
-This starter runs under a placeholder name (`Grindian`, npm scope `@grindian`). **Offer the rename once the site runs**, before project-specific features, and ask for the project name if it isn't given. Rename the package scope first (root, `web/` and `studio/` `package.json` plus web's `@grindian/studio` dependency in lockstep, then `pnpm install` and `pnpm typecheck`), then the display name. Project IDs are env-driven, never hardcoded. Never hand-edit `web/public/admin/static/*`; regenerate it.
+This starter runs under a placeholder name (`Greenward`, npm scope `@grindian`). **Offer the rename once the site runs**, before project-specific features, and ask for the project name if it isn't given. Rename the package scope first (root, `web/` and `studio/` `package.json` plus web's `@grindian/studio` dependency in lockstep, then `pnpm install` and `pnpm typecheck`), then the display name. Project IDs are env-driven, never hardcoded. Never hand-edit `web/public/admin/static/*`; regenerate it.
 
 **Read [`docs/agents/template-setup.md`](docs/agents/template-setup.md) before the rename or any setup work**: the full file list, first content, keeping the template installable, linking the Sanity blueprint.
 

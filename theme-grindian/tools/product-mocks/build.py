@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the product-mock gallery: tools/product-mocks/out/index.html.
 
-Every screen is plain HTML rendered on the Grindian *product* tokens
+Every screen is plain HTML rendered on the Greenward *product* tokens
 (product.py: Radix Sage + Grass), placed on the sunlit meadow, moss-ridge and
 deep-forest landscape panels the marketing site uses behind product imagery
 (mocks.py), with the full dashboard as one more screen (dashboard.py). The
@@ -139,7 +139,7 @@ EXPORT_JS = r"""
     var a=document.createElement('a');a.href=dataUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();return 'browser'}
   document.querySelectorAll('.g-save').forEach(function(btn){btn.addEventListener('click',async function(){
     var item=btn.closest('.g-item'),stage=item.querySelector('.g-stage').firstElementChild,out=item.querySelector('.g-out');
-    var W=+item.dataset.w,H=+item.dataset.h,name='grindian-'+item.dataset.slug+'-'+W+'x'+H+'.png';
+    var W=+item.dataset.w,H=+item.dataset.h,name='greenward-'+item.dataset.slug+'-'+W+'x'+H+'.png';
     btn.disabled=true;out.hidden=false;out.innerHTML='Rendering '+W+'×'+H+'…';
     try{
       if(!window.htmlToImage)throw new Error('html-to-image did not load (offline?)');
@@ -193,8 +193,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     items = "".join(gallery_item(title, sub, fn) for title, sub, fn in mocks.GALLERY)
     body = (
-        '<main class="section g-wrap"><div class="richtext" style="max-width:38rem"><p class="pretitle">Grindian design system</p>'
-        '<h1 class="h-lg">Product mocks</h1><p>Product screens for the Grindian marketing site, rendered on Radix Sage + Grass '
+        '<main class="section g-wrap"><div class="richtext" style="max-width:38rem"><p class="pretitle">Greenward design system</p>'
+        '<h1 class="h-lg">Product mocks</h1><p>Product screens for the Greenward marketing site, rendered on Radix Sage + Grass '
         'product tokens and placed on sunlit meadow, moss-ridge and deep-forest backdrops. Save PNG renders a panel at the size '
         'the Sanity assets use, without the outer hairline or rounded corners: the site adds those in code. '
         'How to add a screen: docs/guides/product-mocks.md.</p></div>'
@@ -206,7 +206,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grindian Product Mocks</title>
+<title>Greenward Product Mocks</title>
 <style>{css}</style>
 </head>
 <body>

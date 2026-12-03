@@ -6,7 +6,7 @@ The CMS type scale and custom RichText blocks. Indexed from [`web/AGENTS.md`](..
 
 The CMS uses block styles to control text sizing. Block styles are **not** CSS
 presets anymore — each maps to a Tailwind utility string in
-`web/src/ui/RichText/block-styles.ts` (Figma "Grindian" type scale, Mona Sans).
+`web/src/ui/RichText/block-styles.ts` (Figma "Greenward" type scale, Mona Sans).
 
 The Studio editor previews these block styles via a static stylesheet
 (`studio/src/sanity/schemaTypes/objects/richText/editor.css`, imported in

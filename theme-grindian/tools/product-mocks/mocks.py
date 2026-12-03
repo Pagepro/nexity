@@ -1,5 +1,5 @@
-# Product mock screens: each one is a screen of the Grindian app rendered on
-# the Radix Sage + Grass product tokens from product.py, framed on Grindian's
+# Product mock screens: each one is a screen of the Greenward app rendered on
+# the Radix Sage + Grass product tokens from product.py, framed on Greenward's
 # green landscape backdrops (meadow, moss ridge, deep forest). Home split
 # screens default to clean, pinless frames; feature deep-dives can opt into
 # annotation pins. Imported by build.py, which injects helpers through setup().
@@ -254,7 +254,7 @@ WIDE = ("Dashboard", "Dashboard on the landscape panel", "Hero composite")
 SIXTEEN_NINE = ("Dashboard", "Hero composite")
 
 GALLERY = [
-    ("Dashboard", "The Grindian product dashboard, Q4 2025 — clean, pinless hero frame.", lambda: G["DASH"]),
+    ("Dashboard", "The Greenward product dashboard, Q4 2025 — clean, pinless hero frame.", lambda: G["DASH"]),
     ("Dashboard on the landscape panel", "The dashboard offset on the moss-ridge landscape panel, bleeding off the far edge and bottom.", lambda align="right": stage(G["DASH"], bleed=True, backdrop="moss", align=align)),
     ("Hero composite", "Product dashboard with the in-app pipeline-signal notification toast.", hero_composite),
     ("Win/Loss Intelligence (Home)", "Clean pinless Win/loss review — Q2 2026 on sunlit meadow backdrop.", winloss),

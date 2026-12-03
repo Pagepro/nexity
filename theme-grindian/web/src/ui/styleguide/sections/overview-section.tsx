@@ -5,7 +5,7 @@ export const OverviewSection = () => (
     id="overview"
     number="/0"
     title="Overview & Brand"
-    intro="The visual language behind Grindian — read from the app.css source, never hand-copied."
+    intro="The visual language behind Greenward — read from the app.css source, never hand-copied."
   >
     <div className="max-w-2xl space-y-4 text-14 leading-relaxed text-muted-foreground">
       <p>

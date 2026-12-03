@@ -13,7 +13,7 @@ export const ctaBannerFixture = {
         {
           _type: "span",
           _key: "heading-span",
-          text: "See Grindian on ",
+          text: "See Greenward on ",
           marks: [],
         },
         {
@@ -73,7 +73,7 @@ export const ctaBannerFixture = {
     "",
   ),
   image: imageFromUrl(
-    `${CDN_BASE}/88d885038d77a152c174d657ac753fddc09d58bd-1120x800.png`,
-    "Grindian revenue overview dashboard",
+    `${CDN_BASE}/cd2aaf1e0192515a8c5cdafea99e503b12f7ee3a-1120x800.png`,
+    "Greenward revenue overview dashboard",
   ),
 } satisfies ExtractSectionProps<"cta-banner">;

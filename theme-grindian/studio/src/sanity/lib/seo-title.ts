@@ -2,7 +2,7 @@
 // `@/` aliases or env reads): the web server bundle imports it and web tests load it with Node's type stripper.
 
 /** Rename alongside the project display name. */
-export const FALLBACK_SITE_TITLE = "Grindian";
+export const FALLBACK_SITE_TITLE = "Greenward";
 
 export interface SeoTitleSource {
   title?: string | null;

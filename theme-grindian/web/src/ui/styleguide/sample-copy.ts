@@ -9,11 +9,11 @@ export const HEADING_SAMPLES: Record<string, string> = {
 
 export const BODY_SAMPLES: Record<string, string> = {
   "body-1":
-    "Grindian surfaces the moments that move a deal forward — so your team spends less time guessing and more time closing.",
+    "Greenward surfaces the moments that move a deal forward — so your team spends less time guessing and more time closing.",
   "body-2":
-    "Connect your CRM, calendar and email, and let Grindian score every open opportunity automatically.",
+    "Connect your CRM, calendar and email, and let Greenward score every open opportunity automatically.",
   "body-3":
-    "Standard body copy. Grindian scores every open opportunity and tells you exactly where attention is needed next, in plain language.",
+    "Standard body copy. Greenward scores every open opportunity and tells you exactly where attention is needed next, in plain language.",
   "body-4": "Updated 2 minutes ago · Source: CRM sync",
   "body-5": "Beta · internal preview",
 };

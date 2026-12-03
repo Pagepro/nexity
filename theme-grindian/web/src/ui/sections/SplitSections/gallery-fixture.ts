@@ -43,7 +43,7 @@ export const splitSectionsFixture = {
             {
               _type: "span",
               _key: "rowWinLossDs",
-              text: "Grindian connects CRM data, call recordings, and content engagement into one clear signal — so you stop relying on gut feel.",
+              text: "Greenward connects CRM data, call recordings, and content engagement into one clear signal — so you stop relying on gut feel.",
               marks: [],
             },
           ],
@@ -108,7 +108,7 @@ export const splitSectionsFixture = {
             {
               _type: "span",
               _key: "rowContentDs",
-              text: "Grindian surfaces which assets are influencing real pipeline, so marketing can create more of what works.",
+              text: "Greenward surfaces which assets are influencing real pipeline, so marketing can create more of what works.",
               marks: [],
             },
           ],

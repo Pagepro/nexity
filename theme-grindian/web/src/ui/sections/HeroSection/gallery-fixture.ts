@@ -87,7 +87,7 @@ export const heroFixture = {
         {
           _type: "span",
           _key: "body-span",
-          text: "Grindian shows you which content moves pipeline and what's killing it so you can win more deals in the future.",
+          text: "Greenward shows you which content moves pipeline and what's killing it so you can win more deals in the future.",
           marks: [],
         },
       ],
@@ -136,7 +136,7 @@ export const heroFixture = {
     lqip: null,
   },
   productImage: imageFromUrl(
-    `${CDN_BASE}/870a3a6f4c27c5c622ade81a426c0f656c06f581-2560x1426.png`,
+    `${CDN_BASE}/b6636b763ef635501b76d0183a4d5fa7ae35910d-2560x1426.png`,
     "Product dashboard",
   ),
   bottomImage: imageFromUrl(

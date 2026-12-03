@@ -4,7 +4,7 @@ import { fontVariables } from "@/ui/fonts";
 import "@/styles/app.css";
 
 export const metadata: Metadata = {
-  title: "Design System · Grindian",
+  title: "Design System · Greenward",
   robots: { index: false, follow: false },
 };
 

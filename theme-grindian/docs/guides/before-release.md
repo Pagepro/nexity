@@ -22,7 +22,7 @@ Run GROQ queries in the Studio's **Vision** tool (`/admin` → Vision, perspecti
 
 ---
 
-## 1. Brand: nothing still says "Grindian"
+## 1. Brand: nothing still says "Greenward"
 
 The template ships with a placeholder brand. The rename
 ([`docs/agents/template-setup.md`](../agents/template-setup.md)) covers the code. These items are the ones people miss.
@@ -43,7 +43,7 @@ The template ships with a placeholder brand. The rename
   Then open `$SITE` in a fresh private window and look at the tab icon, and add
   the page to an iOS home screen (that uses `apple-icon.png`, not the favicon).
 - **Good:** the manifest JSON names the client. The icons are the client's mark.
-  Nothing mentions Grindian. `git grep -in grindian -- web/src web/public` returns
+  Nothing mentions Greenward. `git grep -in grindian -- web/src web/public` returns
   nothing outside regenerated artifacts.
 - **Trap:** browsers cache favicons hard. Judge from a private window or a
   different browser, not the tab you had open during development.
@@ -74,7 +74,7 @@ Nothing in it is hand-written, so what can go wrong is the data.
 
 ### 1.3 Default metadata and the Open Graph card
 
-- **Check:** `processMetadata.ts` falls back to `"Grindian"` when Site settings
+- **Check:** `processMetadata.ts` falls back to `"Greenward"` when Site settings
   have no SEO title. The `/api/og` card renders the page title on a template
   background.
 - **Command:**
@@ -301,7 +301,7 @@ look like real content in the Studio.
   "testimonial" or a real "test" in the copy) that you have looked at and
   accepted.
 - **Also check:**
-  - Delete demo documents. Don't only unpublish them. That means the Grindian
+  - Delete demo documents. Don't only unpublish them. That means the Greenward
     content `pnpm seed` imported (pages, posts, case studies, testimonials,
     authors) and any "Acme" client or review.
   - Social links point at the client's real profiles, not a bare

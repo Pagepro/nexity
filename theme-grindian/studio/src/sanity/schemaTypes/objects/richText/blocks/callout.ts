@@ -17,7 +17,7 @@ export default defineType({
       name: "content",
       title: "Heading",
       description:
-        "Short heading shown on the left, e.g. “See how Grindian can help your team”.",
+        "Short heading shown on the left, e.g. “See how Greenward can help your team”.",
       type: "simpleRichText",
       group: "content",
     }),

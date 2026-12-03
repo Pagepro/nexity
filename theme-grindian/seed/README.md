@@ -1,6 +1,6 @@
-# Seed: the Grindian demo dataset
+# Seed: the Greenward demo dataset
 
-This folder holds `grindian.tar.gz`, an export of the Grindian demo dataset.
+This folder holds `grindian.tar.gz`, an export of the Greenward demo dataset.
 `pnpm seed` imports it into the dataset your site reads, so a fresh project looks
 like the demo instead of showing the Next steps screen. The archive is committed
 with the starter; if it is missing, `pnpm seed` stops with a message and you can
@@ -17,7 +17,7 @@ the `/` page).
   and the assets the fixtures reference by hash through `imageFromUrl` (Hero,
   CTA banner, Feature grid, Newsletter, Split sections, Logos carousel). Without
   them the gallery cards for those sections show a render error or an empty image.
-- Fictional content only. Grindian, its people, customers and numbers are
+- Fictional content only. Greenward, its people, customers and numbers are
   invented (see `BRAND.md`); no real companies, people, emails or addresses.
 - Size under 20 MB.
 

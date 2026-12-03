@@ -37,7 +37,7 @@ const token = process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_TOKEN
 if (!existsSync(seedFile)) {
   console.error(
     "No seed archive at seed/grindian.tar.gz (repo root).\n" +
-      "The Grindian demo dataset is not in this checkout yet. See seed/README.md for how it is made, " +
+      "The Greenward demo dataset is not in this checkout yet. See seed/README.md for how it is made, " +
       "or create Site settings, the header, the footer and the / page in the Studio instead.",
   );
   process.exit(1);

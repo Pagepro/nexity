@@ -93,7 +93,7 @@ const NetworkStatusWrapper = ({ children, fallback }: NetworkStatusWrapperProps)
             </h1>
 
             <p className="mx-auto mb-8 max-w-lg text-16 leading-relaxed text-neutral-300 md:text-18">
-              Grindian Studio requires an internet connection to function properly. Check
+              Greenward Studio requires an internet connection to function properly. Check
               your connection and try again to continue building high-performance
               websites.
             </p>

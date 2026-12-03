@@ -1,6 +1,6 @@
 # Product mocks: the screenshots of "the app" on the marketing site
 
-The hero, the split sections and the CTA show screens of the Grindian product.
+The hero, the split sections and the CTA show screens of the Greenward product.
 They are not screenshots of a running app. They are HTML mocks rendered in the
 browser and saved as PNG, so anyone can add a screen, change a number or re-export
 all of them in one sitting. This guide covers where they live, the rules that keep

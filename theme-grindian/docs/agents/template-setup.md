@@ -5,7 +5,7 @@ What to change first in a project made from this starter. Indexed from [`AGENTS.
 ## ⚠️ This repo is a TEMPLATE — rename it as a next step after init
 
 This codebase is a **starter template**. The reference build used the placeholder
-name **`Grindian`** (display string) and the **`@grindian`** npm scope. A project
+name **`Greenward`** (display string) and the **`@grindian`** npm scope. A project
 created with `sanity init --template`, the Deploy with Vercel button or a hand clone
 **runs under these names**, so the rename never blocks setup. **Offer it as a next
 step once the site runs** (README → "Next steps after init"), and do it before
@@ -20,7 +20,7 @@ Two distinct things to rename — do them in this order:
    `pnpm --filter @grindian/web …` command, and references in `web/AGENTS.md`,
    `studio/AGENTS.md`, `README.md` and `.oxfmtrc.json`.
    Then run `pnpm install` (relinks the workspace) and `pnpm typecheck`.
-2. **Display name `Grindian` → `<Project Display Name>`** (brand string). Touches
+2. **Display name `Greenward` → `<Project Display Name>`** (brand string). Touches
    content/code: `studio/src/sanity/lib/seo-title.ts`
    (`FALLBACK_SITE_TITLE`, the default `<title>`), `web/src/app/manifest.ts`, `web/src/ui/footer/*`, the
    `web/src/ui/styleguide/*` sample copy, schema example defaults
@@ -35,7 +35,7 @@ Also on setup (not a rename, but "change first"):
   **env-driven, never hardcoded** — no code edit needed.
 - **First content** — on an empty dataset every route shows the Next steps screen
   (`web/src/ui/getting-started/`, gated by `getSetupStatus()` in the frontend layout).
-  `pnpm seed` imports the Grindian demo dataset (`seed/grindian.tar.gz`, see
+  `pnpm seed` imports the Greenward demo dataset (`seed/grindian.tar.gz`, see
   `seed/README.md`) with `sanity dataset import --replace`: demo documents with the
   same `_id` are overwritten, others stay.
 - **Keep it installable** — `.github/workflows/validate-template.yml` runs Sanity's

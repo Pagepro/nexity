@@ -20,7 +20,7 @@ export const featureGridFixture = {
         {
           _type: "span",
           _key: "titleSpanEm",
-          text: "Grindian",
+          text: "Greenward",
           marks: ["em"],
         },
       ],

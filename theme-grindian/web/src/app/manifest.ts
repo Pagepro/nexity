@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 
 const manifest = (): MetadataRoute.Manifest => ({
-  name: "Grindian",
-  short_name: "Grindian",
+  name: "Greenward",
+  short_name: "Greenward",
   start_url: "/",
   display: "standalone",
   background_color: "#fbfefc",

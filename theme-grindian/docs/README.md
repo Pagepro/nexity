@@ -16,8 +16,8 @@ JSON-LD, `llms.txt` and a Markdown version of every page.
    missing.
 3. Run `pnpm dev`. On an empty dataset every route shows a **Next steps** screen until
    Site settings, the header, the footer and the `/` page exist; `pnpm seed` imports
-   the Grindian demo dataset (`seed/grindian.tar.gz`, see [`seed/README.md`](../seed/README.md)).
-4. Rename the template (`@grindian` scope and the `Grindian` display name):
+   the Greenward demo dataset (`seed/grindian.tar.gz`, see [`seed/README.md`](../seed/README.md)).
+4. Rename the template (`@grindian` scope and the `Greenward` display name):
    [`agents/template-setup.md`](./agents/template-setup.md).
 5. Before launch, link the Sanity blueprint and work through the pre-launch checklist
    (guides below).

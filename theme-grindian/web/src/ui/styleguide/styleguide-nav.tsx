@@ -17,7 +17,7 @@ export const StyleguideNav = () => (
   <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
     <div className="section flex h-14 items-center gap-6">
       <span className="font-medium tracking-tight whitespace-nowrap">
-        Grindian · Design System
+        Greenward · Design System
       </span>
       <nav className="ml-auto hidden items-center gap-5 md:flex">
         {STYLEGUIDE_SECTIONS.map((item) => (

@@ -1,11 +1,11 @@
-# Product UI tokens for the Grindian app mockups. Every mock screen and the
+# Product UI tokens for the Greenward app mockups. Every mock screen and the
 # dashboard render inside `.app`, pinning Radix Sage + Grass product tokens so
 # marketing `.dark` inversions never leak into product imagery.
 
 PRODUCT_FONT_LINK = ''  # Inter is embedded as a data: @font-face (see build.py INTER_FACE), no network needed
 
 PRODUCT_CSS = r"""
-/* ── product UI scope (Grindian app tokens: Radix Sage neutrals + Grass #297c3b primary) ── */
+/* ── product UI scope (Greenward app tokens: Radix Sage neutrals + Grass #297c3b primary) ── */
 .app{
   --p-bg:#ffffff;--p-fg:#1a211e;--p-card:#ffffff;--p-card-fg:#1a211e;
   --p-muted:#f4f9f5;--p-muted-fg:#46574f;--p-secondary:#ebf4ee;--p-accent:#e6f6e9;

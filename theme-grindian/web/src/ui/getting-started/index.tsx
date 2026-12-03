@@ -80,7 +80,7 @@ export const GettingStarted = ({ status }: GettingStartedProps) => {
       </ul>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Step title="Fastest: import the Grindian demo content">
+        <Step title="Fastest: import the Greenward demo content">
           <p>
             Run <Command>pnpm seed</Command> from the repo root. It imports{" "}
             <Command>seed/grindian.tar.gz</Command> (pages, posts, case studies, header,

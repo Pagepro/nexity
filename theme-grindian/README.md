@@ -1,4 +1,4 @@
-# Grindian Starter
+# Greenward Starter
 
 > An opinionated Next.js and Sanity starter template designed to speed up project development with built-in features required in all projects.
 
@@ -53,7 +53,7 @@ origins and installs the dependencies. Then:
 
 ```bash
 pnpm dev     # http://localhost:3000 shows the Next steps screen
-pnpm seed    # Grindian demo content from seed/grindian.tar.gz (see seed/README.md)
+pnpm seed    # Greenward demo content from seed/grindian.tar.gz (see seed/README.md)
 ```
 
 Reload the site and continue with [Next steps after init](#next-steps-after-init).
@@ -71,7 +71,7 @@ screen until you add content.
 
 1. Install dependencies (below).
 2. Create a Sanity project and the tokens, then fill `web/.env` and `studio/.env` (below).
-3. Run `pnpm seed` (imports the Grindian demo dataset), or create Site settings, the `/` page, the header and the footer in the Studio ([First Steps](#first-steps)).
+3. Run `pnpm seed` (imports the Greenward demo dataset), or create Site settings, the `/` page, the header and the footer in the Studio ([First Steps](#first-steps)).
 4. Continue with [Next steps after init](#next-steps-after-init).
 
 ### Next steps after init
@@ -80,7 +80,7 @@ None of these block `pnpm dev`; the site runs without them. Do them before the
 first real deploy.
 
 1. **Rename the template** (optional, cosmetic): the `@grindian` package scope
-   and the `Grindian` display name. [`docs/agents/template-setup.md`](docs/agents/template-setup.md)
+   and the `Greenward` display name. [`docs/agents/template-setup.md`](docs/agents/template-setup.md)
    lists every file.
 2. **Set the remaining env vars** that `sanity init` can't create:
    `SANITY_REVALIDATE_SECRET` (`openssl rand -hex 32`). `pnpm --filter @grindian/web envs:validate`
@@ -305,7 +305,7 @@ goes away by itself once all four documents are published. There is nothing to
 remove before launch.
 
 The fastest way past it is `pnpm seed` (`web/scripts/seed.mjs`). It imports the
-Grindian demo dataset, `seed/grindian.tar.gz` (pages, posts, case studies, podcast
+Greenward demo dataset, `seed/grindian.tar.gz` (pages, posts, case studies, podcast
 episodes, authors, testimonials, integrations, the listing pages, header,
 footer, Site settings and their images), with `sanity dataset import --replace`:
 demo documents with the same `_id` are overwritten, your own documents stay. It
@@ -696,7 +696,7 @@ pnpm --filter @grindian/web ts:generate
 | `pnpm build` | Build the Next.js web app |
 | `pnpm start` | Start the production web server |
 | `pnpm mocks:build` | Re-render the product mocks in `tools/product-mocks/` to PNG (needs python3; [docs/guides/product-mocks.md](docs/guides/product-mocks.md)) |
-| `pnpm seed` | Import the Grindian demo dataset (`seed/grindian.tar.gz`) into `NEXT_PUBLIC_SANITY_DATASET` (`--dataset=<name>` for another); replaces demo documents with the same ids. Uses `SANITY_API_WRITE_TOKEN` or your `sanity login` session |
+| `pnpm seed` | Import the Greenward demo dataset (`seed/grindian.tar.gz`) into `NEXT_PUBLIC_SANITY_DATASET` (`--dataset=<name>` for another); replaces demo documents with the same ids. Uses `SANITY_API_WRITE_TOKEN` or your `sanity login` session |
 | `pnpm lint` | Run Oxlint over the repo, then `check:client` |
 | `pnpm lint:fix` | Run Oxlint with auto-fix over the repo |
 | `pnpm lint:strict` | Oxlint with type-aware rules |
@@ -739,7 +739,7 @@ pnpm --filter @grindian/web ts:generate
 ├── CONCEPTS.md               # Shared vocabulary of the project
 ├── DESIGN.md                 # How the site looks: tokens + usage rules
 ├── BRAND.md                  # What the site says: audience, voice, messaging
-├── seed/                     # Grindian demo dataset (pnpm seed)
+├── seed/                     # Greenward demo dataset (pnpm seed)
 ├── tools/product-mocks/      # HTML product mocks → PNG (pnpm mocks:build)
 ├── docs/                     # Starter docs: FEATURES.md, guides/, agents/ (full agent checklists)
 │

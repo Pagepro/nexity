@@ -1,4 +1,4 @@
-# The Grindian product dashboard (sidebar, top bar, metrics strip, performance
+# The Greenward product dashboard (sidebar, top bar, metrics strip, performance
 # trend, content attribution, at-risk deals, intelligence feed), rendered as a
 # static mock on the product tokens from product.py. Laid out at a fixed 1200px
 # design width and scaled into its frame.
@@ -143,8 +143,8 @@ def dashboard(toast=False):
     feed = "".join(f'<div class="d-feed">{ico(i, "ico " + k)}<div><p class="m">{esc(m)}</p><p class="meta"><span>{esc(d)}</span><span>{t}</span></p></div></div>' for i, k, m, d, t in FEED)
     mark = G["MARK_SVG"]
     return f"""
-<div class="dash-frame"><div class="app dash" aria-label="Grindian dashboard, Q4 2025">
-  <aside class="d-side"><span class="d-logo">{mark}Grindian</span>
+<div class="dash-frame"><div class="app dash" aria-label="Greenward dashboard, Q4 2025">
+  <aside class="d-side"><span class="d-logo">{mark}Greenward</span>
     <nav class="d-nav">{nav}</nav>
     <div class="d-foot"><a href="#">{ico("settings")}Settings</a><a href="#">{ico("log-out")}Log out</a></div>
   </aside>
