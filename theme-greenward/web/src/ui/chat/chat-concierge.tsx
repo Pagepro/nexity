@@ -98,7 +98,7 @@ export const ChatConciergeClient = ({
     event.preventDefault();
     const text = dockInput.trim();
     setDockInput("");
-    openWithPrompt(text || prompts[0]?.prompt);
+    openWithPrompt(text || undefined);
   };
 
   return (
@@ -122,7 +122,7 @@ export const ChatConciergeClient = ({
             className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-foreground px-4 py-2.5 text-[13px] font-medium text-background shadow-lg transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
           >
             <Sparkles className="size-3.5 text-accent-lime" />
-            <span>Ask {config.title.split(" ")[0]}</span>
+            <span>Search & Ask</span>
             <kbd className="hidden rounded bg-white/12 px-1.5 py-0.5 font-mono text-10 text-white/80 sm:inline">
               ⌘K
             </kbd>

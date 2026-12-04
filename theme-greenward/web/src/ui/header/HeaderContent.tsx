@@ -2,7 +2,6 @@ import Link from "next/link";
 import { FC } from "react";
 
 import Image from "@/ui/components/image";
-import { hasLinkTarget } from "@/ui/components/Link/BaseLink/utils";
 
 import HamburgerMenu from "./HamburgerMenu";
 import HeaderCta from "./HeaderCta";
@@ -11,13 +10,7 @@ import SearchAction from "./SearchAction";
 import { HeaderContentProps } from "./types";
 import Wrapper from "./Wrapper";
 
-const HeaderContent: FC<HeaderContentProps> = ({
-  logo,
-  menu,
-  ctas,
-  title,
-  searchLink,
-}) => {
+const HeaderContent: FC<HeaderContentProps> = ({ logo, menu, ctas, title }) => {
   const mainMenu = menu?.filter((item) => item.visibleInMainMenu) || [];
 
   return (
@@ -43,20 +36,15 @@ const HeaderContent: FC<HeaderContentProps> = ({
 
         <Navigation menu={mainMenu} />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 lg:gap-2">
+          <SearchAction />
+
           <div className="hidden items-center gap-2 lg:flex">
-            <SearchAction searchLink={searchLink} />
-
-            {hasLinkTarget(searchLink) && !!ctas?.length && (
-              <span className="h-6 w-px bg-border" aria-hidden />
-            )}
-
             {ctas?.map((cta) => (
               <HeaderCta key={cta._key} cta={cta} />
             ))}
           </div>
 
-          <SearchAction searchLink={searchLink} className="lg:hidden" />
           <HamburgerMenu
             menu={menu}
             ctaSlot={

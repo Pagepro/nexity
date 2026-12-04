@@ -23,7 +23,6 @@ export interface HeaderCtaProps {
 }
 
 export interface SearchActionProps {
-  searchLink?: NonNullable<HeaderQueryResult>["searchLink"];
   className?: string;
 }
 

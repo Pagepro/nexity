@@ -3,15 +3,45 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart } from "ai";
 import clsx from "clsx";
-import { ArrowUp, RotateCcw, Sparkles, Square, X } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  Mic,
+  Plug,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Square,
+  TrendingUp,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import {
+  filterSearchIndex,
+  SEARCH_KIND_LABELS,
+  type SearchIndexItem,
+  type SearchItemKind,
+} from "@/lib/chat/search-index";
 import type {
   ChatAssistantPublicConfig,
   ChatPromptItem,
 } from "@/sanity/lib/queries/chat-assistant";
 
 import { ChatToolCard } from "./tool-cards";
+
+let cachedSearchIndex: SearchIndexItem[] | null = null;
+
+const QUICK_JUMP_LINKS = [
+  { label: "Pricing", path: "/pricing" },
+  { label: "Features", path: "/features" },
+  { label: "Case Studies", path: "/case-studies" },
+  { label: "Enterprise", path: "/enterprise" },
+] as const;
 
 const TOOL_LOADING_LABELS: Record<string, string> = {
   getPricingAndEstimate: "Checking plans & pricing…",
@@ -44,6 +74,21 @@ const formatRouteLabel = (pathname: string): string => {
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+};
+
+const SearchKindIcon = ({ kind }: { kind: SearchItemKind }) => {
+  switch (kind) {
+    case "case-study":
+      return <TrendingUp className="size-3.5 text-primary" />;
+    case "post":
+      return <BookOpen className="size-3.5 text-primary" />;
+    case "podcast":
+      return <Mic className="size-3.5 text-primary" />;
+    case "integration":
+      return <Plug className="size-3.5 text-primary" />;
+    default:
+      return <FileText className="size-3.5 text-primary" />;
+  }
 };
 
 const renderFormattedText = (text: string) =>
@@ -85,7 +130,12 @@ export const ChatDrawer = ({
   onConsumedQueuedPrompt: () => void;
   onClose: () => void;
 }) => {
+  const router = useRouter();
   const [input, setInput] = useState("");
+  const [searchIndex, setSearchIndex] = useState<SearchIndexItem[]>(
+    () => cachedSearchIndex ?? [],
+  );
+  const [activeSuggestion, setActiveSuggestion] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -103,6 +153,34 @@ export const ChatDrawer = ({
 
   const isBusy = status === "submitted" || status === "streaming";
 
+  const instantResults = useMemo(
+    () => filterSearchIndex(searchIndex, input, 4),
+    [searchIndex, input],
+  );
+  const showInstantMenu =
+    !isBusy && input.trim().length >= 2 && instantResults.length > 0;
+  const totalMenuOptions = 1 + instantResults.length;
+
+  useEffect(() => {
+    if (!open || cachedSearchIndex !== null) return;
+    let active = true;
+
+    fetch("/api/search/index")
+      .then((res) => (res.ok ? res.json() : { items: [] }))
+      .then((data: { items?: SearchIndexItem[] }) => {
+        const items = Array.isArray(data.items) ? data.items : [];
+        cachedSearchIndex = items;
+        if (active) setSearchIndex(items);
+      })
+      .catch(() => {
+        // Keep instant search optional; AI chat continues working normally.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [open]);
+
   const submitQuestion = useCallback(
     (question: string) => {
       const trimmed = question.trim();
@@ -111,6 +189,16 @@ export const ChatDrawer = ({
       void sendMessage({ text: trimmed }, { body: { pathname } });
     },
     [isBusy, sendMessage, clearError, pathname],
+  );
+
+  const navigateToResult = useCallback(
+    (path: string) => {
+      setInput("");
+      setActiveSuggestion(0);
+      onClose();
+      router.push(path);
+    },
+    [onClose, router],
   );
 
   useEffect(() => {
@@ -138,10 +226,44 @@ export const ChatDrawer = ({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!input.trim() || isBusy) return;
+
+    if (showInstantMenu && activeSuggestion > 0) {
+      const target = instantResults[activeSuggestion - 1];
+      if (target) {
+        navigateToResult(target.path);
+        return;
+      }
+    }
+
     const text = input;
     setInput("");
+    setActiveSuggestion(0);
     submitQuestion(text);
   };
+
+  const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape" && input.trim()) {
+      event.preventDefault();
+      event.stopPropagation();
+      setInput("");
+      setActiveSuggestion(0);
+      return;
+    }
+
+    if (!showInstantMenu) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveSuggestion((prev) => (prev + 1) % totalMenuOptions);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveSuggestion((prev) => (prev - 1 + totalMenuOptions) % totalMenuOptions);
+    }
+  };
+
+  const visibleQuickLinks = QUICK_JUMP_LINKS.filter(
+    (item) => item.path !== (pathname === "/" ? "/" : pathname.replace(/\/+$/, "")),
+  );
 
   return (
     <>
@@ -211,7 +333,7 @@ export const ChatDrawer = ({
               <strong className="font-medium text-foreground">
                 {formatRouteLabel(pathname)}
               </strong>{" "}
-              · Ask anything about Greenward
+              · Search or ask anything
             </span>
           </div>
         </div>
@@ -221,18 +343,43 @@ export const ChatDrawer = ({
             <div className="rounded-2xl rounded-tl-sm border border-border bg-card px-4 py-3 text-[13.5px] leading-relaxed text-foreground shadow-xs">
               {config.welcomeMessage}
             </div>
-            {messages.length === 0 && prompts.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {prompts.map((item) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => submitQuestion(item.prompt)}
-                    className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-12 font-medium text-foreground transition-colors hover:border-primary hover:bg-accent-soft hover:text-primary active:scale-[0.97]"
-                  >
-                    {item.label}
-                  </button>
-                ))}
+            {messages.length === 0 && (
+              <div className="space-y-3 pt-1">
+                {prompts.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {prompts.map((item) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => submitQuestion(item.prompt)}
+                        className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-12 font-medium text-foreground transition-colors hover:border-primary hover:bg-accent-soft hover:text-primary active:scale-[0.97]"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {visibleQuickLinks.length > 0 && (
+                  <div className="border-t border-border/60 pt-2.5">
+                    <div className="mb-1.5 text-[11px] font-medium text-muted-foreground">
+                      Quick jump
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {visibleQuickLinks.map((item) => (
+                        <Link
+                          key={item.path}
+                          href={item.path}
+                          onClick={onClose}
+                          className="inline-flex items-center gap-1 rounded-full border border-border bg-card-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                        >
+                          <span>{item.label}</span>
+                          <ArrowUpRight className="size-3" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -327,18 +474,97 @@ export const ChatDrawer = ({
           )}
         </div>
 
-        <div className="border-t border-border bg-card px-4 py-3">
+        <div className="relative border-t border-border bg-card px-4 py-3">
+          {showInstantMenu && (
+            <div className="chat-msg-enter absolute right-3 bottom-full left-3 mb-2 overflow-hidden rounded-2xl border border-border-strong bg-card/98 p-1.5 shadow-xl backdrop-blur-xl">
+              <button
+                type="button"
+                onMouseEnter={() => setActiveSuggestion(0)}
+                onClick={() => {
+                  const text = input;
+                  setInput("");
+                  submitQuestion(text);
+                }}
+                className={clsx(
+                  "flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors",
+                  activeSuggestion === 0
+                    ? "bg-accent-soft text-primary"
+                    : "text-foreground hover:bg-card-muted",
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Sparkles className="size-3.5 shrink-0 text-primary" />
+                  <span className="truncate font-medium">
+                    Ask Greenward: “{input.trim()}”
+                  </span>
+                </span>
+                <kbd className="shrink-0 rounded border border-border bg-card px-1.5 py-0.5 font-mono text-10 text-muted-foreground">
+                  ↵
+                </kbd>
+              </button>
+
+              <div className="my-1 border-t border-border/70" />
+              <div className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                Jump to
+              </div>
+
+              <div className="space-y-0.5">
+                {instantResults.map((item, idx) => {
+                  const optionIndex = idx + 1;
+                  const isActive = activeSuggestion === optionIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => setActiveSuggestion(optionIndex)}
+                      onClick={() => navigateToResult(item.path)}
+                      className={clsx(
+                        "flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition-colors",
+                        isActive ? "bg-card-muted" : "hover:bg-card-muted/70",
+                      )}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
+                          <SearchKindIcon kind={item.kind} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-medium text-foreground">
+                            {item.title}
+                          </span>
+                          <span className="block truncate text-[11px] text-muted-foreground">
+                            {SEARCH_KIND_LABELS[item.kind]}
+                            {item.badge ? ` · ${item.badge}` : ""}
+                          </span>
+                        </span>
+                      </span>
+                      <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 rounded-full border border-border-strong bg-background py-1.5 pr-1.5 pl-4 focus-within:border-primary"
+            className="flex items-center gap-2 rounded-full border border-border-strong bg-background py-1.5 pr-1.5 pl-3.5 focus-within:border-primary"
           >
+            <Search className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             <input
               ref={inputRef}
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a follow-up question..."
-              aria-label="Ask a follow-up question"
+              onChange={(e) => {
+                setInput(e.target.value);
+                setActiveSuggestion(0);
+              }}
+              onKeyDown={handleInputKeyDown}
+              placeholder={
+                messages.length === 0
+                  ? "Search pages, case studies, or ask anything..."
+                  : "Search site or ask a follow-up..."
+              }
+              aria-label="Search site or ask Greenward"
               disabled={isBusy}
               className="min-w-0 flex-1 bg-transparent text-14 text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-60"
             />

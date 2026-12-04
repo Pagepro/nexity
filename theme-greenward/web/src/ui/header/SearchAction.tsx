@@ -1,25 +1,29 @@
+"use client";
+
 import clsx from "clsx";
-import { FC } from "react";
+import { Search } from "lucide-react";
 
-import { BaseLink } from "@/ui/components/Link/BaseLink";
-import { hasLinkTarget } from "@/ui/components/Link/BaseLink/utils";
+import type { SearchActionProps } from "./types";
 
-import { SearchActionProps } from "./types";
-
-const SearchAction: FC<SearchActionProps> = ({ searchLink, className }) => {
-  if (!searchLink || !hasLinkTarget(searchLink)) return null;
-
-  return (
-    <BaseLink
-      link={searchLink}
-      className={clsx(
-        "inline-flex h-8 items-center justify-center rounded-full px-2.5 text-14 font-medium text-foreground transition-colors hover:bg-button-ghost-hover",
-        className,
-      )}
-    >
-      {searchLink.label || "Search"}
-    </BaseLink>
+const openSearchConcierge = () => {
+  window.dispatchEvent(
+    new CustomEvent("greenward:open-chat", { detail: { mode: "search" } }),
   );
 };
+
+const SearchAction = ({ className }: SearchActionProps) => (
+  <button
+    type="button"
+    onClick={openSearchConcierge}
+    title="Search or ask (⌘K)"
+    aria-label="Search site or ask Greenward (Command K)"
+    className={clsx(
+      "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border text-foreground transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] hover:bg-button-ghost-hover active:scale-[0.95] lg:size-9 lg:border-transparent lg:text-foreground/80 lg:hover:text-foreground",
+      className,
+    )}
+  >
+    <Search className="size-4 lg:size-[17px]" strokeWidth={1.9} />
+  </button>
+);
 
 export default SearchAction;
