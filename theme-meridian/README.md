@@ -223,6 +223,10 @@ VERCEL_AUTOMATION_BYPASS_SECRET=              # Vercel "Protection Bypass for Au
 RESEND_API_KEY=your-resend-key
 CONTACT_FORM_RECIPIENT_EMAIL=inbox@example.com
 CONTACT_FORM_FROM_EMAIL=noreply@example.com
+
+# Optional - Chat assistant (Vercel AI Gateway, see docs/guides/chat-assistant.md)
+AI_GATEWAY_API_KEY=your-ai-gateway-key        # Without it the chat bar is not rendered
+AI_CHAT_MODEL=google/gemini-2.5-flash         # Overrides the model picked in the Studio
 ```
 
 > **Note:** Only `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are required; `pnpm dev` and `pnpm build` won't start without them. A variable left empty (`KEY=`) counts as unset. The recommended ones are warnings, so a project fresh from `sanity init` or the Deploy button boots and tells you what is left. See `web/.env.example` for the full template.

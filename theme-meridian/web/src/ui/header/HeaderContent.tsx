@@ -1,3 +1,4 @@
+import { stegaClean } from "next-sanity";
 import Link from "next/link";
 import { FC } from "react";
 
@@ -17,7 +18,11 @@ const HeaderContent: FC<HeaderContentProps> = ({
   ctas,
   title,
   searchLink,
+  isChatLive,
 }) => {
+  const hasSearch = isChatLive || hasLinkTarget(searchLink);
+  // The primary call to action stays in the bar on a phone; the rest live in the menu.
+  const primaryCtas = ctas?.filter((cta) => stegaClean(cta.variant) === "primary") ?? [];
   const mainMenu = menu?.filter((item) => item.visibleInMainMenu) || [];
 
   return (
@@ -44,10 +49,18 @@ const HeaderContent: FC<HeaderContentProps> = ({
         <Navigation menu={mainMenu} />
 
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 lg:flex">
-            <SearchAction searchLink={searchLink} />
+          {primaryCtas.length > 0 && (
+            <div className="header-cta-compact hidden items-center gap-2 xs:flex lg:hidden">
+              {primaryCtas.map((cta) => (
+                <HeaderCta key={cta._key} cta={cta} />
+              ))}
+            </div>
+          )}
 
-            {hasLinkTarget(searchLink) && !!ctas?.length && (
+          <SearchAction searchLink={searchLink} isChatLive={isChatLive} />
+
+          <div className="hidden items-center gap-2 lg:flex">
+            {hasSearch && !!ctas?.length && (
               <span className="h-6 w-px bg-border" aria-hidden />
             )}
 
@@ -56,7 +69,6 @@ const HeaderContent: FC<HeaderContentProps> = ({
             ))}
           </div>
 
-          <SearchAction searchLink={searchLink} className="lg:hidden" />
           <HamburgerMenu
             menu={menu}
             ctaSlot={

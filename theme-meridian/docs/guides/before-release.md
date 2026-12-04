@@ -500,7 +500,8 @@ pnpm --filter @meridian/web envs:validate   # locally, with production values
   `$SITE` with no trailing slash, `NEXT_PUBLIC_SANITY_DATASET` is the production
   dataset, and `NEXT_PUBLIC_GTM_ID`, `SANITY_API_READ_TOKEN`,
   `SANITY_REVALIDATE_SECRET` and `IS_INDEXABLE` are set. Use the form keys
-  (`RESEND_API_KEY`, `CONTACT_FORM_*`) if forms send email.
+  (`RESEND_API_KEY`, `CONTACT_FORM_*`) if forms send email, and
+  `AI_GATEWAY_API_KEY` if the chat assistant is on (then also do 8.6).
   `HTTP_BASIC_AUTH` is **removed**. It is useful while the site is in staging,
   and fatal on launch day.
 - Every change needs a redeploy. These values are read at build time or at
@@ -578,6 +579,25 @@ function runs and before Resend or Sanity is called.
   again."; the Firewall overview lists the rule's matches and BotID's
   decisions. A `curl` POST to the action is treated as a bot (silent success,
   no email).
+
+### 8.6 Chat assistant: rate limit and spend cap
+
+Skip this when `AI_GATEWAY_API_KEY` is not set: the chat is not rendered and
+`/api/chat` answers 503. With the key set, every question is a billed model call
+that anyone can trigger, so cap it before launch. Background:
+`docs/guides/chat-assistant.md`.
+
+- **Do:** Vercel → the project → **Firewall** → **Add Rule**: **If** *Request
+  Path* starts with `/api/chat` **and** *Method* equals `POST`. **Then** *Rate
+  Limit*: Fixed Window, **60 s**, **10** requests, key **IP**, action **Too Many
+  Requests (429)**. Hobby allows one rate-limit rule: put this path and the
+  form's `next-action` header (8.5) in one rule with **or**.
+- **Do:** set a monthly budget for the key in Vercel → **AI Gateway**, so a
+  flood that passes the rule still stops at a known amount.
+- **Check:** OIDC federation is on (8.5): the chat uses the same BotID check as
+  the form.
+- **Good:** on production the chat answers a starter question, a `curl` POST to
+  `/api/chat` gets 403, and the Firewall overview lists the rule's matches.
 
 ## 9. Final smoke test (after the DNS switch)
 

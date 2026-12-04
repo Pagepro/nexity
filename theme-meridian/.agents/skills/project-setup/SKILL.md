@@ -162,6 +162,7 @@ screen. An empty value (`KEY=`) counts as unset.
 | `HTTP_BASIC_AUTH` | no | `user:password` to lock a staging deploy |
 | `NEXT_PUBLIC_GTM_ID` | no | Google Tag Manager. Cookie consent needs no env: it runs offline |
 | `RESEND_API_KEY`, `CONTACT_FORM_RECIPIENT_EMAIL`, `CONTACT_FORM_FROM_EMAIL` | no | Contact form. Without them the form can't send |
+| `AI_GATEWAY_API_KEY`, `AI_CHAT_MODEL` | no | Chat assistant (`docs/guides/chat-assistant.md`). Without the key the chat bar is not rendered. The model variable overrides the Studio's choice |
 | `SANITY_BLUEPRINT_SITE_URL` | no | The site's origin with the protocol and no trailing slash (`https://acme.com`). Empty until there is a domain. Read only by `sanity.blueprint.ts` |
 | `SANITY_BLUEPRINT_EXTRA_ORIGINS` | no | Comma-separated origins, each with the protocol (`https://www.acme.com`), or empty |
 

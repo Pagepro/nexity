@@ -11,7 +11,11 @@ import { simplerColorInput } from "sanity-plugin-simpler-color-input";
 
 import { presentation } from "./presentation";
 import { schemaTypes } from "./schemaTypes";
-import { SINGLETON_BLOCKED_ACTIONS, SINGLETONS } from "./singletons";
+import {
+  CHAT_GAP_BLOCKED_ACTIONS,
+  SINGLETON_BLOCKED_ACTIONS,
+  SINGLETONS,
+} from "./singletons";
 import { structure } from "./structure";
 import { StyleguideTool } from "./ui/StyleguideTool";
 import "./schemaTypes/objects/richText/editor.css";
@@ -85,11 +89,22 @@ export const createSanityConfig = ({
       productionUrl,
       singletons: SINGLETONS,
       // Native singletons only drop `duplicate`; a deleted or unpublished singleton breaks the production build.
-      actions: (prev, context) =>
-        context.singleton
-          ? prev.filter(
-              ({ action }) => !action || !SINGLETON_BLOCKED_ACTIONS.includes(action),
-            )
-          : prev,
+      actions: (prev, context) => {
+        if (context.singleton) {
+          return prev.filter(
+            ({ action }) => !action || !SINGLETON_BLOCKED_ACTIONS.includes(action),
+          );
+        }
+
+        // A chat-gap stays a draft: an anonymous query can't read `drafts.*`, so a
+        // visitor's question never becomes public on a public dataset.
+        if (context.schemaType === "chat-gap") {
+          return prev.filter(
+            ({ action }) => !action || !CHAT_GAP_BLOCKED_ACTIONS.includes(action),
+          );
+        }
+
+        return prev;
+      },
     },
   });
