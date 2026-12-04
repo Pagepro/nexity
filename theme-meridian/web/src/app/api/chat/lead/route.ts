@@ -16,6 +16,9 @@ const leadSchema = z.object({
 const SENT_MESSAGE =
   "Request sent with a summary of this chat. The team will reply by email.";
 const FAILED_MESSAGE = "Your request was not sent. Use the contact page instead.";
+// Says what happened: a visitor may have typed a real address.
+const DEMO_MESSAGE =
+  "This is a demo site, so nothing was sent. On a live site this request goes to the sales team with a summary of the chat.";
 
 // A demo request goes out by email (the same Resend variables as the Form section):
 // a visitor's contact details are never written to the dataset.
@@ -38,6 +41,11 @@ export async function POST(request: Request) {
   }
 
   if (await isBotRequest()) return Response.json({ message: SENT_MESSAGE });
+
+  // A showcase with no sales inbox: the form completes and says it is a demo.
+  if (process.env.CHAT_DEMO_FORM === "true") {
+    return Response.json({ message: DEMO_MESSAGE });
+  }
 
   const { email, name, teamContext, route, conversationSummary } = parsed.data;
   const apiKey = process.env.RESEND_API_KEY;

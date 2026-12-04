@@ -126,8 +126,9 @@ const PricingCard = ({ data, onAsk, onNavigate }: CardProps<"getPricingAndEstima
 
       {data.footnote && <p className="text-12 text-muted-foreground">{data.footnote}</p>}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <CardAction
+          variant="primary"
           onClick={() =>
             onAsk(
               plan

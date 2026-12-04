@@ -52,6 +52,8 @@ const envSchema = z.object({
   // The chat assistant shows only when the key is set (`lib/chat/is-configured.ts`).
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
   // "provider/model" on Vercel AI Gateway. Overrides the model picked in the Studio.
+  // Demo sites only: the chat's demo form shows its confirmation without sending anything.
+  CHAT_DEMO_FORM: z.enum(["true", "false"]).optional(),
   AI_CHAT_MODEL: z
     .string()
     .regex(/^[\w.-]+\/[\w.-]+$/, "Must be in format 'provider/model'")

@@ -73,6 +73,13 @@ prompt, cut at `CHAT_LIMITS.pageCharacters`. Text a visitor selects in the page
 content gets an "Ask about this" button (`ui/chat/selection-ask.tsx`); the selection
 travels as a quoted first line of their message (`withQuote` in `ui/chat/utils.ts`).
 
+### Demo sites
+
+A showcase with no sales inbox can set `CHAT_DEMO_FORM=true`. The demo form then
+completes with a confirmation that says nothing was sent, and no email goes out even
+when the Resend variables are set. Leave it unset on a live site: without it, a form
+that cannot send says so.
+
 ### Header search
 
 With the chat on, the search icon in the header opens the panel (the same as ⌘K), and

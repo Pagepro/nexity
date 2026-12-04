@@ -1,8 +1,9 @@
+import clsx from "clsx";
 import { ArrowUpRight, Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ACTION_LINK_CLASS } from "./constants";
+import { ACTION_LINK_CLASS, PRIMARY_PILL_CLASS, SECONDARY_PILL_CLASS } from "./constants";
 
 /** The "insight callout" from DESIGN.md: a tinted panel with an uppercase label. */
 export const CardShell = ({
@@ -64,14 +65,24 @@ export const CardLink = ({
   </Link>
 );
 
+/** A card's own action as a real button: `primary` for the step that converts. */
 export const CardAction = ({
   onClick,
+  variant = "secondary",
   children,
 }: {
   onClick: () => void;
+  variant?: "primary" | "secondary";
   children: ReactNode;
 }) => (
-  <button type="button" onClick={onClick} className={ACTION_LINK_CLASS}>
+  <button
+    type="button"
+    onClick={onClick}
+    className={clsx(
+      variant === "primary" ? PRIMARY_PILL_CLASS : SECONDARY_PILL_CLASS,
+      "h-9 px-4",
+    )}
+  >
     {children}
   </button>
 );
