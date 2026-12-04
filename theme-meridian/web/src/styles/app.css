@@ -103,7 +103,6 @@
   --sidebar-border: oklch(0.923 0.003 48.717);
   --sidebar-ring: oklch(0.709 0.01 56.259);
   --button-ghost-hover: oklch(0.957 0.0002 49.25);
-  --header-cta-glass: color-mix(in oklab, white 40%, transparent);
 }
 
 /* Per-weight Arial fallback for Mona Sans (replaces next/font's single
@@ -224,11 +223,11 @@
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.553 0.013 58.071);
     --button-ghost-hover: oklch(1 0 0 / 10%);
-    --header-cta-glass: color-mix(in oklab, white 12%, transparent);
   }
 }
 
 @theme {
+  --breakpoint-xs: 22.5rem; /* 360px: the header fits its call to action from here */
   --breakpoint-3xl: 90rem;
 
   --letter-spacing-none: 0;
@@ -401,25 +400,20 @@
   /* Plain class, never `@utility`, and RAW tokens (`--foreground`), never the
      `--color-*` bridge: that resolves once on `:root` as the light value, so a
      `.dark` scope never reaches it. The same holds for every plain-CSS rule here. */
+  /* Solid at every scroll position: it is the site's primary call to action. */
   .header-cta-primary {
-    background-color: var(--header-cta-glass);
-    backdrop-filter: blur(2px);
-    color: var(--foreground);
-    border-color: transparent;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
-  }
-
-  .header-scrolled .header-cta-primary,
-  .header-open .header-cta-primary {
     background-color: var(--primary);
     color: var(--primary-foreground);
+    border-color: transparent;
+    transition: background-color 250ms ease;
+  }
+
+  .header-cta-primary:hover {
+    background-color: color-mix(in oklab, var(--primary) 90%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .header-cta-primary {
-      backdrop-filter: none;
       transition: none;
     }
   }
@@ -604,6 +598,19 @@
   .richtext-titled-item > strong:first-child {
     display: inline-block;
     margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  /* The chat bar gives way to the open mobile menu and to the cookie banner (c15t's
+     root, in a body-level portal): both sit at the bottom edge it would cover.
+     `visibility`, not `display`: this layer loses to the bar's `flex` utility. */
+  .header-open .chat-dock,
+  body:has([data-testid="consent-banner-root"]) .chat-dock {
+    visibility: hidden;
+  }
+
+  /* The open menu shows the same call to action full width. */
+  .header-open .header-cta-compact {
+    visibility: hidden;
   }
 
   .header-open body {
