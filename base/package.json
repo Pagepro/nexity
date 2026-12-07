@@ -32,12 +32,12 @@
     "agent:doctor": "node .agents/tooling/cli.mjs doctor"
   },
   "devDependencies": {
-    "@sanity/blueprints": "^0.34.1",
-    "@sanity/cli": "^8.32.1",
+    "@sanity/blueprints": "^0.38.0",
+    "@sanity/cli": "^8.38.1",
     "dotenv": "^18.0.10",
     "husky": "^9.1.7",
-    "oxfmt": "^0.79.0",
-    "oxlint": "~1.94.0",
-    "oxlint-tsgolint": "^7.0.2007"
+    "oxfmt": "^0.81.0",
+    "oxlint": "~1.96.0",
+    "oxlint-tsgolint": "^7.0.2009"
   }
 }
