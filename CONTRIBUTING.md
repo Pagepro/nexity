@@ -87,7 +87,7 @@ installed the plugin.
 ## Pull requests
 
 - One topic per pull request. Fill in the template: which starter, whether the change was ported to the other one, a test plan.
-- For visible changes, add before/after screenshots under `.github/pr-assets/<branch>/` in the same pull request and link them with a relative path.
+- For visible changes, add before/after screenshots under `.github/pr-assets/<branch>/` (`/` becomes `-`) in the same pull request. Link them by commit SHA, not by a relative path: relative image paths do not render in a PR body. The `pr-writeup` skill does this for you.
 - Never commit Sanity project ids, datasets, tokens or other secrets. Use env vars and `.env.example` placeholders.
 
 ## Reporting issues
