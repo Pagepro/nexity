@@ -9,6 +9,7 @@ import {
 } from "ai";
 import { z } from "zod";
 
+import { passwordChallenge } from "@/lib/authentication";
 import { isBotRequest } from "@/lib/bot-check";
 import { isChatConfigured } from "@/lib/chat/is-configured";
 import {
@@ -92,6 +93,9 @@ const errorResponse = (error: string, status: number) =>
   Response.json({ error }, { status });
 
 export async function POST(request: Request) {
+  const challenge = passwordChallenge(request);
+  if (challenge) return challenge;
+
   if (!isChatConfigured()) return errorResponse("The chat is not set up.", 503);
 
   const body = await request.text();

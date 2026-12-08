@@ -73,16 +73,19 @@ export const yearlyCostOf = (plan: PricingPlan, seats: number): YearlyCost | nul
   };
 };
 
-/** The smallest plan whose seat limit holds the team. */
+const seatCapacityOf = (plan: PricingPlan): number =>
+  plan.seatLimit === "unlimited" ? Number.POSITIVE_INFINITY : (plan.seatLimit ?? 0);
+
+/** The smallest plan whose seat limit holds the team, whatever order the cards are in. */
 export const estimateFor = (
   plans: PricingPlan[],
   seats: number,
 ): PricingEstimate | null => {
-  const plan = plans.find(
-    (candidate) =>
-      candidate.seatLimit === "unlimited" ||
-      (candidate.seatLimit !== null && seats <= candidate.seatLimit),
-  );
+  const plan = plans
+    .filter(
+      (candidate) => candidate.seatLimit !== null && seats <= seatCapacityOf(candidate),
+    )
+    .sort((first, second) => seatCapacityOf(first) - seatCapacityOf(second))[0];
   if (!plan) return null;
 
   const suffix = plan.priceSuffix ?? "";

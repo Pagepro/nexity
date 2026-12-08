@@ -78,6 +78,13 @@ describe("estimateFor", () => {
     assert.equal(estimate?.yearlyCost?.saving, "$600");
   });
 
+  it("ignores the order of the cards", () => {
+    const estimate = estimateFor([...PLANS].reverse(), 8);
+
+    assert.equal(estimate?.recommendedPlan, "Growth");
+    assert.equal(estimateFor([...PLANS].reverse(), 2)?.recommendedPlan, PLANS[0].name);
+  });
+
   it("falls through to a contract-priced plan", () => {
     const estimate = estimateFor(PLANS, 40);
 

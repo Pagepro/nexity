@@ -1,8 +1,10 @@
 import { Resend } from "resend";
 import { z } from "zod";
 
+import { passwordChallenge } from "@/lib/authentication";
 import { isBotRequest } from "@/lib/bot-check";
 import { CHAT_LIMITS } from "@/lib/chat/limits";
+import { isChatLive } from "@/sanity/lib/queries/chat-assistant";
 
 const leadSchema = z.object({
   email: z.string().trim().email().max(CHAT_LIMITS.leadEmail),
@@ -23,6 +25,14 @@ const DEMO_MESSAGE =
 // A demo request goes out by email (the same Resend variables as the Form section):
 // a visitor's contact details are never written to the dataset.
 export async function POST(request: Request) {
+  const challenge = passwordChallenge(request);
+  if (challenge) return challenge;
+
+  // The form belongs to the chat: no key or the Studio switch off, and it takes nothing.
+  if (!(await isChatLive())) {
+    return Response.json({ error: FAILED_MESSAGE }, { status: 503 });
+  }
+
   let json: unknown;
   try {
     json = await request.json();

@@ -47,8 +47,9 @@ const cleanPrompts = (
     .map((item) => ({ label: text(item.label), prompt: text(item.prompt) }))
     .filter((item) => item.label && item.prompt);
 
-// The chat is an extra on every page: a failed read falls back to the defaults
-// instead of taking the layout down with it.
+// The chat is an extra on every page: a failed read must not take the layout down. It
+// switches the chat off, because the editor's "disabled" could not be read. Only a
+// missing document (nothing filled in yet) gets the defaults with the chat on.
 export const getChatAssistantServerConfig =
   async (): Promise<ChatAssistantServerConfig> => {
     let raw: ChatAssistantQueryResult = null;
@@ -60,6 +61,8 @@ export const getChatAssistantServerConfig =
       });
     } catch (error) {
       console.error("Chat assistant config read failed:", error);
+
+      return { ...DEFAULT_CHAT_CONFIG, isEnabled: false };
     }
 
     if (!raw) return DEFAULT_CHAT_CONFIG;

@@ -17,6 +17,15 @@ billed, so a fresh clone or a preview deploy never makes one by accident. The
 Studio has a second switch (**Chat assistant → Status**) for hiding it without
 touching the environment.
 
+Both switches hold on the server: `/api/chat` and `/api/chat/lead` answer 503 while
+either is off. If the Studio document cannot be read, the chat stays off until the
+next successful read (an editor may have disabled it). A document that does not exist
+yet is different: the chat runs on the defaults in `lib/chat/default-config.ts`.
+
+On a deploy locked with `HTTP_BASIC_AUTH` the chat, its form and `/api/search-index`
+ask for the same password as the pages (`passwordChallenge` in `lib/authentication.ts`;
+the proxy does not cover `/api`), and the search index is not stored in a shared cache.
+
 `AI_CHAT_MODEL` (`provider/model`, a Vercel AI Gateway id) overrides the model
 picked in the Studio.
 
