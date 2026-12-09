@@ -64,6 +64,7 @@ const INTEGRATION_PROJECTION = `
 const SECTION_BRANCHES_QUERY = `
 	_type == 'hero' => {
 		layout,
+		pretitle,
 		content[] {
 			${RICHTEXT_QUERY}
 		},
