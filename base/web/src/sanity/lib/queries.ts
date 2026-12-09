@@ -57,6 +57,7 @@ export const RICHTEXT_QUERY = `
 const SECTION_BRANCHES_QUERY = `
 	_type == 'hero' => {
 		layout,
+		pretitle,
 		content[] {
 			${RICHTEXT_QUERY}
 		},
