@@ -10,11 +10,8 @@ import { featureBlockToMarkdown } from "@/ui/sections/FeatureBlockSection/markdo
 import { featureGridToMarkdown } from "@/ui/sections/FeatureGrid/markdown";
 import { formToMarkdown } from "@/ui/sections/FormSection/markdown";
 import { heroToMarkdown } from "@/ui/sections/HeroSection/markdown";
-import { impactCalculatorToMarkdown } from "@/ui/sections/ImpactCalculator/markdown";
-import { integrationsGridToMarkdown } from "@/ui/sections/IntegrationsGrid/markdown";
 import { logosCarouselToMarkdown } from "@/ui/sections/LogosCarousel/markdown";
 import { newsletterToMarkdown } from "@/ui/sections/NewsletterSection/markdown";
-import { podcastListingToMarkdown } from "@/ui/sections/PodcastListingSection/markdown";
 import { pricingToMarkdown } from "@/ui/sections/Pricing/markdown";
 import { splitSectionsToMarkdown } from "@/ui/sections/SplitSections/markdown";
 import { statsToMarkdown } from "@/ui/sections/Stats/markdown";
@@ -41,11 +38,8 @@ export const SECTION_MARKDOWN_SERIALIZERS = {
   "feature-grid": featureGridToMarkdown,
   form: formToMarkdown,
   hero: heroToMarkdown,
-  "impact-calculator": impactCalculatorToMarkdown,
-  "integrations-grid": integrationsGridToMarkdown,
   "logos-carousel": logosCarouselToMarkdown,
   newsletter: newsletterToMarkdown,
-  "podcast-listing": podcastListingToMarkdown,
   pricing: pricingToMarkdown,
   "split-sections": splitSectionsToMarkdown,
   stats: statsToMarkdown,

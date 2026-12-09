@@ -4,8 +4,6 @@ import type {
   CaseStudiesListingPage,
   CaseStudy,
   Page,
-  PodcastEpisode,
-  PodcastListingPage,
   Post,
 } from "@/types/sanity.types";
 
@@ -16,8 +14,6 @@ interface RoutedDocuments {
   "case-study": CaseStudy;
   "blog-listing-page": BlogListingPage;
   "case-studies-listing-page": CaseStudiesListingPage;
-  "podcast-listing-page": PodcastListingPage;
-  "podcast-episode": PodcastEpisode;
 }
 
 export type RoutedType = keyof RoutedDocuments;
@@ -130,19 +126,6 @@ export interface GraphDocument {
   breadcrumb: BreadcrumbItem[];
   category?: string | null;
   author?: GraphAuthor | null;
-  podcast?: GraphPodcast | null;
-}
-
-export interface GraphPodcast {
-  seriesUrl: string;
-  seriesName: string | null;
-  seriesDescription?: string | null;
-  seriesImageUrl?: string | null;
-  host?: GraphAuthor | null;
-  episodeNumber?: number | null;
-  season?: number | null;
-  durationMinutes?: number | null;
-  guest?: GraphAuthor | null;
 }
 
 export interface FaqItemInput {

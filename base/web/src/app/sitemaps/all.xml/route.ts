@@ -41,16 +41,6 @@ const SITEMAP_QUERY = defineQuery(`{
     'url': $baseUrl + 'case-studies/' + metadata.slug.current,
     'lastModified': _updatedAt,
     'priority': 0.5,
-  },
-  'podcast': *[_type == 'podcast-listing-page' && _id == 'podcastListingPage' && ${INDEXABLE_FILTER}]{
-    'url': $baseUrl + 'podcast',
-    'lastModified': _updatedAt,
-    'priority': 0.5,
-  },
-  'episodes': *[_type == 'podcast-episode' && defined(metadata.slug.current) && ${INDEXABLE_FILTER}]|order(publishedAt desc){
-    'url': $baseUrl + 'podcast/' + metadata.slug.current,
-    'lastModified': _updatedAt,
-    'priority': 0.5,
   }
 }`);
 
@@ -63,10 +53,8 @@ export async function GET() {
       SANITY_TAGS.page,
       SANITY_TAGS.post,
       SANITY_TAGS["case-study"],
-      SANITY_TAGS["podcast-episode"],
       SANITY_TAGS["blog-listing-page"],
       SANITY_TAGS["case-studies-listing-page"],
-      SANITY_TAGS["podcast-listing-page"],
     ],
   });
 

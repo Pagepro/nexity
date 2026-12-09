@@ -303,9 +303,8 @@ remove before launch.
 
 The starter ships no sample content. Create the four documents in the Studio
 at `/admin` (each singleton opens an empty form; Publish creates it), then the
-listing pages you need: Blog Listing Page, Case Studies Listing Page and Podcast
-Page. Their routes (`/blog`, `/case-studies`, `/podcast`) answer 404 until the
-listing page is published.
+listing pages you need: Blog Listing Page and Case Studies Listing Page. Their
+routes (`/blog`, `/case-studies`) answer 404 until the listing page is published.
 
 ### Required Documents
 
@@ -350,7 +349,7 @@ localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the sec
 - ✅ **Links** - `internal` (document reference), `internal path` (typed site-relative path such as `/contact#form` for pages that aren't documents), `external` and `download`. External `http(s)` links always open in a new tab with `rel="noopener noreferrer"`, while `mailto:`/`tel:` don't
 - ✅ **SEO** - Per-document `metadata`: title, **SEO title**, description, share image, **canonical URL**, **noIndex / noFollow** and **hreflang** alternates. There is a live **Search appearance** (Google result) preview in Studio. Title precedence lives in ONE pure module (`@nexity/studio/seo-title`) shared by every web metadata builder and the Studio preview, so they can't disagree. Auto-generated `sitemap.xml` (excludes noIndex and canonical-override docs), `robots.txt`, `llms.txt`, and an `IS_INDEXABLE` switch
 - ✅ **Structured data (JSON-LD)** - `@graph` with Organization, WebSite, WebPage, BreadcrumbList, Article + Person on posts and case studies, and FAQPage + Question from FAQ sections (`web/src/lib/schema-org/`). Organization details and default page types live in Site settings → Structured Data, with a per-document override
-- ✅ **Markdown for AI agents** - Every page also answers as Markdown at `/x.md` (the homepage is `/index.md`) or with `Accept: text/markdown`, built from the CMS data by a serializer per section (`web/src/lib/markdown/`). Pages announce it with `<link rel="alternate">`, `llms.txt` links to it, and posts, case studies and episodes get a "Copy as Markdown" button. See [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md)
+- ✅ **Markdown for AI agents** - Every page also answers as Markdown at `/x.md` (the homepage is `/index.md`) or with `Accept: text/markdown`, built from the CMS data by a serializer per section (`web/src/lib/markdown/`). Pages announce it with `<link rel="alternate">` and `llms.txt` links to it. See [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md)
 - ✅ **Embedded Studio** - Sanity Studio available at the `/admin` route
 - ✅ **HTTP Basic Auth** - Optional password protection for dev/staging environments
 - ✅ **404 Handler** - Custom 404 error page support
@@ -389,11 +388,8 @@ Pre-built schemas (defined in `studio/src/sanity/schemaTypes/`):
 - `post` - Blog post detail document
 - `case-studies-listing-page` - Case studies listing page (singleton)
 - `case-study` - Case study detail document
-- `podcast-listing-page` - Podcast listing page (singleton)
-- `podcast-episode` - Podcast episode detail document
-- `author` - Author of posts, case studies and episodes
+- `author` - Author of posts and case studies
 - `testimonial` - Reusable testimonial
-- `integration` - Reusable integration entry
 - `redirect` - URL redirects
 - `rewrite` - URL rewrites (serve one path under another)
 - `internal.typeSource` - Hidden document used to generate fragment types for type safety (`__type-source.ts`)

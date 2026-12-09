@@ -4,6 +4,7 @@ import { mockImage } from "@/ui/styleguide/sections-gallery/mock-image";
 export const ctaBannerFixture = {
   _type: "cta-banner",
   _key: "gallery-fixture-cta-banner",
+  layout: "card",
   content: [
     {
       _type: "block",

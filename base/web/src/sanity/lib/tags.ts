@@ -15,8 +15,6 @@ export const SANITY_TAGS = {
   "case-study": "case-study",
   "blog-listing-page": "blog-listing-page",
   "case-studies-listing-page": "case-studies-listing-page",
-  "podcast-listing-page": "podcast-listing-page",
-  "podcast-episode": "podcast-episode",
   // Own tags, not the global one: publishing a redirect/rewrite must not purge every page.
   redirect: "redirect",
   rewrite: "rewrite",
@@ -27,13 +25,11 @@ export type SanityTagType = keyof typeof SANITY_TAGS;
 export const pageTag = (slug: string) => `page:${slug}`;
 export const postTag = (slug: string) => `post:${slug}`;
 export const caseStudyTag = (slug: string) => `case-study:${slug}`;
-export const podcastEpisodeTag = (slug: string) => `podcast-episode:${slug}`;
 
 const DETAIL_TAGS: Record<string, (slug: string) => string> = {
   page: pageTag,
   post: postTag,
   "case-study": caseStudyTag,
-  "podcast-episode": podcastEpisodeTag,
 };
 
 // Names a read in Sanity's request log; a slug-scoped tag has a `:` the API rejects.
@@ -58,14 +54,9 @@ export const tagsForDocumentType = (
     case "global-section":
     case "blog-listing-page":
     case "case-studies-listing-page":
-    case "podcast-listing-page":
     case "redirect":
     case "rewrite":
       return [SANITY_TAGS[type]];
-    case "podcast-episode":
-      return slug
-        ? [SANITY_TAGS["podcast-episode"], podcastEpisodeTag(slug)]
-        : [SANITY_TAGS["podcast-episode"]];
     case "page":
       return slug ? [SANITY_TAGS.page, pageTag(slug)] : [SANITY_TAGS.page];
     case "post":

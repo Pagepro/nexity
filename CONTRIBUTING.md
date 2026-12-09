@@ -57,7 +57,7 @@ cd /tmp && npx --yes -p @sanity/template-validator@3.1.1 sanity-template-validat
 
 ## Fixes go to both starters
 
-`base/` and `theme-meridian/` are full, separate copies with the same features. A general fix (schemas, GROQ, preview, revalidation, SEO, a bug in a section) goes into **both** folders in the same pull request. Only changes that are about the look or content of one starter stay in one folder: Meridian design tokens, product mocks and seed content in `theme-meridian/`, neutral tokens in `base/`.
+`base/` and `theme-meridian/` are full, separate copies. `base/` holds what most projects use; `theme-meridian/` holds the same plus its own look, seed content and a few extras that are too specific for a starting point (podcast, integrations library and grid, impact calculator, the "Copy as Markdown" button). A general fix (schemas, GROQ, preview, revalidation, SEO, a bug in a section) goes into **both** folders in the same pull request. Only changes that are about the look or content of one starter stay in one folder: Meridian design tokens, product mocks, seed content and the extras above in `theme-meridian/`, neutral tokens in `base/`. A new section or content type goes into `base/` only when most projects would use it; otherwise it stays in the theme.
 
 If a change cannot be ported (or should not be), say why in the pull request.
 
