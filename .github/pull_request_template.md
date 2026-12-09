@@ -40,4 +40,5 @@ The `pr-writeup` skill does all of this.
 ## Checklist
 
 - [ ] No Sanity project ids, datasets, tokens or other secrets in tracked files
+- [ ] Marketing skill changed: `version` bumped in `plugins/nexity-marketing-skills/.claude-plugin/plugin.json`
 - [ ] Docs updated (`README.md`, `docs/`) if behaviour or setup changed
