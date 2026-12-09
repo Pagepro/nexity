@@ -1,6 +1,6 @@
 ---
 name: marketing-setup
-description: Walk a marketer with no terminal experience through setting up the marketing skills (brand-kit, site-contradictions, blog-post-quality-review, internal-links, blog-post-update, and source-review, which blog-post-update uses) step by step, by their preferences, whether they came as the Claude Code plugin `nexity-marketing-skills`, through `npx skills add Pagepro/nexity`, or in a downloaded ZIP of the repository. Checks where the skills are, says what to install and how (click by click), installs and builds what it can itself with permission, runs a short test of each chosen skill, and ends with what the person can now ask for. Use when someone says "Help me setup these skills for marketers", "set up the marketing skills", "skonfiguruj skille marketingowe", "pomóż mi to uruchomić", or has just installed the marketing skills and asks how to start.
+description: Walk a marketer with no terminal experience through setting up the marketing skills (brand-kit, site-contradictions, blog-post-quality-review, internal-links, blog-post-update, sanity-draft-edits for sites on Sanity, and source-review, which blog-post-update uses) step by step, by their preferences, whether they came as the Claude Code plugin `nexity-marketing-skills`, through `npx skills add Pagepro/nexity`, or in a downloaded ZIP of the repository. Checks where the skills are, says what to install and how (click by click), installs and builds what it can itself with permission, runs a short test of each chosen skill, and ends with what the person can now ask for. Use when someone says "Help me setup these skills for marketers", "set up the marketing skills", "skonfiguruj skille marketingowe", "pomóż mi to uruchomić", or has just installed the marketing skills and asks how to start.
 ---
 
 # Nexity Marketing Skills setup
@@ -46,6 +46,7 @@ Ask these together, in one short message, and offer the defaults:
    | `site-contradictions` | Finds every place where the site says two different things about the same fact (prices, numbers, plans, names), with a fix or a question for each | nothing extra |
    | `internal-links` | Finds links between the site's own articles that are missing, for the editor to add | Node.js |
    | `blog-post-update` | Why a post lost traffic and what to change in it, as a change list for the editor | Node.js and a one-time build of `source-review`, which it uses to check facts; Chrome or Edge for images; Google data optional. Also uses `blog-post-quality-review` and `work-humanizer` |
+   | `sanity-draft-edits` | Only if the site runs on Sanity: builds a new page from the blocks the site already has, or makes one change across many documents, and saves it as drafts for a person to publish | The Sanity connector turned on in Claude and signed in; an account in the Sanity project |
 
 2. **Which website** should the tests use? Their own company site is best. Ask for one blog
    post URL too, if they picked `blog-post-quality-review` or
@@ -140,6 +141,7 @@ are checking in plain words and report "works" or what failed.
 | `source-review` (with `blog-post-update`) | `node "<skills>/source-review/ts/dist/cli.js" help` | It prints the command list |
 | `internal-links` | `node "<skills>/internal-links/scripts/internal-links.mjs" check --site=<their site>` | It finds the sitemap and prints a sample article. Show them the first lines of the sample: if it is the menu or a cookie banner, that is fine for now; the skill fixes it on the first real run |
 | `blog-post-update` | `node "<skills>/blog-post-update/scripts/blog-post-update.mjs" setup` | It prints what is configured. "No Google access" is a valid answer |
+| `sanity-draft-edits` | Check that the Sanity MCP tools are available, then read the schema of their project and dataset (`get_schema`). Write nothing | It returns the list of document types. No tools: tell them to turn on the Sanity connector in Claude (Settings → Connectors) and sign in. An empty schema: a developer has to run `sanity schema deploy` once |
 
 A failure here goes back to the step it belongs to (Node, the build, the folder). A site that
 blocks robots or renders with JavaScript only is a limit of the site, not of the setup: say so,
@@ -165,7 +167,8 @@ End with a short summary in their language:
    `.internal-links/`, `.blog-updates/` and `.source-review/` (hidden folders: the agent opens the reports for
    them on request). Reports are HTML pages that open in the browser.
 4. **Nothing is published.** The skills read public pages and propose; a person makes the
-   change in the CMS. `internal-links` can write Sanity drafts only when asked and given access.
+   change in the CMS. `internal-links` can write Sanity drafts only when asked and given access, and
+   `sanity-draft-edits` writes drafts only: a person publishes them in the Studio.
 5. **Updating**, by how they installed:
    - plugin: `/plugin` → Marketplaces → `nexity` → Update (or turn on auto-update there), then
      "Help me setup these skills for marketers" once, to rebuild `source-review`;

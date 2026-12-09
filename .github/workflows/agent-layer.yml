@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: base/.nvmrc
@@ -23,3 +25,6 @@ jobs:
         run: node --test .agents/tests/*.test.mjs
       - name: Test skill scripts
         run: node --test .agents/skills/*/scripts/*.test.mjs
+      - name: Check that a changed plugin has a new version
+        if: github.event_name == 'pull_request'
+        run: node .agents/check-plugin-version.mjs "origin/${{ github.base_ref }}"

@@ -22,6 +22,8 @@ Create the run directory `.site-contradictions/<site-slug>/` in the project root
 bare domain without TLD, e.g. `acme`). All outputs land there. It is working material
 about a company: add `/.site-contradictions/` to the project's `.gitignore` if it is
 missing. If the directory exists from an earlier run, ask whether to refresh or stop.
+On a refresh, read the earlier `contradictions.md` before you overwrite it and keep its
+run date and its list of contradictions: the new report says what changed since then.
 
 ## 1. Read the site
 
@@ -87,7 +89,8 @@ scope ("price of the Starter plan, per month, billed monthly"). Then classify ea
   together (two customer counts with undefined denominators, a stat whose base is
   missing).
 - **Consistent:** the same value on two or more pages. Count these; they show the
-  sweep was real and what the site can safely repeat.
+  sweep was real and which facts the pages agree on. Consistent means the pages agree,
+  not that the value is true: the run checks consistency, not truth.
 
 Before you call two values a contradiction, rule out the honest explanations: monthly vs
 yearly billing, per seat vs per account, different plans or regions, a range and a point
@@ -127,6 +130,8 @@ Never invent the right value. Never mark a page "wrong" because it is less polis
    fix or the question), then a table of the other findings
    `| claim | on record / note | status | evidence refs |` with status `stale`,
    `tension` or `consistent`, then the open questions grouped by subject and owner.
+   With no contradictions, the first section says so in one sentence, then what was
+   compared, and the rest of the file is unchanged.
 2. `contradictions.html` from `report-template.html` (same directory as this skill; do
    not restyle it, fill it):
    1. Copy the template to the run directory and replace every `{{...}}` token:
@@ -137,13 +142,38 @@ Never invent the right value. Never mark a page "wrong" because it is less polis
       shows. `SLOT:BRIEF` holds the 3 to 5 contradictions an editor should fix first,
       one plain sentence each naming both values and where they appear, linked as
       `#c1`, `#c2`….
-   3. Write cross-references as plain text, "question 5" and "C2": the page's script
+   3. The template has two states, and the blocks that differ are marked `WHEN:FOUND`
+      and `WHEN:CLEAN`. With at least one contradiction, keep the `WHEN:FOUND` blocks
+      and delete the `WHEN:CLEAN` ones. With none, do the opposite (see "A clean run").
+      Delete the `WHEN:` comments too.
+   4. `SLOT:SINCE_LAST_RUN` sits under the contradictions count in both states. Fill it
+      only when an earlier report for this site exists: "15 closed since 3 Nov", or
+      "3 closed, 2 new since 3 Nov". Closed means an earlier contradiction whose values
+      now agree. With no earlier report, remove the comment and leave the span empty.
+   5. Write cross-references as plain text, "question 5" and "C2": the page's script
       numbers the rows, links those references both ways, marks evidence by status,
       adds a way back from an evidence row and the Copy buttons. Do not add any of that
       by hand.
-   4. Self-check: no `{{` or `SLOT:` left; every `href="#e..."` resolves to a row id;
-      every brief item points to an existing contradiction; no doubled punctuation
-      (`..`, `""`); the counts in the masthead match the rows.
+   6. Self-check: no `{{`, `SLOT:` or `WHEN:` left; every `href="#e..."` resolves to a
+      row id; every brief item points to an existing contradiction; no doubled
+      punctuation (`..`, `""`); the counts in the masthead match the rows.
+
+### A clean run
+
+No contradictions is the result the reader hoped for, so the report says it as good
+news and then says what is left. Do not write "None found" into the "Fix these first"
+card or as a row in the list: use the `WHEN:CLEAN` blocks.
+
+- The verdict card keeps its heading and its sentence. `SLOT:CLEAN_NEXT` gets one row
+  per count that is not zero: the stale and tension findings together ("9 softer
+  findings … 1 stale, 8 in tension"), the open questions, and the consistent facts.
+- `SLOT:CLEAN_COVERAGE` is one sentence naming the kinds of facts that were compared
+  and agree, the ones a buyer checks first at the front (prices, plans, trial).
+- The page turns the zero green by itself. Do not add markup for it.
+- A clean run is not an empty report. The other findings, the open questions and the
+  evidence are filled in as usual.
+- Say "none on this run", never "the site is correct". The run compared the site with
+  itself. It did not check any fact against the world.
 
 If your agent can publish an artifact, publish `contradictions.html` (private until the
 user shares it; say so). Otherwise give the file path and suggest opening it in a browser.
@@ -154,6 +184,10 @@ In chat, five lines at most: how many pages were read, how many contradictions (
 severity), the top three in one line each, how many are fixes and how many are open
 questions, and the path or link to the report. Do not paste the report into chat.
 
+On a clean run, lead with the result in plain words ("No contradictions: 176 claims on
+44 pages agree"), then how many softer findings and open questions are left, what
+changed since the earlier run if there was one, and the link.
+
 ## Common mistakes
 
 | Mistake | Instead |
@@ -163,3 +197,5 @@ questions, and the path or link to the report. Do not paste the report into chat
 | Paraphrasing a quote to make the conflict clearer | Quote exactly; the editor searches the page for that text |
 | Reading only the commercial pages | Old values survive in the blog and in case studies; read them |
 | Reporting tone, style or wording | Out of scope: only facts that can be checked |
+| Writing "None found" into the "Fix these first" card | Use the clean-run blocks: the verdict, what is left, what was compared |
+| Treating zero contradictions as "the site is right" | The site agrees with itself; nothing was checked against the outside world |

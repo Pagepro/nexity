@@ -1,8 +1,9 @@
 # Nexity Marketing Skills
 
 Skills for marketers, by Pagepro. You write what you need in plain words, Claude does the work
-and gives you a report. They work on any website and any CMS. They read public pages and
-propose changes; nothing is published, a person makes the change.
+and gives you a report. Five of them work on any website and any CMS: they read public pages and
+propose changes, nothing is published, a person makes the change. `sanity-draft-edits` is for
+sites on Sanity: it saves changes as drafts, and a person publishes them in the Studio.
 
 | Skill | What you get |
 |---|---|
@@ -11,6 +12,7 @@ propose changes; nothing is published, a person makes the change.
 | `site-contradictions` | Every place where the site says two different things about the same fact, with both quotes and a fix or a question for whoever owns the fact |
 | `internal-links` | The links between your own articles that are missing, as a list for the editor |
 | `blog-post-update` | Why a post lost traffic and what to change in it, as a change list for the editor |
+| `sanity-draft-edits` | For sites on Sanity: a new page built from the blocks you already have, or one change across many documents, saved as drafts for you to check and publish |
 
 Three more skills do the groundwork: `marketing-setup` guides you through the setup,
 `source-review` checks the facts in a post, and `work-humanizer` makes proposed text read like a
@@ -43,6 +45,7 @@ https://github.com/Pagepro/nexity/blob/main/MARKETING-SKILLS-README.md
 - "Find contradictions on https://company.com"
 - "Find missing internal links on https://company.com/blog/"
 - "This post dropped in Google, what should we change? https://…"
+- "Build a page for our webinar from the sections we already have" (Sanity sites)
 
 ## License
 
