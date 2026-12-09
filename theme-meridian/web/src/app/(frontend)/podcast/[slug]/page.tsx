@@ -125,7 +125,7 @@ const EpisodePage = async ({ params }: Props) => {
               )}
             </p>
 
-            <h1 className="text-36 leading-tight font-medium tracking-tight text-balance md:text-44">
+            <h1 className="font-heading text-36 leading-tight font-medium tracking-tight text-balance md:text-44">
               {episode.title}
             </h1>
 
@@ -185,7 +185,7 @@ const EpisodePage = async ({ params }: Props) => {
       {otherEpisodes.length > 0 && (
         <section className="section py-12 md:py-24">
           <div className="flex flex-col gap-8">
-            <h2 className="text-30 leading-tight font-medium tracking-tight text-balance md:text-36">
+            <h2 className="font-heading text-30 leading-tight font-medium tracking-tight text-balance md:text-36">
               More episodes
             </h2>
             <div className="flex flex-col border-t border-border">
