@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { IS_INDEXABLE } from "@/lib/env";
-import { markdownPathFor } from "@/lib/markdown/negotiation";
 import { toOgImage } from "@/lib/og-image";
 import resolveUrl from "@/lib/resolveUrl";
 import { buildRouteGraph, postGraphDocument } from "@/lib/schema-org/route-graph";
@@ -18,7 +17,6 @@ import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
 import { SANITY_TAGS, postTag } from "@/sanity/lib/tags";
 import type { PostDetailQueryResult } from "@/types/sanity.types";
 import { AuthorByline } from "@/ui/components/author-byline";
-import { CopyMarkdownButton } from "@/ui/components/copy-markdown-button";
 import Image from "@/ui/components/image";
 import { BaseLink } from "@/ui/components/Link/BaseLink";
 import { StructuredData } from "@/ui/components/structured-data";
@@ -94,7 +92,7 @@ const PostPage = async ({ params }: Props) => {
               )}
             </p>
 
-            <h1 className="text-36 leading-tight font-medium tracking-tight text-balance md:text-44">
+            <h1 className="font-heading text-36 leading-tight font-medium tracking-tight text-balance md:text-44">
               {post.title}
             </h1>
 
@@ -103,8 +101,6 @@ const PostPage = async ({ params }: Props) => {
                 {post.excerpt}
               </p>
             )}
-
-            <CopyMarkdownButton markdownPath={markdownPathFor(`/blog/${slug}`)} />
           </div>
         </div>
 

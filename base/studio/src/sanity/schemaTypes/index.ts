@@ -9,10 +9,7 @@ import footer from "./documents/footer";
 import gatedResource from "./documents/gated-resource";
 import globalSection from "./documents/global-section";
 import header from "./documents/header";
-import integration from "./documents/integration";
 import page from "./documents/page";
-import podcastEpisode from "./documents/podcast-episode";
-import podcastListingPage from "./documents/podcast-listing-page";
 import post from "./documents/post";
 import redirect from "./documents/redirect";
 import rewrite from "./documents/rewrite";
@@ -29,7 +26,6 @@ import img from "./objects/img";
 import link from "./objects/link";
 import linkList from "./objects/link.list";
 import metadata from "./objects/metadata";
-import platformLink from "./objects/platformLink";
 import richText from "./objects/richText";
 import callout from "./objects/richText/blocks/callout";
 import checklist from "./objects/richText/blocks/checklist";
@@ -50,11 +46,8 @@ import featureBlock from "./sections/feature-block";
 import featureGrid from "./sections/feature-grid";
 import form from "./sections/form";
 import hero from "./sections/hero";
-import impactCalculator from "./sections/impact-calculator";
-import integrationsGrid from "./sections/integrations-grid";
 import logosCarousel from "./sections/logos-carousel";
 import newsletter from "./sections/newsletter";
-import podcastListing from "./sections/podcast-listing";
 import pricing from "./sections/pricing";
 import sharedSectionRef from "./sections/shared-section-ref";
 import splitSections from "./sections/split-sections";
@@ -67,8 +60,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   post,
   blogListingPage,
   caseStudiesListingPage,
-  podcastEpisode,
-  podcastListingPage,
   site,
   header,
   footer,
@@ -79,7 +70,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   rewrite,
   testimonial,
   gatedResource,
-  integration,
   caseStudy,
   author,
   typeSource,
@@ -89,7 +79,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   link,
   linkList,
   metadata,
-  platformLink,
   sectionOptions,
   simpleLink,
   richText,
@@ -116,11 +105,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   featureBlock,
   featureGrid,
   hero,
-  impactCalculator,
-  integrationsGrid,
   logosCarousel,
   newsletter,
-  podcastListing,
   pricing,
   sharedSectionRef,
   splitSections,

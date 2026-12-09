@@ -12,7 +12,7 @@ Project-level instructions for any AI coding agent (Codex, Claude Code, Cursor a
 | [`docs/README.md`](docs/README.md) | What this starter is, how to get it running, and an index of the guides below |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Editor/marketer-facing feature inventory: content types, page-builder sections, SEO, integrations |
 | [`docs/guides/sanity-blueprints.md`](docs/guides/sanity-blueprints.md) | CORS origins + revalidate webhook as code (root `sanity.blueprint.ts`): env, first run, plan/deploy, moving off hand-made resources |
-| [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md) | Markdown for AI agents: `/x.md` and `Accept: text/markdown` → `proxy.ts` → `/api/markdown`, the per-section serializers (`SECTION_MARKDOWN_SERIALIZERS`), the Portable Text serializer, `llms.txt`, the "Copy as Markdown" button, headers and caching, how to test with curl |
+| [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md) | Markdown for AI agents: `/x.md` and `Accept: text/markdown` → `proxy.ts` → `/api/markdown`, the per-section serializers (`SECTION_MARKDOWN_SERIALIZERS`), the Portable Text serializer, `llms.txt`, headers and caching, how to test with curl |
 | [`docs/guides/before-release.md`](docs/guides/before-release.md) | Pre-launch checklist — brand assets, llms.txt, sitemap/robots, `IS_INDEXABLE`, SEO field query, JSON-LD validation, placeholder sweep, nav active state, Sanity CORS, consent, GTM, stale CSS, PageSpeed/Lighthouse |
 | [`CONCEPTS.md`](CONCEPTS.md) | Shared domain vocabulary (entities, named processes, status concepts) — read when orienting to the codebase or discussing domain concepts |
 

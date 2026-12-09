@@ -69,19 +69,12 @@ test("fixtures: the text a visitor sees is in the Markdown", () => {
       "| Price | $49 /mo | $249 /mo | Custom |",
       "Available as an add-on (Add-on)",
     ],
-    "impact-calculator": [
-      "[Interactive calculator",
-      "Sales team size: 40 reps",
-      "~1 month",
-    ],
-    "integrations-grid": ["**CRM**: Salesforce, HubSpot"],
     testimonials: ["— Maya Chen, Head of Marketing, Northwind"],
     "logos-carousel": ["Logos: Partner logo 1"],
     "trust-badges": ["- SOC 2 Type II"],
     stats: ["- **99.99%** Uptime across all regions"],
     form: ["[Contact form; fields: Full name"],
     "blog-listing": ["## Latest articles", "[All articles](https://example.com/blog)"],
-    "podcast-listing": ["## Every conversation, by topic."],
     "shared-section-ref": ["## One bundle, every page"],
   };
 
@@ -166,6 +159,17 @@ test("layouts that hide content in HTML hide it here too", () => {
     ],
   };
   assert.equal(render(testimonials), "> First\n>\n> — Ada, Acme");
+
+  const ctaBanner = (layout: string) => ({
+    _type: "cta-banner",
+    _key: "c",
+    layout,
+    content: [block("Start today")],
+    image: { alt: "Product screen", image: { asset: { _id: "product" } } },
+    ctas: null,
+  });
+  assert.ok(render(ctaBanner("card")).includes("Product screen"));
+  assert.equal(render(ctaBanner("band")), "Start today");
 
   const emptyFaq = { _type: "faq", _key: "f", content: [block("FAQ")], items: [] };
   assert.equal(render(emptyFaq), "");

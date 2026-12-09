@@ -2,8 +2,8 @@ import { Stack, Card, Text, Flex, Button } from "@sanity/ui";
 import { Popover } from "@sanity/ui/popover";
 import { useState, useRef, useEffect, Suspense } from "react";
 import type { FC, SVGProps } from "react";
-import type { StringInputProps } from "sanity";
 import { set, unset } from "sanity";
+import type { StringInputProps } from "sanity";
 
 import utilityIconsMap from "@/consts/utility/utility-icons-map";
 

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { IS_INDEXABLE } from "@/lib/env";
-import { markdownPathFor } from "@/lib/markdown/negotiation";
 import { toOgImage } from "@/lib/og-image";
 import resolveUrl from "@/lib/resolveUrl";
 import { buildRouteGraph, caseStudyGraphDocument } from "@/lib/schema-org/route-graph";
@@ -20,7 +19,6 @@ import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
 import { SANITY_TAGS, caseStudyTag } from "@/sanity/lib/tags";
 import type { CaseStudyDetailQueryResult } from "@/types/sanity.types";
 import { AuthorByline } from "@/ui/components/author-byline";
-import { CopyMarkdownButton } from "@/ui/components/copy-markdown-button";
 import Image from "@/ui/components/image";
 import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
@@ -109,7 +107,7 @@ const CaseStudyPage = async ({ params }: Props) => {
               />
             )}
 
-            <h1 className="text-36 leading-tighter font-medium tracking-tight text-balance md:text-44">
+            <h1 className="font-heading text-36 leading-tighter font-medium tracking-tight text-balance md:text-44">
               {caseStudy.title}
             </h1>
 
@@ -118,8 +116,6 @@ const CaseStudyPage = async ({ params }: Props) => {
                 {caseStudy.excerpt}
               </p>
             )}
-
-            <CopyMarkdownButton markdownPath={markdownPathFor(`/case-studies/${slug}`)} />
           </div>
 
           {metrics.length > 0 && <MetricsCard metrics={metrics} />}

@@ -15,7 +15,7 @@ export const TestimonialCard = ({ testimonial }: TestimonialCardProps) => {
   return (
     <figure className="relative flex h-full flex-col justify-between gap-12 overflow-hidden rounded-lg border border-border bg-card-muted p-6 shadow-sm">
       {quote && (
-        <blockquote className="text-foreground">
+        <blockquote>
           <RichText value={quote} />
         </blockquote>
       )}

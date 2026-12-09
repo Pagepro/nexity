@@ -296,31 +296,6 @@
     letter-spacing: 0.2em;
   }
 
-  .episode-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "n n"
-      "main main"
-      "k side";
-    @variant md {
-      grid-template-columns: 10.5rem 1fr 9rem auto;
-      grid-template-areas: "n main k side";
-    }
-  }
-  .episode-row-n {
-    grid-area: n;
-  }
-  .episode-row-main {
-    grid-area: main;
-  }
-  .episode-row-k {
-    grid-area: k;
-  }
-  .episode-row-side {
-    grid-area: side;
-  }
-
   /* Plain class, never `@utility`, and RAW tokens (`--foreground`), never the
      `--color-*` bridge: that resolves once on `:root` as the light value, so a
      `.dark` scope never reaches it. The same holds for every plain-CSS rule here. */

@@ -48,7 +48,9 @@ export const SectionDetail = ({
 
         <header className="mt-4">
           <div className="font-mono text-12 text-muted-foreground/70">{type}</div>
-          <h1 className="mt-1 text-30 font-medium tracking-tight">{meta.title}</h1>
+          <h1 className="mt-1 font-heading text-30 font-medium tracking-tight">
+            {meta.title}
+          </h1>
           <p className="mt-2 max-w-2xl text-14 text-muted-foreground">
             {meta.description}
           </p>

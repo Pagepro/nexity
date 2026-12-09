@@ -29,14 +29,8 @@ export default function resolveUrl(
     path = page?.metadata?.slug?.current
       ? `/blog/${page.metadata.slug.current}`
       : undefined;
-  } else if (type === "podcast-episode") {
-    path = page?.metadata?.slug?.current
-      ? `/podcast/${page.metadata.slug.current}`
-      : undefined;
   } else if (type === "blog-listing-page") {
     path = "/blog";
-  } else if (type === "podcast-listing-page") {
-    path = "/podcast";
   } else if (type === "case-studies-listing-page") {
     path = "/case-studies";
   } else {

@@ -32,7 +32,7 @@ export const FeaturedEpisode = ({ episode, fallbackLinks }: FeaturedEpisodeProps
               <span className="size-1.5 shrink-0 bg-accent-peach" aria-hidden />
               Latest episode{meta ? ` · ${meta}` : ""}
             </p>
-            <h2 className="text-30 leading-tight font-medium tracking-tight text-balance text-foreground md:text-36">
+            <h2 className="font-heading text-30 leading-tight font-medium tracking-tight text-balance text-foreground md:text-36">
               <Link href={href} className="transition-colors hover:text-foreground/70">
                 {episode.title}
               </Link>

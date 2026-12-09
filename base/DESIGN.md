@@ -164,6 +164,14 @@ product screenshots and review feedback are not token sources.
 **Font:** Inter via `next/font/google` (`--font-inter` → `font-sans`), weights
 300 to 700 from one variable file. **Mono:** the system monospace stack.
 
+**Heading font:** every heading carries the `font-heading` class, which reads
+`--font-heading` in `web/src/styles/app.css` (today the same family as
+`--font-sans`). Point that one token at another family and all headings follow,
+while body copy stays on `font-sans`. A family loaded through `next/font` also
+needs its `.variable` class wherever the current one is set (the layouts,
+`global-error`, `global-not-found`). The Studio editor does not read the token:
+set the same family in `studio/src/sanity/schemaTypes/objects/richText/editor.css`.
+
 ### Hierarchy
 
 - **Display** (500, 36px → 44px at `md`): hero headline. `heading-1` /
@@ -199,6 +207,13 @@ sections 6rem.
 
 **Breakpoints.** Tailwind's defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280)
 plus `3xl` 1440px. Mobile first; every grid collapses to one column on a phone.
+
+**Layout options.** A section whose arrangement changes from project to project
+has a `layout` field under Section options, and the first value is the default:
+Feature grid (`grid`, `rows`), CTA banner (`card`, `band`), FAQ (`list`,
+`accordion`), plus Hero, Stats, Testimonials and Newsletter. When a project needs
+another arrangement of the same content, add a value to that field instead of
+restyling the default or copying the section.
 
 **Header.** Fixed and transparent over the first section; `<main>` pads the top
 by `--header-height`, and a first-module hero cancels that padding to bleed
