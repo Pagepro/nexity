@@ -16,6 +16,19 @@ const versionAt = (ref, manifest) => {
   }
 };
 
+// MAJOR.MINOR.PATCH only: a pre-release tag would need rules nobody here uses.
+const parse = (version) => {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version ?? "");
+  return match ? match.slice(1).map(Number) : null;
+};
+
+const isHigher = (after, before) => {
+  for (let index = 0; index < 3; index += 1) {
+    if (after[index] !== before[index]) return after[index] > before[index];
+  }
+  return false;
+};
+
 const mergeBase = git("merge-base", baseRef, "HEAD");
 const failures = [];
 for (const name of readdirSync(join(root, "plugins"))) {
@@ -25,14 +38,21 @@ for (const name of readdirSync(join(root, "plugins"))) {
   if (!changed) continue;
   const before = versionAt(mergeBase, manifest);
   const after = JSON.parse(readFileSync(join(root, manifest), "utf8")).version;
-  if (before === null || before !== after) {
+  const afterParts = parse(after);
+  if (!afterParts) {
+    failures.push(`${name}: "version" in ${manifest} is "${after}", expected MAJOR.MINOR.PATCH.`);
+    continue;
+  }
+  const beforeParts = parse(before);
+  if (!beforeParts || isHigher(afterParts, beforeParts)) {
     console.log(`${name}: ${before ?? "new"} -> ${after}`);
     continue;
   }
   failures.push(
-    `${name}: files changed but "version" in ${manifest} is still ${after}.\n` +
+    `${name}: files changed but "version" in ${manifest} went from ${before} to ${after}.\n` +
+      "  It has to go up.\n" +
       "  Bump it: patch for a fix, minor for a new skill or feature, major when a skill is\n" +
-      "  removed or renamed. Claude offers an update only when this number changes.",
+      "  removed or renamed. Claude offers an update only when this number goes up.",
   );
 }
 
