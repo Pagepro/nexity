@@ -89,7 +89,8 @@ scope ("price of the Starter plan, per month, billed monthly"). Then classify ea
   together (two customer counts with undefined denominators, a stat whose base is
   missing).
 - **Consistent:** the same value on two or more pages. Count these; they show the
-  sweep was real and what the site can safely repeat.
+  sweep was real and which facts the pages agree on. Consistent means the pages agree,
+  not that the value is true: the run checks consistency, not truth.
 
 Before you call two values a contradiction, rule out the honest explanations: monthly vs
 yearly billing, per seat vs per account, different plans or regions, a range and a point

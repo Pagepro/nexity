@@ -325,7 +325,7 @@ details.sources[open] summary::after{content:"Hide"}
                No stale or tension rows and no questions: only the last row stays. Pattern:
           <li><span class="n">9</span><span class="t"><a href="#findings">softer findings</a> to check before your next edit: 1 stale, 8 in tension</span></li>
           <li><span class="n">7</span><span class="t"><a href="#gaps">questions</a> for the people who own the facts</span></li>
-          <li><span class="n">41</span><span class="t"><a href="#findings">facts</a> that read the same on every page. You can safely repeat them.</span></li> -->
+          <li><span class="n">41</span><span class="t"><a href="#findings">facts</a> that read the same on every page that states them. No conflicting values found on the pages checked.</span></li> -->
         </ul>
       </div>
     </div>
@@ -366,7 +366,7 @@ details.sources[open] summary::after{content:"Hide"}
         <ul>
           <li><b>Stale:</b> one value is current and another is older. Check it before your next edit.</li>
           <li><b>Tension:</b> the values can both be true, but they clash when quoted together. Check it before your next edit.</li>
-          <li><b>Consistent:</b> the same value on every page that states it. You can safely repeat it.</li>
+          <li><b>Consistent:</b> the same value on every page that states it. No conflicting values found on the pages checked.</li>
         </ul></div></div>
       <div class="tablewrap">
         <table>
@@ -453,7 +453,7 @@ details.sources[open] summary::after{content:"Hide"}
   if(!window.matchMedia||!matchMedia('(hover: hover)').matches)return;
   var card=document.createElement('div');card.className='tipcard';card.id='tipcard';card.setAttribute('role','tooltip');document.body.appendChild(card);
   var hideT,showT,current=null,SEL='a.fact,.tag[data-tip]';
-  var tips={stale:'One value is current and another is older. Check it before your next edit.',tension:'The values can both be true, but they clash when quoted together. Check it before your next edit.',consistent:'The same value on every page that states it. You can safely repeat it.'};
+  var tips={stale:'One value is current and another is older. Check it before your next edit.',tension:'The values can both be true, but they clash when quoted together. Check it before your next edit.',consistent:'The same value on every page that states it. No conflicting values found on the pages checked.'};
   [].forEach.call(document.querySelectorAll('#findings td .tag'),function(t){var k=tips[t.textContent.trim().toLowerCase()];if(k){t.setAttribute('data-tip',k);t.tabIndex=0;}});
   function quoteText(bq){var s='';bq.childNodes.forEach(function(n){if(!(n.classList&&n.classList.contains('cite')))s+=n.textContent;});return s.trim();}
   function fill(t){
