@@ -1,4 +1,5 @@
 import { stegaClean } from "next-sanity";
+import { useId } from "react";
 
 import sectionProps from "@/lib/sectionProps";
 
@@ -28,6 +29,10 @@ const FaqCtas = ({ ctas }: Pick<FaqProps, "ctas">) =>
   ) : null;
 
 const FaqSection = ({ layout, pretitle, content, ctas, items, ...props }: FaqProps) => {
+  // Per rendered instance, not per `_key`: a shared section placed twice on a page has the
+  // same `_key` both times, and one `name` would make the two accordions close each other.
+  const groupName = `faq-${useId()}`;
+
   if (!items?.length) {
     return null;
   }
@@ -48,7 +53,7 @@ const FaqSection = ({ layout, pretitle, content, ctas, items, ...props }: FaqPro
         )}
 
         {stegaClean(layout) === "accordion" ? (
-          <FaqAccordion items={items} groupName={`faq-${props._key}`} />
+          <FaqAccordion items={items} groupName={groupName} />
         ) : (
           <div className="flex w-full flex-col gap-6 md:gap-8">
             {items.map((item) => (

@@ -160,6 +160,17 @@ test("layouts that hide content in HTML hide it here too", () => {
   };
   assert.equal(render(testimonials), "> First\n>\n> — Ada, Acme");
 
+  const ctaBanner = (layout: string) => ({
+    _type: "cta-banner",
+    _key: "c",
+    layout,
+    content: [block("Start today")],
+    image: { alt: "Product screen", image: { asset: { _id: "product" } } },
+    ctas: null,
+  });
+  assert.ok(render(ctaBanner("card")).includes("Product screen"));
+  assert.equal(render(ctaBanner("band")), "Start today");
+
   const emptyFaq = { _type: "faq", _key: "f", content: [block("FAQ")], items: [] };
   assert.equal(render(emptyFaq), "");
 
