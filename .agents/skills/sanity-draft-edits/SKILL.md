@@ -35,7 +35,8 @@ touch code or Git, and you never publish.
 6. **Never write to a document type that has `liveEdit` on.** Such a type has no drafts:
    `create_documents` and `patch_documents` save straight to the published document, and
    the site changes at once. Stop and tell the person that this type goes live without a
-   draft, so the change is one for the Studio or a developer.
+   draft, so the change is one for the Studio or a developer. **If you cannot confirm that
+   the type saves drafts, do not write.** Not knowing counts as `liveEdit` on.
 
 ## Step 1: read
 
@@ -45,8 +46,12 @@ touch code or Git, and you never publish.
   descriptions. Descriptions carry rules the field list does not, for example a field that
   changes how a block is drawn.
 - In the same answer, look at the document type itself for `liveEdit`. If it is `true`,
-  rule 6 applies: stop here. If the answer for the document type is cut short or you cannot
-  read its top-level properties, ask for it again, and do not write until you have seen it.
+  rule 6 applies: stop here. The type is confirmed to save drafts only when you have read
+  the whole answer for the document type, top-level properties included, and `liveEdit` is
+  absent or `false`. If the answer is cut short, is missing those properties, or leaves you
+  unsure for any other reason, ask once more. Still unsure: do not write. Tell the person
+  you could not confirm that this type saves drafts and that a developer can check the
+  type's definition for `liveEdit`.
 - Query one published document of the same type and, for each block you will use, one
   published page that already uses it. Copy their shape: field names, nesting, the `_type`
   of array items, the slug format.
@@ -106,9 +111,11 @@ Then stop and wait for a clear yes.
 ## Step 4: write drafts
 
 - **New page:** one `create_documents` call. Give every array item a unique `_key`. The
-  `_id` that comes back must start with `drafts.`. If it does not, the page is already
-  published: stop, write nothing more, and tell the person right away with the document's
-  ID so they can unpublish it in the Studio.
+  `_id` that comes back must start with `drafts.`. This is an alarm, not a safeguard: by
+  the time you see the ID the document is saved, so it never replaces the check in Step 1.
+  If the ID does not start with `drafts.`, the page is already published: stop, write
+  nothing more, and tell the person right away with the document's ID so they can
+  unpublish it in the Studio.
 - **Bulk change:** `patch_documents` with the published IDs, at most 25 documents per call,
   and `ifRevisionId` set to the `_rev` you read in Step 1. Change only the fields in the
   plan. The server writes a draft and leaves the published document as it is.
