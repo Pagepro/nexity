@@ -27,7 +27,7 @@ const Command = ({ children }: { children: React.ReactNode }) => (
 
 const Step = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-3 rounded-xl border border-border bg-card-muted p-6">
-    <h2 className="text-18 font-medium text-foreground">{title}</h2>
+    <h2 className="font-heading text-18 font-medium text-foreground">{title}</h2>
     <div className="flex flex-col gap-3 text-14 text-muted-foreground md:text-16">
       {children}
     </div>
@@ -42,7 +42,7 @@ export const GettingStarted = ({ status }: GettingStartedProps) => {
     <div className="section flex flex-col gap-8 py-16 md:py-24">
       <header className="flex max-w-2xl flex-col gap-4">
         <p className="pretitle">Next steps</p>
-        <h1 className="text-36 leading-tight font-medium tracking-tight text-foreground md:text-44">
+        <h1 className="font-heading text-36 leading-tight font-medium tracking-tight text-foreground md:text-44">
           Your site is almost ready
         </h1>
         <p className="text-16 text-muted-foreground md:text-18">

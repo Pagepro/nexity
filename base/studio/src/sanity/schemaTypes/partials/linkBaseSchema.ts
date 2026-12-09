@@ -51,7 +51,8 @@ export const linkBaseFields = [
   defineField({
     name: "external",
     title: "External URL",
-    description: "URL must start with http | https | mailto | tel to be valid.",
+    description:
+      "URL must start with http | https | mailto | tel to be valid. Use # for a placeholder link with no destination yet.",
     placeholder: "https://example.com",
     type: "string",
     validation: linkTargetValidator<StringRule>((value) => externalLinkValidator(value)),

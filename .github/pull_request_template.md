@@ -31,12 +31,14 @@
 
 <!--
 For visible changes: save before/after screenshots to `.github/pr-assets/<branch>/`
-(e.g. before-home.png, after-home.png), commit them in this PR and link them
-with a relative path, for example:
-![after](.github/pr-assets/my-branch/after-home.png)
+(`/` becomes `-`, e.g. before-home-1280.png, after-home-1280.png), commit them in this PR
+and link them by commit SHA. Relative paths do not render in a PR body. For example:
+![after](https://github.com/Pagepro/nexity/blob/<SHA>/.github/pr-assets/my-branch/after-home-1280.png?raw=true)
+The `pr-writeup` skill does all of this.
 -->
 
 ## Checklist
 
 - [ ] No Sanity project ids, datasets, tokens or other secrets in tracked files
+- [ ] Marketing skill changed: `version` bumped in `plugins/nexity-marketing-skills/.claude-plugin/plugin.json`
 - [ ] Docs updated (`README.md`, `docs/`) if behaviour or setup changed

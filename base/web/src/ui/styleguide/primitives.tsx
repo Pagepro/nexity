@@ -17,7 +17,7 @@ export const DocSection = ({
 }) => (
   <section id={id} className="scroll-mt-24 border-t border-border py-16 first:border-t-0">
     <div className="font-mono text-12 text-muted-foreground/70">{number}</div>
-    <h2 className="mt-1 text-30 font-medium tracking-tight">{title}</h2>
+    <h2 className="mt-1 font-heading text-30 font-medium tracking-tight">{title}</h2>
     {intro && <p className="mt-2 max-w-2xl text-14 text-muted-foreground">{intro}</p>}
     <div className="mt-8">{children}</div>
   </section>

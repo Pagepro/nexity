@@ -1,8 +1,8 @@
 # Nexity Marketing Skills: start here
 
-This repository has five skills for marketers. An AI agent (Claude) runs them for you: you
+This repository has six skills for marketers. An AI agent (Claude) runs them for you: you
 write what you need in plain words and get back a report. Three more skills do the groundwork
-and come with them, eight in all: `marketing-setup` guides you through the setup,
+and come with them, nine in all: `marketing-setup` guides you through the setup,
 `source-review` checks the facts in a post, and `work-humanizer` makes proposed text read like a
 person wrote it (`blog-post-update` uses the last two).
 
@@ -13,9 +13,11 @@ person wrote it (`blog-post-update` uses the last two).
 | `site-contradictions` | Every place where the site says two different things about the same fact, with both quotes and a fix or a question for whoever owns the fact |
 | `internal-links` | The links between your own articles that are missing, as a list for the editor |
 | `blog-post-update` | Why a post lost traffic and what to change in it, as a change list for the editor |
+| `sanity-draft-edits` | For sites on Sanity: a new page built from the blocks you already have, or one change across many documents, saved as drafts for you to check and publish |
 
-They work on any website and any CMS. They read public pages and propose changes; nothing is
-published, a person makes the change.
+The first five work on any website and any CMS. They read public pages and propose changes; nothing is
+published, a person makes the change. `sanity-draft-edits` needs a site on Sanity with the Sanity
+connector turned on in Claude. It saves every change as a draft, and a person publishes it in the Studio.
 
 You don't need to know the terminal. Setup takes about 15 minutes, and the agent guides you
 through it.
@@ -69,8 +71,34 @@ Open the Claude app, the **Code** tab, the same folder, and write what you need:
 - "Find contradictions on https://company.com"
 - "Find missing internal links on https://company.com/blog/"
 - "This post dropped in Google, what should we change? https://…"
+- "Build a page for our webinar from the sections we already have" (Sanity sites)
+- "Add a meta description to every post that has none" (Sanity sites)
 
 Results are saved in your folder; ask the agent to open the report for you.
+
+## Changing a site on Sanity
+
+`sanity-draft-edits` is the one skill here that writes to a CMS. It builds a new page from the
+blocks the site already has, or makes one change across many documents, and saves the result
+as drafts. It shows you a plan first and writes only after you say yes. You publish in the
+Studio, after looking at the preview. It asks you when your request needs facts the site does
+not have, or when two pages say different things.
+
+Set it up once, with whoever looks after the site:
+
+1. **A developer runs `sanity schema deploy`** in the project, so the agent can read which
+   blocks and fields exist. Run it again after the blocks change.
+2. **Your Sanity account gets the Contributor role** (Sanity project → Members; Growth plan
+   and above). A Contributor can write drafts and cannot publish or change a published
+   document, so nothing reaches the live site by accident.
+3. **Turn on the Sanity connector in Claude** (Settings → Connectors → Sanity) and sign in
+   with that account. If you belong to several Sanity organizations, pick the one the site is
+   in.
+4. **Optional, for a team:** the owner of your Claude organization can set the
+   `publish_documents` tool of the Sanity connector to blocked for everyone.
+
+Then ask in plain words, and name the project and the dataset the first time. Open every new
+page in the Studio preview before you publish: the agent cannot see how a page looks.
 
 **New version of the skills?** Type `/plugin`, open **Marketplaces**, pick `nexity` and update
 it (you can turn on auto-update there too). Then write "Help me setup these skills for
@@ -89,7 +117,7 @@ nexity-marketing-skills@nexity`, and start a new conversation.
 npx skills add Pagepro/nexity
 ```
 
-and pick all eight skills named at the top of this page from the list it shows. Then type "Help me setup these skills for marketers".
+and pick all nine skills named at the top of this page from the list it shows. Then type "Help me setup these skills for marketers".
 
 **Without installing anything into the agent:** on this repository's GitHub page, click the
 green **Code** button, then **Download ZIP**. Unzip it, open the unzipped folder (the top one,

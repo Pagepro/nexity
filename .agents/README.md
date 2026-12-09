@@ -40,8 +40,9 @@ Edit the source here, then regenerate the snapshots; do not edit their copies.
 **For marketers** (any site and any CMS; only in this repository, not in the starters)
 
 These read published pages, exports or pasted text and do not write to a CMS by default: they
-find, review and propose, and a person makes the change. The one exception is opt-in:
-`internal-links` can put approved links into Sanity drafts when the user asks and gives access. They are listed under `rootOnly` in
+find, review and propose, and a person makes the change. Two of them write Sanity drafts and
+never publish: `internal-links` when the user asks and gives access, and `sanity-draft-edits`,
+which exists for that and works only on Sanity. They are listed under `rootOnly` in
 `catalog.json`, so the starter snapshots and projects made from them do not get them.
 
 They are also published as the Claude Code plugin `nexity-marketing-skills`:
@@ -63,6 +64,7 @@ folder, never to `.agents/skills/…`, because an installed copy lives elsewhere
 | `blog-post-quality-review` | A read-only editorial review: title fit, logic, every heading against its section, a technical and a marketing read, a weighted 0–10 scorecard and the three fixes that matter most |
 | `internal-links` | Crawls a site (sitemap or URL list), reads each article's content, matches the pages an article names by their own titles plus any governed phrases, lets the agent pick and propose links from a shortlist, checks them against the article's link budget, and turns the links the user approves on an HTML review page into a list for the editor (or, on request, into Sanity drafts over the API or a Sanity MCP server); `verify` re-reads the live pages |
 | `blog-post-update` | One published post, end to end: a snapshot from its URL, scope, a proportionate diagnosis from Search Console and GA4 (MCP, the script's own Google access, exports, or none), an audit of the article as published, an intervention that is often not a rewrite, named gates bound to file hashes, a Markdown edit, images rendered through the installed Chrome, checks, an HTML review page, and an approved change list for the editor; `verify` checks the live page. Needs `blog-post-quality-review`, `source-review` and `work-humanizer` |
+| `sanity-draft-edits` | Sanity only, through the Sanity MCP server, no code or Git: builds a new page from the block types the schema has, or changes one field across many documents. Reads the schema and a published example first, stops and asks when the brief needs facts the site lacks or two pages disagree, shows a plan, writes drafts only after a yes (`ifRevisionId` on bulk patches, documents with an open draft left out), validates, and hands over for a look at the Studio preview. Never publishes, unpublishes or deletes |
 
 ## Agents
 
