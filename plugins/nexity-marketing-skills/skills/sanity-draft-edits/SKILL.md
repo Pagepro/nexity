@@ -32,6 +32,10 @@ touch code or Git, and you never publish.
    an alternative.
 4. **New pages get `noIndex: true`** until the person says otherwise.
 5. **Write nothing before the person says yes to the plan.**
+6. **Never write to a document type that has `liveEdit` on.** Such a type has no drafts:
+   `create_documents` and `patch_documents` save straight to the published document, and
+   the site changes at once. Stop and tell the person that this type goes live without a
+   draft, so the change is one for the Studio or a developer.
 
 ## Step 1: read
 
@@ -40,6 +44,9 @@ touch code or Git, and you never publish.
   metadata). Without `type` the tool returns names only. You need every field, which ones are required, and the field
   descriptions. Descriptions carry rules the field list does not, for example a field that
   changes how a block is drawn.
+- In the same answer, look at the document type itself for `liveEdit`. If it is `true`,
+  rule 6 applies: stop here. If the answer for the document type is cut short or you cannot
+  read its top-level properties, ask for it again, and do not write until you have seen it.
 - Query one published document of the same type and, for each block you will use, one
   published page that already uses it. Copy their shape: field names, nesting, the `_type`
   of array items, the slug format.
@@ -98,7 +105,10 @@ Then stop and wait for a clear yes.
 
 ## Step 4: write drafts
 
-- **New page:** one `create_documents` call. Give every array item a unique `_key`.
+- **New page:** one `create_documents` call. Give every array item a unique `_key`. The
+  `_id` that comes back must start with `drafts.`. If it does not, the page is already
+  published: stop, write nothing more, and tell the person right away with the document's
+  ID so they can unpublish it in the Studio.
 - **Bulk change:** `patch_documents` with the published IDs, at most 25 documents per call,
   and `ifRevisionId` set to the `_rev` you read in Step 1. Change only the fields in the
   plan. The server writes a draft and leaves the published document as it is.
