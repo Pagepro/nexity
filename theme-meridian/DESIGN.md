@@ -392,8 +392,8 @@ Three heights: `sm` 32px with 12px sides (header), `md` 36px with 16px sides
 - **Link / Arrow link:** text only. The arrow link is a 14px bold label plus a
   24px ink disc with a 14px paper arrow; hover fades to 70% and nudges the disc
   2px right. It is the standard "Explore …" link under split rows.
-- **Header CTA:** glassy white-40% pill while over the hero, solid `primary`
-  once scrolled or when the mobile menu opens.
+- **Header CTA:** a solid `primary` pill at every scroll position, 32px tall. It is
+  the site's primary call to action, so it never fades into the bar.
 - **Hero CTA icon:** the trailing arrow in a hero button is 10px at 60%
   opacity, not the 16px section icon.
 
@@ -434,8 +434,10 @@ with the filled part in ink and an 18px white thumb carrying the card hairline.
 ### Navigation
 
 Nav items are ghost pills (32px, 10px sides, 14px medium); the active item and
-hover share the `button-ghost-hover` wash. Right side: Search pill, a 24px
-vertical `border` rule, Login ghost, the primary CTA. Mobile: a 32px circular
+hover share the `button-ghost-hover` wash. Right side: a Search icon button (32px
+circle, 16px ink search icon, the same wash on hover, shown at every width), a 24px
+vertical `border` rule, Login ghost, the primary CTA. Mobile: the primary CTA stays
+in the bar from 360px up (it is the only dark filled pill on the screen), then a 32px circular
 outlined toggle opens a drawer that animates `grid-template-rows` from 0 to 1fr
 with the links as a bordered list and full-width CTAs.
 

@@ -9,6 +9,7 @@ export const SANITY_TAGS = {
   site: "site",
   header: "header",
   footer: "footer",
+  "chat-assistant": "chat-assistant",
   "global-section": "global-section",
   page: "page",
   post: "post",
@@ -55,6 +56,7 @@ export const tagsForDocumentType = (
     case "site":
     case "header":
     case "footer":
+    case "chat-assistant":
     case "global-section":
     case "blog-listing-page":
     case "case-studies-listing-page":

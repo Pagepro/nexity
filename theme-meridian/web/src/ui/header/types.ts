@@ -9,6 +9,7 @@ export interface HeaderContentProps {
   ctas: NonNullable<HeaderQueryResult>["ctas"];
   menu: NonNullable<HeaderQueryResult>["menu"];
   searchLink?: NonNullable<HeaderQueryResult>["searchLink"];
+  isChatLive: boolean;
 }
 
 export interface MenuProps {
@@ -24,6 +25,8 @@ export interface HeaderCtaProps {
 
 export interface SearchActionProps {
   searchLink?: NonNullable<HeaderQueryResult>["searchLink"];
+  /** The chat bar renders on this build, so search opens its panel. */
+  isChatLive: boolean;
   className?: string;
 }
 

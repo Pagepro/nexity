@@ -1,4 +1,3 @@
-import { type NextRequest } from "next/server";
 import { createHash, timingSafeEqual as cryptoTimingSafeEqual } from "node:crypto";
 
 const [AUTH_USER, AUTH_PASS] = (process.env.HTTP_BASIC_AUTH || ":").split(":");
@@ -12,7 +11,10 @@ function timingSafeEqual(left: string, right: string) {
   return cryptoTimingSafeEqual(leftDigest, rightDigest);
 }
 
-export function isAuthenticated(req: NextRequest) {
+/** True when `HTTP_BASIC_AUTH` locks this deploy. */
+export const isPasswordProtected = Boolean(AUTH_USER && AUTH_PASS);
+
+export function isAuthenticated(req: Pick<Request, "headers">) {
   if (!AUTH_USER || !AUTH_PASS) return true;
 
   const authheader = req.headers.get("authorization") || req.headers.get("Authorization");
@@ -21,7 +23,9 @@ export function isAuthenticated(req: NextRequest) {
     return false;
   }
 
-  const auth = Buffer.from(authheader.split(" ")[1], "base64").toString().split(":");
+  const auth = Buffer.from(authheader.split(" ")[1] ?? "", "base64")
+    .toString()
+    .split(":");
   const user = auth[0] ?? "";
   const pass = auth[1] ?? "";
 
@@ -31,6 +35,19 @@ export function isAuthenticated(req: NextRequest) {
 
   return userMatches && passMatches;
 }
+
+// The proxy's matcher skips `/api`, so a route that returns site content checks the
+// password itself. Null when the request may go on.
+export const passwordChallenge = (request: Pick<Request, "headers">): Response | null =>
+  isAuthenticated(request)
+    ? null
+    : Response.json(
+        { error: "Authentication required." },
+        {
+          status: 401,
+          headers: { "WWW-Authenticate": "Basic", "Cache-Control": "no-store" },
+        },
+      );
 
 export const authenticationErrorHtml = `
 		<!DOCTYPE html>
