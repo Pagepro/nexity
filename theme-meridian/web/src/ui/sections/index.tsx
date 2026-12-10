@@ -17,11 +17,18 @@ const Sections: React.FC<SectionsProps> = ({
   sections,
   page,
   withDataFirstAttribute = true,
+  promoteFirstHeroHeading = true,
 }) => {
-  const getAdditionalProps = (_section: PageSection) => ({});
   const visibleSections = (sections ?? []).filter(
     (module) => module && SECTION_MAP[module._type],
   );
+  const firstHeroKey = promoteFirstHeroHeading
+    ? visibleSections.find((section) => section?._type === "hero")?._key
+    : undefined;
+  const getAdditionalProps = (section: PageSection) =>
+    section._type === "hero" && section._key === firstHeroKey
+      ? { firstHeadingAs: "h1" as const }
+      : {};
 
   return (
     <>

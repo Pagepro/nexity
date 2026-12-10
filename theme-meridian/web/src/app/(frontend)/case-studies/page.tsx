@@ -79,6 +79,7 @@ const CaseStudiesPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
+  const hasHero = mergedSections.some((section) => section?._type === "hero");
   const graph = buildRouteGraph({
     document: caseStudiesListingGraphDocument(page, siteSchema),
     site: siteSchema,
@@ -88,6 +89,7 @@ const CaseStudiesPage = async () => {
   return (
     <>
       <StructuredData graph={graph} />
+      {!hasHero && <h1 className="sr-only">{page.metadata?.title || "Case studies"}</h1>}
       {page.content && (
         <section className="section py-8 md:py-12">
           <RichText value={page.content} className="mx-auto max-w-xl text-center" />

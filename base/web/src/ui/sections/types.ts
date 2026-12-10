@@ -9,4 +9,5 @@ export interface SectionsProps {
   sections: PageSections | null;
   page?: { _id?: string; _type?: string } | PageQueryResult | null;
   withDataFirstAttribute?: boolean;
+  promoteFirstHeroHeading?: boolean;
 }

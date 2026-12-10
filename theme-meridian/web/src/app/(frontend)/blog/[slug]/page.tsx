@@ -70,7 +70,11 @@ const PostPage = async ({ params }: Props) => {
     <>
       <StructuredData graph={graph} />
       {globals.before.length > 0 && (
-        <Sections sections={globals.before} withDataFirstAttribute={false} />
+        <Sections
+          sections={globals.before}
+          withDataFirstAttribute={false}
+          promoteFirstHeroHeading={false}
+        />
       )}
 
       <article className="section py-8 md:py-12">
@@ -143,7 +147,11 @@ const PostPage = async ({ params }: Props) => {
       <OtherArticles items={post.otherPosts ?? []} />
 
       {globals.after.length > 0 && (
-        <Sections sections={globals.after} withDataFirstAttribute={false} />
+        <Sections
+          sections={globals.after}
+          withDataFirstAttribute={false}
+          promoteFirstHeroHeading={false}
+        />
       )}
     </>
   );

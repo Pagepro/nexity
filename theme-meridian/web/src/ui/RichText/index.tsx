@@ -14,9 +14,48 @@ import RichTextVideo from "./RichTextVideo";
 import { MyPortableTextProps } from "./types";
 import { hasMultilineItems, isTitledItem } from "./utils";
 
-const RichText: React.FC<MyPortableTextProps> = ({ value: propsValue, className }) => {
-  const components: PortableTextProps["components"] = useMemo(
-    () => ({
+const HEADING_BLOCK_STYLES = new Set([
+  "heading-1",
+  "heading-2",
+  "heading-3",
+  "heading-4",
+  "heading-5",
+  "heading-6",
+  "alt-heading-1",
+  "alt-heading-2",
+  "alt-heading-3",
+  "alt-heading-4",
+  "alt-heading-5",
+  "alt-heading-6",
+  "section-heading-xl",
+  "section-heading-lg",
+  "section-heading-md",
+  "section-heading-sm",
+]);
+
+const RichText: React.FC<MyPortableTextProps> = ({
+  value: propsValue,
+  className,
+  firstHeadingAs,
+}) => {
+  const firstHeadingKey = useMemo(() => {
+    if (firstHeadingAs !== "h1") return undefined;
+
+    return propsValue.find(
+      (block) => typeof block.style === "string" && HEADING_BLOCK_STYLES.has(block.style),
+    )?._key;
+  }, [firstHeadingAs, propsValue]);
+
+  const components: PortableTextProps["components"] = useMemo(() => {
+    const heading =
+      (defaultTag: "h2" | "h3" | "h4" | "h5" | "h6", headingClassName: string) =>
+      ({ children, value }: { children?: React.ReactNode; value: { _key?: string } }) => {
+        const Tag = firstHeadingKey === value._key ? "h1" : defaultTag;
+
+        return <Tag className={headingClassName}>{children}</Tag>;
+      };
+
+    return {
       marks: {
         link: ({ children, value }) => (
           <RichTextLink value={value}>{children}</RichTextLink>
@@ -96,54 +135,22 @@ const RichText: React.FC<MyPortableTextProps> = ({ value: propsValue, className 
         "alt-body-6": ({ children }) => (
           <p className={BODY_STYLES["body-5"]}>{children}</p>
         ),
-        "heading-1": ({ children }) => (
-          <h1 className={HEADING_STYLES["heading-1"]}>{children}</h1>
-        ),
-        "heading-2": ({ children }) => (
-          <h2 className={HEADING_STYLES["heading-2"]}>{children}</h2>
-        ),
-        "heading-3": ({ children }) => (
-          <h3 className={HEADING_STYLES["heading-3"]}>{children}</h3>
-        ),
-        "heading-4": ({ children }) => (
-          <h4 className={HEADING_STYLES["heading-4"]}>{children}</h4>
-        ),
-        "heading-5": ({ children }) => (
-          <h5 className={HEADING_STYLES["heading-5"]}>{children}</h5>
-        ),
-        "heading-6": ({ children }) => (
-          <h6 className={HEADING_STYLES["heading-6"]}>{children}</h6>
-        ),
-        "alt-heading-1": ({ children }) => (
-          <h2 className={HEADING_STYLES["heading-1"]}>{children}</h2>
-        ),
-        "alt-heading-2": ({ children }) => (
-          <h2 className={HEADING_STYLES["heading-2"]}>{children}</h2>
-        ),
-        "alt-heading-3": ({ children }) => (
-          <h3 className={HEADING_STYLES["heading-3"]}>{children}</h3>
-        ),
-        "alt-heading-4": ({ children }) => (
-          <h4 className={HEADING_STYLES["heading-4"]}>{children}</h4>
-        ),
-        "alt-heading-5": ({ children }) => (
-          <h5 className={HEADING_STYLES["heading-5"]}>{children}</h5>
-        ),
-        "alt-heading-6": ({ children }) => (
-          <h6 className={HEADING_STYLES["heading-6"]}>{children}</h6>
-        ),
-        "section-heading-xl": ({ children }) => (
-          <h2 className={SECTION_HEADING_STYLES["section-heading-xl"]}>{children}</h2>
-        ),
-        "section-heading-lg": ({ children }) => (
-          <h2 className={SECTION_HEADING_STYLES["section-heading-lg"]}>{children}</h2>
-        ),
-        "section-heading-md": ({ children }) => (
-          <h3 className={SECTION_HEADING_STYLES["section-heading-md"]}>{children}</h3>
-        ),
-        "section-heading-sm": ({ children }) => (
-          <h4 className={SECTION_HEADING_STYLES["section-heading-sm"]}>{children}</h4>
-        ),
+        "heading-1": heading("h2", HEADING_STYLES["heading-1"]),
+        "heading-2": heading("h2", HEADING_STYLES["heading-2"]),
+        "heading-3": heading("h3", HEADING_STYLES["heading-3"]),
+        "heading-4": heading("h4", HEADING_STYLES["heading-4"]),
+        "heading-5": heading("h5", HEADING_STYLES["heading-5"]),
+        "heading-6": heading("h6", HEADING_STYLES["heading-6"]),
+        "alt-heading-1": heading("h2", HEADING_STYLES["heading-1"]),
+        "alt-heading-2": heading("h2", HEADING_STYLES["heading-2"]),
+        "alt-heading-3": heading("h3", HEADING_STYLES["heading-3"]),
+        "alt-heading-4": heading("h4", HEADING_STYLES["heading-4"]),
+        "alt-heading-5": heading("h5", HEADING_STYLES["heading-5"]),
+        "alt-heading-6": heading("h6", HEADING_STYLES["heading-6"]),
+        "section-heading-xl": heading("h2", SECTION_HEADING_STYLES["section-heading-xl"]),
+        "section-heading-lg": heading("h2", SECTION_HEADING_STYLES["section-heading-lg"]),
+        "section-heading-md": heading("h3", SECTION_HEADING_STYLES["section-heading-md"]),
+        "section-heading-sm": heading("h4", SECTION_HEADING_STYLES["section-heading-sm"]),
         strong: ({ children }) => <strong className="font-medium">{children}</strong>,
       },
       types: {
@@ -156,9 +163,8 @@ const RichText: React.FC<MyPortableTextProps> = ({ value: propsValue, className 
         videoEmbed: ({ value }) => <RichTextVideo value={value} />,
         checklist: RichTextChecklist,
       },
-    }),
-    [],
-  );
+    };
+  }, [firstHeadingKey]);
 
   if (!propsValue) {
     return null;

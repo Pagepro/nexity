@@ -1,3 +1,5 @@
 import { ExtractSectionProps } from "@/types/sections";
 
-export type HeroProps = ExtractSectionProps<"hero">;
+export interface HeroProps extends ExtractSectionProps<"hero"> {
+  firstHeadingAs?: "h1";
+}
