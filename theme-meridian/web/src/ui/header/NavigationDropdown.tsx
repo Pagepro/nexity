@@ -25,6 +25,14 @@ const NavigationDropdown: FC<NavigationDropdownProps> = ({ items, title, activeN
   const { closeMenu } = useHeader();
   const headerDropdownRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [openedOnPathname, setOpenedOnPathname] = useState(pathname);
+
+  // A navigation closes the dropdown. Set during render, not in an effect, so the new
+  // page never paints with the old dropdown open.
+  if (openedOnPathname !== pathname) {
+    setOpenedOnPathname(pathname);
+    setIsOpen(false);
+  }
 
   const hasCategories = items?.some((item) => item._type === "link.list");
 
@@ -57,7 +65,6 @@ const NavigationDropdown: FC<NavigationDropdownProps> = ({ items, title, activeN
   }, [isOpen]);
 
   useEffect(() => {
-    setIsOpen(false);
     closeMenu();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);

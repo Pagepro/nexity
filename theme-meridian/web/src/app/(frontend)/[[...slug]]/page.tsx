@@ -93,8 +93,9 @@ const Page = async ({ params }: Props) => {
 };
 
 export async function generateMetadata({ params }: Props) {
+  const { slug } = processSlug(await params);
   const [page, site] = await Promise.all([
-    getPage(processSlug(await params).slug),
+    getPage(slug),
     // No Site settings yet (fresh dataset) must not crash the metadata build.
     getSite().catch(() => null),
   ]);

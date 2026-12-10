@@ -113,7 +113,7 @@ const CaseStudyPage = async ({ params }: Props) => {
               />
             )}
 
-            <h1 className="text-36 leading-tighter font-medium tracking-tight text-balance md:text-44">
+            <h1 className="font-heading text-36 leading-tighter font-medium tracking-tight text-balance md:text-44">
               {caseStudy.title}
             </h1>
 

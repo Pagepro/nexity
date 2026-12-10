@@ -32,8 +32,6 @@ export const linkBaseFields = [
       { type: "case-studies-listing-page" },
       { type: "case-study" },
       { type: "post" },
-      { type: "podcast-listing-page" },
-      { type: "podcast-episode" },
     ],
     hidden: ({ parent }) => parent?.type !== "internal",
     validation: linkTargetValidator<ReferenceRule>(),
@@ -51,7 +49,8 @@ export const linkBaseFields = [
   defineField({
     name: "external",
     title: "External URL",
-    description: "URL must start with http | https | mailto | tel to be valid.",
+    description:
+      "URL must start with http | https | mailto | tel to be valid. Use # for a placeholder link with no destination yet.",
     placeholder: "https://example.com",
     type: "string",
     validation: linkTargetValidator<StringRule>((value) => externalLinkValidator(value)),

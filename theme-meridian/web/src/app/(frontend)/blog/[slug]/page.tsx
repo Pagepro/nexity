@@ -98,7 +98,7 @@ const PostPage = async ({ params }: Props) => {
               )}
             </p>
 
-            <h1 className="text-36 leading-tight font-medium tracking-tight text-balance md:text-44">
+            <h1 className="font-heading text-36 leading-tight font-medium tracking-tight text-balance md:text-44">
               {post.title}
             </h1>
 

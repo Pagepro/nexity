@@ -94,7 +94,7 @@ numbers, says what they mean, and moves on.
 | Write | Not |
 |---|---|
 | See why you lost the Acme renewal, two weeks before it closed. | Unlock powerful AI-driven insights into your revenue. |
-| Connect Cumulo and get your first win/loss report in under 24 hours. | Seamless integrations that empower your team! |
+| Connect Salesforce and get your first win/loss report in under 24 hours. | Seamless integrations that empower your team! |
 | Three of your top ten assets have never touched a closed deal. | Revolutionize your content strategy. |
 
 **Vocabulary**
@@ -121,9 +121,42 @@ numbers, says what they mean, and moves on.
   3. **See risk before the renewal.** Churn and deal-health signals weeks ahead.
   4. **Live in days.** Native two-way connectors, no engineering project.
 - **Primary CTAs:** "Book free demo" and "Start free trial", the same pair everywhere.
+  One exception: a paid campaign landing page (see below).
 - **Boilerplate:** Meridian is a revenue intelligence platform for B2B SaaS revenue
   teams. It connects CRM, call recordings and marketing content to explain why deals
   are won or lost, which content drives pipeline and which accounts are at risk.
+
+## Paid campaign landing pages
+
+A page a paid ad points to (LinkedIn, Google). It keeps the ad's promise and asks
+for one thing. Layout and imagery: `DESIGN.md` → "Hero" and "Campaign landing page".
+
+- **Match the ad.** The hero headline is the ad's headline, without the final
+  period. The first sentence under it picks up the promise from the ad's body.
+- **One CTA.** The button label is the ad's CTA, word for word ("Book a demo"),
+  and it is the only CTA in the page body. It replaces the usual pair on this page
+  only; the header and footer keep theirs.
+- **The CTA scrolls to a form on the same page**, never to another page. Repeat it
+  in the hero, after the proof and at the form.
+- **One audience, one promise.** Write for the audience the ad targets and cover
+  only the capability the ad names (key message 1, 2, 3 or 4), not the product.
+- **Order:** promise → how it works (one section) → proof from one customer
+  (numbers, quote, link to the case study) → objections (FAQ) → form.
+- **Pick the proof from what is published.** Read the published case studies
+  (excerpt, metrics, quote) and take the one whose result is the thing the ad
+  promises. If one clearly fits, use it and say which one and why. If several fit
+  equally or none does, list the candidates and ask; don't bend another
+  customer's story to fit.
+- **Proof comes from what exists.** Numbers and the quote come from one case study,
+  and every number carries a label that says whose it is ("attributed pipeline at
+  Clearpath"). FAQ answers are copied from existing pages, not rewritten. No
+  supporting document, no claim.
+- **The case study link is an internal reference**, never a typed URL.
+- **Short form.** Hide every optional field the schema lets you hide; the copy
+  beside it says what happens after sending.
+- **Out of sight.** Slug under `lp/`, `metadata.noIndex` on, not in navigation.
+- **Not a second homepage.** A different section order, and no section copied
+  whole from the homepage.
 
 ## Name and logo
 
@@ -150,24 +183,75 @@ numbers, says what they mean, and moves on.
 
 - Capabilities named on the site: Win/Loss Intelligence, Content Attribution,
   Conversation Intelligence, Pipeline Signals, Revenue Dashboards, Integrations
-  (40+ connectors: Cumulo, Harborline, Relay, Vista Meet, Frostbase, Quarrystack, Lenswise,
-  Outpost Mail, Foliobase, Porchlight …). Personas: Sales, Marketing, RevOps.
-- The connectors are invented like everything else: Cumulo and Harborline are the
-  CRMs, Relay and Parley the chat tools, Vista Meet the video calls, Callwell the
-  call recorder, Frostbase, Quarrystack and Basalt the warehouses, Tributary the
-  event pipeline. Never name a real vendor or use its logo.
-- Trust claims used: SOC 2 Type II, GDPR ready, SSO/SAML, 99.9% uptime.
+  (40+ connectors: Salesforce, HubSpot, Pipedrive, Slack, Zoom, Microsoft Teams,
+  Gong, Snowflake, BigQuery, Segment, Marketo, Intercom …). Personas: Sales,
+  Marketing, RevOps.
+- The connectors are real tools, named and shown with their logos: a buyer
+  recognises them, and the logos carry the integrations design. They are the one
+  exception to the invented world. Name a tool only as something Meridian
+  connects to, never as a customer, a partner or a source of a quote or a number.
+  The product mocks (`tools/product-mocks/`) and the Sections Gallery fixtures
+  still show invented connectors (Cumulo, Harborline, Relay …) from before this
+  rule. They are not wrong, and nobody has redrawn them yet.
+- Trust claims used: SOC 2 Type II, GDPR ready, SSO/SAML, 99.9% uptime. The last
+  two are Enterprise only and carry "(Enterprise)" wherever no plan is named.
 - Scale claims used (Features page): 2,400+ revenue teams, $4.2B pipeline
   influenced, 40+ integrations, 9.1/10 satisfaction. Outcome deltas (+43% win rate,
   2.4× pipeline from content) live on the homepage.
 
 **Open decisions**
 
-- Pricing tiers beyond what the Pricing section shows.
 - Whether the podcast has its own player or links out (decided per surface).
-- **Team count disagrees between surfaces:** the homepage seed says "200+ revenue
-  teams" / "200+ mid-market teams", the Features page "2,400+". Pick one and align
-  both before adding a new surface that quotes it.
+
+**Canon**
+
+These facts are stated on more than one page. Every page, fixture and seed file
+gives the same value. `/pricing` is the source of truth for plans, the case study
+for a customer's numbers. Change a value here first, then everywhere it appears
+(`git grep` the old value, and search the dataset).
+
+- **Plans.** Starter $49/mo ($39 billed annually), 3 seats, win/loss reporting,
+  single-touch attribution, 5 dashboards, 90-day history. Growth $249/mo ($199),
+  10 seats, multi-touch attribution, pipeline influence and forecasting,
+  Conversation Intelligence, Pipeline Signals with alerts in Slack, warehouse
+  sync. Enterprise custom, unlimited seats, custom attribution,
+  SSO/SAML and SCIM, US or EU data residency, dedicated CSM, 99.9% uptime SLA.
+  Annual billing saves 20%. SOC 2 Type II is on every plan.
+- **Trial.** Starter and Growth have a 14-day free trial, no credit card.
+  Enterprise gets a tailored proof of concept.
+- **Integrations by plan.** Every plan: the CRMs (Salesforce, HubSpot,
+  Pipedrive) plus Marketo, Notion and Intercom. Growth and Enterprise add calls
+  and messaging (Slack, Zoom, Microsoft Teams, Gong, Outreach), data and BI
+  (Segment, Looker, Zapier) and the warehouses Snowflake and BigQuery. Enterprise
+  adds Redshift and custom connectors. There are three CRMs; Outreach is a
+  comms tool. The `/pricing` table and the `/features` grid use these groups.
+- **Compliance wording.** "SOC 2 Type II certified" and "GDPR ready", never
+  "GDPR compliant".
+- **Scale.** 2,400+ revenue teams are customers. "200+ mid-market customers in
+  the US and UK, 2023–2025" is the sample behind the homepage averages (43% win
+  rate, 2.4× pipeline from content, 11 days faster cycle, 94.5% retention). No
+  single customer reuses those four numbers as its own result.
+- **Time to value.** Connecting the CRM takes under 30 minutes. The first
+  win/loss report arrives within 24 hours. Full onboarding, with call and content
+  sources connected, takes a few days, never "about a day".
+- **Churn signal.** At-risk accounts are flagged 21 days before renewal on
+  average. "21 days" is never the length of the silence that triggers the flag.
+- **Customers.** Nanodea: Sarah Mitchell, VP of Sales; Rachel Moreno, CRO; win
+  rate 38% to 54% (42%). Finmo: Dana Whitfield, CRO; cycle 47 to 32 days (32%).
+  Clearpath: Priya Raman, Head of Marketing; attributed pipeline 2× in 90 days.
+  Orionbo: Marcus Bell, VP Customer Success; Priya Natarajan, VP Marketing;
+  Michael Vidga, Head of Demand Generation. Starlight: Lena Hartmann, RevOps
+  Lead; win rate +37%. Geoaura: James Okafor, Head of Marketing; revenue +31%
+  quarter over quarter. Buzzsnap: Tom Okafor, Head of Sales. Revahub: Hannah
+  Lindqvist, VP Finance. Dashstar: David Kim, Content Lead; Ingrid Halvorsen, VP
+  Revenue Operations; the $680K ROI calculator is Dashstar's.
+- **Meridian staff.** Mark Richards, Head of Revenue Research and podcast host;
+  Priya Nair, Principal Analyst; Sarah Chen, VP of Sales Strategy; Marcus Webb,
+  Content Lead; Marcus Johnson and Emily Rodriguez, account executives. One
+  person holds one job at one company.
+- **Podcast.** The Deal Record: every other Tuesday, about 35 minutes. Episode
+  dates are Tuesdays. Its email list (1,900+) is separate from the weekly
+  Thursday newsletter (4,200+).
 
 ## The invented world
 
@@ -177,9 +261,30 @@ Binding for all copy, fixtures and seed data:
 - **Reps:** Sarah Chen, Marcus Johnson, Emily Rodriguez, David Kim.
 - **Customers:** Dana Whitfield, CRO at Finmo, and the testimonial authors in Sanity.
 - **Logo row:** Orionbo, Revahub, Starlight, Buzzsnap, Dashstar.
+- **Case study customers:** Clearpath, Finmo, Geoaura, Nanodea, Orionbo, Starlight.
+  Each has a logo in Sanity in the logo-row style; a new invented customer gets one
+  before its case study is published (`DESIGN.md` → "Customer logos").
 
-New content reuses these or adds names in the same register. Never a real company,
-never a real person.
+New content reuses these or adds names in the same register. Never a real company
+as a customer, never a real person. The only real names are the integrations
+(see Product facts).
+
+**Real on purpose.** Four things on the demo site are deliberate, and an audit
+must not report them as contradictions or try to "fix" them:
+
+- Integrations name real tools (Salesforce, HubSpot, Slack …) and use their
+  logos. Customers, people, quotes and numbers stay invented.
+- On the live demo (meridian.nexity.build) the Privacy Policy names Pagepro
+  sp. z o.o. as data controller and refers to pagepro.co. Pagepro operates the
+  demo site, so the legal page is Pagepro's own. The seed archive carries a
+  version without those details (see `seed/README.md`).
+- Links with no destination yet (Documentation, Academy, Changelog) are `#`.
+  Footer social links point at the network's home page (`https://x.com`), never
+  at an account: the footer picks the icon from the domain, and a `#` there hides
+  the link.
+- The podcast feed is fixed at 14 episodes, the latest dated 6 October 2026. The
+  demo does not get new episodes, so "every other Tuesday" with no recent episode
+  is expected and not a stale page.
 
 ## Evidence on hand
 

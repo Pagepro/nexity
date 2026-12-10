@@ -1,11 +1,20 @@
+import { stegaClean } from "next-sanity";
+
 import sectionProps from "@/lib/sectionProps";
 import RichText from "@/ui/RichText";
 
 import { FeatureCard } from "./feature-card";
+import { FeatureRow } from "./feature-row";
 import { FeatureGridProps } from "./types";
 import { toFeatureCard } from "./utils";
 
-const FeatureGrid = ({ pretitle, content, cards, ...props }: FeatureGridProps) => {
+const FeatureGrid = ({
+  layout,
+  pretitle,
+  content,
+  cards,
+  ...props
+}: FeatureGridProps) => {
   const items = (cards ?? []).flatMap((item) => {
     const card = toFeatureCard(item);
     return card ? [{ key: item._key, card }] : [];
@@ -25,11 +34,19 @@ const FeatureGrid = ({ pretitle, content, cards, ...props }: FeatureGridProps) =
           </div>
         )}
 
-        <div className="grid w-full gap-6 md:grid-cols-3 md:gap-8">
-          {items.map(({ key, card }) => (
-            <FeatureCard key={key} card={card} />
-          ))}
-        </div>
+        {stegaClean(layout) === "rows" ? (
+          <ul className="w-full">
+            {items.map(({ key, card }) => (
+              <FeatureRow key={key} card={card} />
+            ))}
+          </ul>
+        ) : (
+          <div className="grid w-full gap-6 md:grid-cols-3 md:gap-8">
+            {items.map(({ key, card }) => (
+              <FeatureCard key={key} card={card} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

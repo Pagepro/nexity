@@ -14,7 +14,7 @@ export const MoreCaseStudies = ({ items }: MoreCaseStudiesProps) => {
       <div className="flex flex-col items-center gap-12">
         <div className="flex flex-col items-center gap-4">
           <p className="pretitle">Read more</p>
-          <h2 className="max-w-xl text-center text-30 leading-tight font-medium tracking-tight text-balance md:text-36">
+          <h2 className="max-w-xl text-center font-heading text-30 leading-tight font-medium tracking-tight text-balance md:text-36">
             More case studies
           </h2>
         </div>

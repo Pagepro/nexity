@@ -40,8 +40,9 @@ const HeroBottomImage = ({ bottomImage }: Pick<HeroProps, "bottomImage">) =>
         sizes="100vw"
         quality={85}
         placeholder="empty"
-        // On mobile the h-36 box height sets the crop zoom (taller = more zoom).
-        className="block h-36 w-full object-cover object-center md:h-auto"
+        // Below md the box height sets the crop zoom (taller = more zoom). On a phone the
+        // product screen is only ~200px tall, so the dunes stay low enough to show it.
+        className="block h-24 w-full object-cover object-center sm:h-36 md:h-auto"
         draggable={false}
       />
     </div>
@@ -158,7 +159,7 @@ const HeroSection = ({
             ) : null}
 
             {hasProductImage && (
-              <div className="relative mt-12 -mb-16 aspect-video w-full max-w-5xl min-w-[var(--hero-product-mobile-width)] self-start overflow-hidden rounded-lg border border-foreground/10 sm:mb-0 sm:min-w-0 sm:self-center 3xl:max-w-4xl">
+              <div className="relative mt-12 aspect-video w-full max-w-5xl overflow-hidden rounded-lg border border-foreground/10 3xl:max-w-4xl">
                 <Image
                   sanityImage={productImage}
                   // 2048px oversamples the ~1024px frame so DPR-1 monitors look as sharp as retina.

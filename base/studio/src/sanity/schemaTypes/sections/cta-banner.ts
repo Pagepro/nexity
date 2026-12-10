@@ -21,6 +21,22 @@ export default defineType({
       group: "options",
     }),
     defineField({
+      name: "layout",
+      title: "Layout",
+      description:
+        "Card = framed card with the copy on the left and the product image on the right. Band = full-width band with centred copy and buttons, no product image.",
+      type: "string",
+      group: "options",
+      options: {
+        layout: "radio",
+        list: [
+          { title: "Card", value: "card" },
+          { title: "Band", value: "band" },
+        ],
+      },
+      initialValue: "card",
+    }),
+    defineField({
       name: "content",
       title: "Content",
       description:

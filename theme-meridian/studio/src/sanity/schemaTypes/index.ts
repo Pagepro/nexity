@@ -5,6 +5,8 @@ import author from "./documents/author";
 import blogListingPage from "./documents/blog-listing-page";
 import caseStudiesListingPage from "./documents/case-studies-listing-page";
 import caseStudy from "./documents/case-study";
+import chatAssistant from "./documents/chat-assistant";
+import chatGap from "./documents/chat-gap";
 import footer from "./documents/footer";
 import gatedResource from "./documents/gated-resource";
 import globalSection from "./documents/global-section";
@@ -72,6 +74,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   site,
   header,
   footer,
+  chatAssistant,
+  chatGap,
   page,
   globalSection,
   sharedSection,
