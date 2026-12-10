@@ -121,9 +121,37 @@ numbers, says what they mean, and moves on.
   3. **See risk before the renewal.** Churn and deal-health signals weeks ahead.
   4. **Live in days.** Native two-way connectors, no engineering project.
 - **Primary CTAs:** "Book free demo" and "Start free trial", the same pair everywhere.
+  One exception: a paid campaign landing page (see below).
 - **Boilerplate:** Meridian is a revenue intelligence platform for B2B SaaS revenue
   teams. It connects CRM, call recordings and marketing content to explain why deals
   are won or lost, which content drives pipeline and which accounts are at risk.
+
+## Paid campaign landing pages
+
+A page a paid ad points to (LinkedIn, Google). It keeps the ad's promise and asks
+for one thing. Layout and imagery: `DESIGN.md` → "Hero" and "Campaign landing page".
+
+- **Match the ad.** The hero headline is the ad's headline, without the final
+  period. The first sentence under it picks up the promise from the ad's body.
+- **One CTA.** The button label is the ad's CTA, word for word ("Book a demo"),
+  and it is the only CTA in the page body. It replaces the usual pair on this page
+  only; the header and footer keep theirs.
+- **The CTA scrolls to a form on the same page**, never to another page. Repeat it
+  in the hero, after the proof and at the form.
+- **One audience, one promise.** Write for the audience the ad targets and cover
+  only the capability the ad names (key message 1, 2, 3 or 4), not the product.
+- **Order:** promise → how it works (one section) → proof from one customer
+  (numbers, quote, link to the case study) → objections (FAQ) → form.
+- **Proof comes from what exists.** Numbers and the quote come from one case study,
+  and every number carries a label that says whose it is ("attributed pipeline at
+  Clearpath"). FAQ answers are copied from existing pages, not rewritten. No
+  supporting document, no claim.
+- **The case study link is an internal reference**, never a typed URL.
+- **Short form.** Hide every optional field the schema lets you hide; the copy
+  beside it says what happens after sending.
+- **Out of sight.** Slug under `lp/`, `metadata.noIndex` on, not in navigation.
+- **Not a second homepage.** A different section order, and no section copied
+  whole from the homepage.
 
 ## Name and logo
 
@@ -228,6 +256,9 @@ Binding for all copy, fixtures and seed data:
 - **Reps:** Sarah Chen, Marcus Johnson, Emily Rodriguez, David Kim.
 - **Customers:** Dana Whitfield, CRO at Finmo, and the testimonial authors in Sanity.
 - **Logo row:** Orionbo, Revahub, Starlight, Buzzsnap, Dashstar.
+- **Case study customers:** Clearpath, Finmo, Geoaura, Nanodea, Orionbo, Starlight.
+  Each has a logo in Sanity in the logo-row style; a new invented customer gets one
+  before its case study is published (`DESIGN.md` → "Customer logos").
 
 New content reuses these or adds names in the same register. Never a real company
 as a customer, never a real person. The only real names are the integrations
