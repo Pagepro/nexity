@@ -16,6 +16,7 @@ import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
 import Sections from "@/ui/sections";
 import FeaturedPost from "@/ui/sections/BlogListingSection/featured-post";
+import { hasPageHeadingHero } from "@/ui/sections/page-heading";
 
 const SLUG = "blog";
 const DEFAULT_PER_PAGE = 6;
@@ -69,7 +70,7 @@ const BlogPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
-  const hasHero = mergedSections.some((section) => section?._type === "hero");
+  const hasHero = hasPageHeadingHero(mergedSections);
   const graph = buildRouteGraph({
     document: blogListingGraphDocument(page, siteSchema),
     site: siteSchema,

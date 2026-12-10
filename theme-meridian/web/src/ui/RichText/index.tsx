@@ -3,6 +3,7 @@ import clsx from "clsx";
 import React, { useMemo } from "react";
 
 import { BODY_STYLES, HEADING_STYLES, SECTION_HEADING_STYLES } from "./block-styles";
+import { isHeadingBlock } from "./heading-blocks";
 import RichTextCallout from "./RichTextCallout";
 import RichTextChecklist from "./RichTextChecklist";
 import RichTextCode from "./RichTextCode";
@@ -14,25 +15,6 @@ import RichTextVideo from "./RichTextVideo";
 import { MyPortableTextProps } from "./types";
 import { hasMultilineItems, isTitledItem } from "./utils";
 
-const HEADING_BLOCK_STYLES = new Set([
-  "heading-1",
-  "heading-2",
-  "heading-3",
-  "heading-4",
-  "heading-5",
-  "heading-6",
-  "alt-heading-1",
-  "alt-heading-2",
-  "alt-heading-3",
-  "alt-heading-4",
-  "alt-heading-5",
-  "alt-heading-6",
-  "section-heading-xl",
-  "section-heading-lg",
-  "section-heading-md",
-  "section-heading-sm",
-]);
-
 const RichText: React.FC<MyPortableTextProps> = ({
   value: propsValue,
   className,
@@ -41,9 +23,7 @@ const RichText: React.FC<MyPortableTextProps> = ({
   const firstHeadingKey = useMemo(() => {
     if (firstHeadingAs !== "h1") return undefined;
 
-    return propsValue.find(
-      (block) => typeof block.style === "string" && HEADING_BLOCK_STYLES.has(block.style),
-    )?._key;
+    return propsValue.find(isHeadingBlock)?._key;
   }, [firstHeadingAs, propsValue]);
 
   const components: PortableTextProps["components"] = useMemo(() => {

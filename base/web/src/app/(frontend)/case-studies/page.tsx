@@ -22,6 +22,7 @@ import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
 import Sections from "@/ui/sections";
 import FeaturedCaseStudy from "@/ui/sections/CaseStudiesListingSection/featured-case-study";
+import { hasPageHeadingHero } from "@/ui/sections/page-heading";
 
 const SLUG = "case-studies";
 const DEFAULT_PER_PAGE = 6;
@@ -79,7 +80,7 @@ const CaseStudiesPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
-  const hasHero = mergedSections.some((section) => section?._type === "hero");
+  const hasHero = hasPageHeadingHero(mergedSections);
   const graph = buildRouteGraph({
     document: caseStudiesListingGraphDocument(page, siteSchema),
     site: siteSchema,
