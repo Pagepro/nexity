@@ -22,10 +22,12 @@ type DocumentDisplayed = Partial<SanityDocument> & {
 
 type SlugResolver = (document: DocumentDisplayed) => string | undefined;
 
+// The leading slash is required: the preview URL is resolved twice, so a relative
+// "lp/offer" becomes "/lp/lp/offer".
 const parseSlug = (slug: string | undefined) => {
   if (!slug || slug === "/") return "/";
 
-  return slug;
+  return slug.startsWith("/") ? slug : `/${slug}`;
 };
 
 const metadataSlugResolver: SlugResolver = (document) =>
@@ -84,7 +86,7 @@ const createPreviewViews = (S: StructureBuilder, resolveSlug: SlugResolver) => {
       return <div>Please set a slug to enable preview [Metadata -&gt; Slug]</div>;
     }
 
-    window.open(`${window.location.origin}/${parseSlug(slug)}`, "_blank");
+    window.open(`${window.location.origin}${parseSlug(slug)}`, "_blank");
 
     return <div>Your page should be opened in a new tab...</div>;
   };
