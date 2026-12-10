@@ -142,6 +142,11 @@ for one thing. Layout and imagery: `DESIGN.md` → "Hero" and "Campaign landing 
   only the capability the ad names (key message 1, 2, 3 or 4), not the product.
 - **Order:** promise → how it works (one section) → proof from one customer
   (numbers, quote, link to the case study) → objections (FAQ) → form.
+- **Pick the proof from what is published.** Read the published case studies
+  (excerpt, metrics, quote) and take the one whose result is the thing the ad
+  promises. If one clearly fits, use it and say which one and why. If several fit
+  equally or none does, list the candidates and ask; don't bend another
+  customer's story to fit.
 - **Proof comes from what exists.** Numbers and the quote come from one case study,
   and every number carries a label that says whose it is ("attributed pipeline at
   Clearpath"). FAQ answers are copied from existing pages, not rewritten. No
