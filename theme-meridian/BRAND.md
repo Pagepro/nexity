@@ -142,6 +142,10 @@ for one thing. Layout and imagery: `DESIGN.md` → "Hero" and "Campaign landing 
   only the capability the ad names (key message 1, 2, 3 or 4), not the product.
 - **Order:** promise → how it works (one section) → proof from one customer
   (numbers, quote, link to the case study) → objections (FAQ) → form.
+- **Pick the case study from the ad.** Decide which key message the ad promises,
+  then take the case study listed for it in "Evidence on hand". With several, take
+  the one whose headline number says what the ad's headline says. With none, stop
+  and ask; don't bend another customer's story to fit.
 - **Proof comes from what exists.** Numbers and the quote come from one case study,
   and every number carries a label that says whose it is ("attributed pipeline at
   Clearpath"). FAQ answers are copied from existing pages, not rewritten. No
@@ -289,6 +293,19 @@ must not report them as contradictions or try to "fix" them:
 - Customer logos, integration logos, one testimonial avatar and the dune backdrop
   photos in Sanity.
 - Fictional testimonials and case studies in Sanity; blog posts in Sanity.
+- **Case studies by key message** (document ID, headline number). Add a row when
+  a case study is published:
+
+  | Key message                   | Case study                               | Headline number                            |
+  | ----------------------------- | ---------------------------------------- | ------------------------------------------ |
+  | 2. Prove which content closes | Clearpath (`caseStudyClearpath`)         | 2× attributed pipeline in 90 days          |
+  | 2. Prove which content closes | Geoaura (`caseStudyGeoaura`)             | 3.1× return on content investment          |
+  | 1. Know why you win and lose  | Nanodea (`caseStudyNanodea`)             | 42% increase in win rate                   |
+  | 1. Know why you win and lose  | Starlight (`caseStudyStarlight`)         | 37% increase in win rate                   |
+  | 1. Know why you win and lose  | Finmo (`caseStudyFinmo`)                 | 32% shorter sales cycle (47 → 32 days)     |
+  | 3. See risk before the renewal | Orionbo (`caseStudyOrionbo`)            | churn warning 21 days before renewal       |
+  | 4. Live in days               | none yet                                 |                                            |
+
 - **Absent, do not fabricate as real:** press, awards, analyst reports, real
   customer names, real benchmarks, real podcast episodes or hosts. A new surface
   that needs them (e.g. a podcast) invents them inside the world above and labels
