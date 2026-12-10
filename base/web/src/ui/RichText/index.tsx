@@ -50,7 +50,7 @@ const RichText: React.FC<MyPortableTextProps> = ({
     const heading =
       (defaultTag: "h2" | "h3" | "h4" | "h5" | "h6", headingClassName: string) =>
       ({ children, value }: { children?: React.ReactNode; value: { _key?: string } }) => {
-        const Tag = firstHeadingKey === value._key ? "h1" : defaultTag;
+        const Tag = firstHeadingKey && firstHeadingKey === value._key ? "h1" : defaultTag;
 
         return <Tag className={headingClassName}>{children}</Tag>;
       };

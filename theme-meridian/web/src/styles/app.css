@@ -611,10 +611,11 @@
     visibility: hidden;
   }
 
+  /* 1280px is `xl`, where the full navigation replaces the menu button. */
   .header-open body {
     overflow: hidden;
 
-    @media (min-width: 1024px) {
+    @media (min-width: 1280px) {
       overflow: visible;
     }
   }
