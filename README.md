@@ -2,6 +2,10 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/Pagepro/nexity?style=social)](https://github.com/Pagepro/nexity)
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity&root-directory=theme-meridian%2Fweb&project-name=nexity-meridian&repository-name=nexity-meridian&env=NEXT_PUBLIC_SANITY_PROJECT_ID%2CNEXT_PUBLIC_SANITY_DATASET%2CSANITY_API_READ_TOKEN%2CSANITY_REVALIDATE_SECRET&envDescription=Enter%20your%20Sanity%20project%20ID%20and%20dataset%2C%20a%20Viewer%20token%20for%20private%20reads%20and%20visual%20editing%2C%20and%20a%20secret%20for%20revalidation.&envLink=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity%2Ftree%2Fmain%2Ftheme-meridian%23deploy-to-vercel)
+
+Deploy the Meridian demo site on Next.js and Sanity. You need a free Sanity project.
+
 Nexity is an open source system for starting and growing AI-native websites on Next.js + Sanity.
 
 It is for teams where every website change lands on a developer. Nexity gives coding agents (Claude Code, Codex, Cursor) the design system, the blocks and the Sanity schema, so marketing can build new sections with AI and a developer reviews the result before it goes live.
