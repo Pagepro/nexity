@@ -63,9 +63,8 @@ Reload the site and continue with [Next steps after init](#next-steps-after-init
 
 ### Option B: Deploy with Vercel
 
-Push the project to your own GitHub repository (Option A or C), then
-[Deploy to Vercel](#deploy-to-vercel). The deployed site shows the same Next steps
-screen until you add content.
+Use [Deploy to Vercel](#deploy-to-vercel) to create a Vercel project from Nexity.
+The deployed site shows the same Next steps screen until you add content.
 
 ### Option C: clone by hand
 
@@ -133,10 +132,10 @@ first real deploy.
 
 ### Deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity&root-directory=theme-meridian%2Fweb&project-name=nexity-meridian&repository-name=nexity-meridian&env=NEXT_PUBLIC_SANITY_PROJECT_ID%2CNEXT_PUBLIC_SANITY_DATASET%2CSANITY_API_READ_TOKEN%2CSANITY_REVALIDATE_SECRET&envDescription=Enter%20your%20Sanity%20project%20ID%20and%20dataset%2C%20a%20Viewer%20token%20for%20private%20reads%20and%20visual%20editing%2C%20and%20a%20secret%20for%20revalidation.&envLink=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity%2Ftree%2Fmain%2Ftheme-meridian%23deploy-to-vercel)
 
-The button opens Vercel's import screen. Pick your project's repository, set
-**Root Directory** to `web` and add these four variables before you deploy:
+The button creates a project from Nexity, sets **Root Directory** to
+`theme-meridian/web`, and asks for these four variables before the first deployment:
 
 | Variable | Value |
 |---|---|

@@ -80,6 +80,7 @@ const HeroSection = ({
   logos,
   textAlign: ta = "center",
   alignItems: ai,
+  firstHeadingAs,
   ...props
 }: HeroProps) => {
   const hasImage = !!image?.image;
@@ -137,7 +138,7 @@ const HeroSection = ({
               {content && (
                 <div className="richtext text-balance">
                   {pretitle && <p className="pretitle">{pretitle}</p>}
-                  <RichText value={content} />
+                  <RichText value={content} firstHeadingAs={firstHeadingAs} />
                 </div>
               )}
 
@@ -235,7 +236,11 @@ const HeroSection = ({
           >
             <p className="pretitle text-white/70">{pretitle}</p>
 
-            <RichText value={content} className="text-white [&_strong]:text-white" />
+            <RichText
+              value={content}
+              className="text-white [&_strong]:text-white"
+              firstHeadingAs={firstHeadingAs}
+            />
             <div
               className={cn(
                 "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-[.5em] md:gap-4",

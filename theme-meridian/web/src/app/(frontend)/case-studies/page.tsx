@@ -22,6 +22,7 @@ import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
 import Sections from "@/ui/sections";
 import FeaturedCaseStudy from "@/ui/sections/CaseStudiesListingSection/featured-case-study";
+import { hasPageHeadingHero } from "@/ui/sections/page-heading";
 
 const SLUG = "case-studies";
 const DEFAULT_PER_PAGE = 6;
@@ -79,6 +80,7 @@ const CaseStudiesPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
+  const hasHero = hasPageHeadingHero(mergedSections);
   const graph = buildRouteGraph({
     document: caseStudiesListingGraphDocument(page, siteSchema),
     site: siteSchema,
@@ -88,6 +90,7 @@ const CaseStudiesPage = async () => {
   return (
     <>
       <StructuredData graph={graph} />
+      {!hasHero && <h1 className="sr-only">{page.metadata?.title || "Case studies"}</h1>}
       {page.content && (
         <section className="section py-8 md:py-12">
           <RichText value={page.content} className="mx-auto max-w-xl text-center" />

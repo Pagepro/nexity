@@ -16,6 +16,7 @@ import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
 import Sections from "@/ui/sections";
 import FeaturedPost from "@/ui/sections/BlogListingSection/featured-post";
+import { hasPageHeadingHero } from "@/ui/sections/page-heading";
 
 const SLUG = "blog";
 const DEFAULT_PER_PAGE = 6;
@@ -69,6 +70,7 @@ const BlogPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
+  const hasHero = hasPageHeadingHero(mergedSections);
   const graph = buildRouteGraph({
     document: blogListingGraphDocument(page, siteSchema),
     site: siteSchema,
@@ -78,6 +80,7 @@ const BlogPage = async () => {
   return (
     <>
       <StructuredData graph={graph} />
+      {!hasHero && <h1 className="sr-only">{page.metadata?.title || "Blog"}</h1>}
       {page.content && (
         <section className="section py-8 md:py-12">
           <RichText value={page.content} className="mx-auto max-w-xl text-center" />

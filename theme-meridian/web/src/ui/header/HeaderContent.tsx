@@ -50,7 +50,7 @@ const HeaderContent: FC<HeaderContentProps> = ({
 
         <div className="flex items-center gap-2">
           {primaryCtas.length > 0 && (
-            <div className="header-cta-compact hidden items-center gap-2 xs:flex lg:hidden">
+            <div className="header-cta-compact hidden items-center gap-2 xs:flex xl:hidden">
               {primaryCtas.map((cta) => (
                 <HeaderCta key={cta._key} cta={cta} />
               ))}
@@ -59,7 +59,7 @@ const HeaderContent: FC<HeaderContentProps> = ({
 
           <SearchAction searchLink={searchLink} isChatLive={isChatLive} />
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             {hasSearch && !!ctas?.length && (
               <span className="h-6 w-px bg-border" aria-hidden />
             )}

@@ -45,7 +45,7 @@ const HeaderContent: FC<HeaderContentProps> = ({
         <Navigation menu={mainMenu} />
 
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <SearchAction searchLink={searchLink} />
 
             {hasLinkTarget(searchLink) && !!ctas?.length && (
@@ -57,7 +57,7 @@ const HeaderContent: FC<HeaderContentProps> = ({
             ))}
           </div>
 
-          <SearchAction searchLink={searchLink} className="lg:hidden" />
+          <SearchAction searchLink={searchLink} className="xl:hidden" />
           <HamburgerMenu
             menu={menu}
             ctaSlot={

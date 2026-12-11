@@ -1,9 +1,8 @@
 import { createDataAttribute, stegaClean } from "next-sanity";
 import React from "react";
 
-import { PageSection } from "@/types/sections";
-
 import { INNER_SECTION_MAP } from "./map";
+import { findPageHeadingHeroIndex } from "./page-heading";
 import { getSectionThemeClassName } from "./section-theme";
 import SharedSection from "./SharedSection";
 import { SectionMap, SectionsProps } from "./types";
@@ -17,11 +16,16 @@ const Sections: React.FC<SectionsProps> = ({
   sections,
   page,
   withDataFirstAttribute = true,
+  promoteFirstHeroHeading = true,
 }) => {
-  const getAdditionalProps = (_section: PageSection) => ({});
   const visibleSections = (sections ?? []).filter(
     (module) => module && SECTION_MAP[module._type],
   );
+  const pageHeadingHeroIndex = promoteFirstHeroHeading
+    ? findPageHeadingHeroIndex(visibleSections)
+    : -1;
+  const getAdditionalProps = (index: number) =>
+    index === pageHeadingHeroIndex ? { firstHeadingAs: "h1" as const } : {};
 
   return (
     <>
@@ -55,7 +59,7 @@ const Sections: React.FC<SectionsProps> = ({
             <div className={getSectionThemeClassName(colorTheme)}>
               <Component
                 {...section}
-                {...getAdditionalProps(section)}
+                {...getAdditionalProps(index)}
                 data-sanity={
                   !!page?._id &&
                   createDataAttribute({

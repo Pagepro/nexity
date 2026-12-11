@@ -5,6 +5,7 @@ import { CTAFragment, ImageFragment } from "@/types/fragments";
 export interface MyPortableTextProps {
   value: PortableTextBlock[];
   className?: HTMLElement["className"];
+  firstHeadingAs?: "h1";
 }
 
 export interface RichTextImageProps {
