@@ -114,13 +114,14 @@ Every coding agent working on a Nexity project reads the same files. Nothing in 
 
 | File | Role | Read by |
 |---|---|---|
-| `AGENTS.md` (root, `web/`, `studio/`) | How to build: architecture, commands, conventions, the step-by-step checklists | Codex, Cursor and most agents natively; Claude Code through `CLAUDE.md`, a one-line `@AGENTS.md` import |
+| `AGENTS.md` (root, `web/`, `studio/`) | How to build: architecture, commands, conventions, the step-by-step checklists | Codex, Cursor, fx and most agents natively; Claude Code through `CLAUDE.md`, a one-line `@AGENTS.md` import |
 | `DESIGN.md` | How it looks: tokens in the frontmatter, then section anatomy and do's and don'ts | Every skill that touches what a visitor sees, and `styling-fidelity-reviewer` |
 | `BRAND.md` | What it says (a filled-in example in Meridian, a template in `base`): audience, voice, messaging, the invented world of names and numbers | `create-section`, `project-setup`, `generate-alts`, `product-mock` |
 | `.agents/skills/<name>/SKILL.md` | Repeatable workflows (set up a project, create a section, fix links, write alts, audit Sanity use) in the open Agent Skills format | Codex from `.agents/skills/`; Claude Code from `.claude/skills/`, a symlink to it |
 | `.agents/agents/<name>.md` | Read-only reviewers and auditors with a fixed checklist and output format | Claude Code as subagents (`.claude/agents/` symlink); any other agent reads the file and walks the checklist |
+| `.fx.json` | Shared fx limits and instruction loading | fx when it runs from the repository root |
 
-Each starter has its agent layer inside, and `sanity init --template` downloads it with the rest of the folder: `.agents/skills/`, `.agents/agents/`, the installer in `.agents/tooling/` and the `.claude/` symlinks. A new project has the skills and agents from the start; there is nothing to copy. This repository has the same symlinks, so Claude Code and Codex pick up the skills when you open it.
+Each starter has its agent layer inside, and `sanity init --template` downloads it with the rest of the folder: `.agents/skills/`, `.agents/agents/`, the installer in `.agents/tooling/` and the `.claude/` symlinks. A new project has the skills and agents from the start; there is nothing to copy. This repository has the same symlinks, so Claude Code, Codex and fx pick up the skills when you open it.
 
 From the project root:
 
@@ -129,6 +130,12 @@ pnpm agent:doctor                                  # check Node, pnpm, env files
 pnpm agent:install                                 # repair missing .claude/ links
 pnpm agent:install --clients claude,codex,cursor   # also link .cursor/skills
 ```
+
+### Use fx
+
+[fx](https://fx.sh) is an optional coding-agent harness. Install it, open the
+repository root and run `fx`. It reads the root and nested `AGENTS.md` files,
+uses the shared limits in `.fx.json`, and discovers the skills in `.agents/`.
 
 To take a newer version of the skills, or a skill added later, clone this repository at the version you want and pass it as the source. The installer only reads files from that checkout: it downloads nothing and runs no code from it.
 
