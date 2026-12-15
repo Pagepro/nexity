@@ -84,7 +84,7 @@ const EpisodePage = async ({ params }: Props) => {
         <Sections
           sections={globals.before}
           withDataFirstAttribute={false}
-          promoteFirstHeroHeading={false}
+          promotePageHeading={false}
         />
       )}
 
@@ -205,7 +205,7 @@ const EpisodePage = async ({ params }: Props) => {
         <Sections
           sections={globals.after}
           withDataFirstAttribute={false}
-          promoteFirstHeroHeading={false}
+          promotePageHeading={false}
         />
       )}
     </>

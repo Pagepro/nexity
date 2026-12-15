@@ -111,7 +111,11 @@ export const SectionDetail = ({
               </div>
             }
           >
-            <Sections sections={[fixture]} withDataFirstAttribute={false} />
+            <Sections
+              sections={[fixture]}
+              withDataFirstAttribute={false}
+              promotePageHeading={false}
+            />
           </PreviewErrorBoundary>
         ) : (
           <div className="section py-10">

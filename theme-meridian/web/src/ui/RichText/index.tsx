@@ -3,7 +3,6 @@ import clsx from "clsx";
 import React, { useMemo } from "react";
 
 import { BODY_STYLES, HEADING_STYLES, SECTION_HEADING_STYLES } from "./block-styles";
-import { isHeadingBlock } from "./heading-blocks";
 import RichTextCallout from "./RichTextCallout";
 import RichTextChecklist from "./RichTextChecklist";
 import RichTextCode from "./RichTextCode";
@@ -15,22 +14,19 @@ import RichTextVideo from "./RichTextVideo";
 import { MyPortableTextProps } from "./types";
 import { hasMultilineItems, isTitledItem } from "./utils";
 
-const RichText: React.FC<MyPortableTextProps> = ({
-  value: propsValue,
-  className,
-  firstHeadingAs,
-}) => {
-  const firstHeadingKey = useMemo(() => {
-    if (firstHeadingAs !== "h1") return undefined;
-
-    return propsValue.find(isHeadingBlock)?._key;
-  }, [firstHeadingAs, propsValue]);
-
+const RichText: React.FC<MyPortableTextProps> = ({ value: propsValue, className }) => {
   const components: PortableTextProps["components"] = useMemo(() => {
     const heading =
       (defaultTag: "h2" | "h3" | "h4" | "h5" | "h6", headingClassName: string) =>
-      ({ children, value }: { children?: React.ReactNode; value: { _key?: string } }) => {
-        const Tag = firstHeadingKey && firstHeadingKey === value._key ? "h1" : defaultTag;
+      ({
+        children,
+        value,
+      }: {
+        children?: React.ReactNode;
+        // Set by `markPageHeading` on the one block that is the page's H1.
+        value: { isPageHeading?: boolean };
+      }) => {
+        const Tag = value.isPageHeading ? "h1" : defaultTag;
 
         return <Tag className={headingClassName}>{children}</Tag>;
       };
@@ -144,7 +140,7 @@ const RichText: React.FC<MyPortableTextProps> = ({
         checklist: RichTextChecklist,
       },
     };
-  }, [firstHeadingKey]);
+  }, []);
 
   if (!propsValue) {
     return null;

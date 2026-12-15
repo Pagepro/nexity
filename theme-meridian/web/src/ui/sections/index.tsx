@@ -1,8 +1,10 @@
 import { createDataAttribute, stegaClean } from "next-sanity";
 import React from "react";
 
+import { markPageHeading } from "@/ui/RichText/heading-blocks";
+
 import { INNER_SECTION_MAP } from "./map";
-import { findPageHeadingHeroIndex } from "./page-heading";
+import { findPageHeadingSectionIndex } from "./page-heading";
 import { getSectionThemeClassName } from "./section-theme";
 import SharedSection from "./SharedSection";
 import { SectionMap, SectionsProps } from "./types";
@@ -16,16 +18,14 @@ const Sections: React.FC<SectionsProps> = ({
   sections,
   page,
   withDataFirstAttribute = true,
-  promoteFirstHeroHeading = true,
+  promotePageHeading = true,
 }) => {
   const visibleSections = (sections ?? []).filter(
     (module) => module && SECTION_MAP[module._type],
   );
-  const pageHeadingHeroIndex = promoteFirstHeroHeading
-    ? findPageHeadingHeroIndex(visibleSections)
+  const pageHeadingSectionIndex = promotePageHeading
+    ? findPageHeadingSectionIndex(visibleSections)
     : -1;
-  const getAdditionalProps = (index: number) =>
-    index === pageHeadingHeroIndex ? { firstHeadingAs: "h1" as const } : {};
 
   return (
     <>
@@ -59,7 +59,9 @@ const Sections: React.FC<SectionsProps> = ({
             <div className={getSectionThemeClassName(colorTheme)}>
               <Component
                 {...section}
-                {...getAdditionalProps(index)}
+                {...(index === pageHeadingSectionIndex &&
+                  "content" in section &&
+                  section.content && { content: markPageHeading(section.content) })}
                 data-sanity={
                   !!page?._id &&
                   createDataAttribute({

@@ -144,6 +144,10 @@ The button creates a project from Nexity, sets **Root Directory** to
 | `SANITY_API_READ_TOKEN` | A **Viewer** token (API → Tokens) |
 | `SANITY_REVALIDATE_SECRET` | `openssl rand -hex 32`; the same value goes into the blueprint |
 
+To deploy a project you already have in your own repository, import it at
+[vercel.com/new](https://vercel.com/new) with **Root Directory** `web` and the
+same four variables.
+
 `NEXT_PUBLIC_BASE_URL` is optional on Vercel: without it the site uses the
 production domain (`VERCEL_PROJECT_PRODUCTION_URL`) on production and the
 deployment URL on previews (`web/src/setup/base-url.ts`). Set it once you have the

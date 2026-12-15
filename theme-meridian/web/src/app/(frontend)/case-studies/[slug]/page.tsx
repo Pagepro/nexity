@@ -78,7 +78,7 @@ const CaseStudyPage = async ({ params }: Props) => {
         <Sections
           sections={globals.before}
           withDataFirstAttribute={false}
-          promoteFirstHeroHeading={false}
+          promotePageHeading={false}
         />
       )}
 
@@ -144,7 +144,7 @@ const CaseStudyPage = async ({ params }: Props) => {
         <Sections
           sections={globals.after}
           withDataFirstAttribute={false}
-          promoteFirstHeroHeading={false}
+          promotePageHeading={false}
         />
       )}
     </>
