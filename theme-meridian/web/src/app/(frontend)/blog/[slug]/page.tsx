@@ -73,7 +73,7 @@ const PostPage = async ({ params }: Props) => {
         <Sections
           sections={globals.before}
           withDataFirstAttribute={false}
-          promoteFirstHeroHeading={false}
+          promotePageHeading={false}
         />
       )}
 
@@ -150,7 +150,7 @@ const PostPage = async ({ params }: Props) => {
         <Sections
           sections={globals.after}
           withDataFirstAttribute={false}
-          promoteFirstHeroHeading={false}
+          promotePageHeading={false}
         />
       )}
     </>

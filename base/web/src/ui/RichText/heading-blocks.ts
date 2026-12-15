@@ -23,3 +23,20 @@ export const isHeadingBlock = (block: unknown): boolean => {
 
   return typeof block.style === "string" && HEADING_BLOCK_STYLES.has(block.style);
 };
+
+/**
+ * Flags the first heading block, which `RichText` then renders as the page `<h1>` in
+ * that heading's own style. Content without a heading comes back unchanged.
+ */
+export const markPageHeading = <Blocks extends readonly object[]>(
+  blocks: Blocks,
+): Blocks => {
+  const headingIndex = blocks.findIndex(isHeadingBlock);
+
+  if (headingIndex === -1) return blocks;
+
+  // Cast: the flag is an extra field on one block, the content type stays as it was.
+  return blocks.map((block, index) =>
+    index === headingIndex ? { ...block, isPageHeading: true } : block,
+  ) as unknown as Blocks;
+};

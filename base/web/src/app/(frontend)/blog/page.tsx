@@ -14,9 +14,10 @@ import {
 import { PageSections } from "@/types/sections";
 import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
+import { isHeadingBlock, markPageHeading } from "@/ui/RichText/heading-blocks";
 import Sections from "@/ui/sections";
 import FeaturedPost from "@/ui/sections/BlogListingSection/featured-post";
-import { hasPageHeadingHero } from "@/ui/sections/page-heading";
+import { hasPageHeadingSection } from "@/ui/sections/page-heading";
 
 const SLUG = "blog";
 const DEFAULT_PER_PAGE = 6;
@@ -70,7 +71,8 @@ const BlogPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
-  const hasHero = hasPageHeadingHero(mergedSections);
+  const contentHasHeading = page.content?.some(isHeadingBlock) ?? false;
+  const hasPageHeading = contentHasHeading || hasPageHeadingSection(mergedSections);
   const graph = buildRouteGraph({
     document: blogListingGraphDocument(page, siteSchema),
     site: siteSchema,
@@ -80,10 +82,13 @@ const BlogPage = async () => {
   return (
     <>
       <StructuredData graph={graph} />
-      {!hasHero && <h1 className="sr-only">{page.metadata?.title || "Blog"}</h1>}
+      {!hasPageHeading && <h1 className="sr-only">{page.metadata?.title || "Blog"}</h1>}
       {page.content && (
         <section className="section py-8 md:py-12">
-          <RichText value={page.content} className="mx-auto max-w-xl text-center" />
+          <RichText
+            value={markPageHeading(page.content)}
+            className="mx-auto max-w-xl text-center"
+          />
         </section>
       )}
       {featured && (
@@ -91,7 +96,11 @@ const BlogPage = async () => {
           <FeaturedPost post={featured} />
         </section>
       )}
-      <Sections sections={mergedSections} page={page} />
+      <Sections
+        sections={mergedSections}
+        page={page}
+        promotePageHeading={!contentHasHeading}
+      />
     </>
   );
 };

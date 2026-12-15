@@ -13,7 +13,7 @@ import { SANITY_TAGS, pageTag } from "@/sanity/lib/tags";
 import type { PageQueryResult, PageSlugsQueryResult } from "@/types/sanity.types";
 import { StructuredData } from "@/ui/components/structured-data";
 import Sections from "@/ui/sections";
-import { hasPageHeadingHero } from "@/ui/sections/page-heading";
+import { hasPageHeadingSection } from "@/ui/sections/page-heading";
 
 import { PageQuery } from "./query";
 
@@ -75,7 +75,7 @@ const Page = async ({ params }: Props) => {
     getSiteSchema(),
   ]);
   const sections = [...globals.before, ...(page.sections ?? []), ...globals.after];
-  const hasHero = hasPageHeadingHero(sections);
+  const hasPageHeading = hasPageHeadingSection(sections);
   const pageTitle = page.metadata?.title || page.title;
   const graph = buildRouteGraph({
     document: pageGraphDocument(page, siteSchema),
@@ -86,7 +86,7 @@ const Page = async ({ params }: Props) => {
   return (
     <>
       <StructuredData graph={graph} />
-      {!hasHero && pageTitle && <h1 className="sr-only">{pageTitle}</h1>}
+      {!hasPageHeading && pageTitle && <h1 className="sr-only">{pageTitle}</h1>}
       <Sections sections={sections} page={page} />
     </>
   );

@@ -96,7 +96,7 @@ const PodcastPage = async () => {
           <FeaturedEpisode episode={featured} fallbackLinks={page.platformLinks} />
         </section>
       )}
-      <Sections sections={mergedSections} page={page} promoteFirstHeroHeading={false} />
+      <Sections sections={mergedSections} page={page} promotePageHeading={false} />
     </>
   );
 };
