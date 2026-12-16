@@ -27,14 +27,11 @@ export async function fetchSanity<T = unknown>({
   params = {},
   tags,
   next,
-  useCdn = true,
 }: {
   query: string;
   params?: Partial<QueryParams>;
   tags?: string[];
   next?: QueryOptions["next"];
-  /** `false` when a page must never be rebuilt from the CDN's old answer right after a publish. */
-  useCdn?: boolean;
 }): Promise<T> {
   const preview = await isPreview();
   const tag = requestTagFor(tags);
@@ -51,9 +48,11 @@ export async function fetchSanity<T = unknown>({
     });
   }
 
+  // Not the API CDN: it can still hold the old value when the webhook purges a tag, and the
+  // rebuilt page would keep it. The Next cache takes the traffic, so few reads get here.
   return client.fetch<T>(query, params, {
     perspective: "published",
-    useCdn,
+    useCdn: false,
     tag,
     next: {
       revalidate: PUBLISHED_REVALIDATE,
