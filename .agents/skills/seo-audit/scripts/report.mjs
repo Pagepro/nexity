@@ -1,16 +1,7 @@
 import { reportPage, reportTime } from "./nexity-report.mjs";
-const esc = (value) =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[c],
-  );
+import { address } from "./http.mjs";
+import { esc, plural, table } from "./report-html.mjs";
+import { pageCss, copyEdits, editPriorities, editorial, pageDetails } from "./page-report.mjs";
 
 export function grouped(findings) {
   const groups = new Map();
@@ -84,62 +75,59 @@ if (filters) {
   }
   filters.addEventListener("submit", e => e.preventDefault());
   filters.addEventListener("input", filter);
-  document.querySelectorAll(".brief-list a").forEach(a => a.addEventListener("click", () => {
+  document.querySelectorAll('.brief-list a[href^="#issue-"]').forEach(a => a.addEventListener("click", () => {
     filters.reset();
     filter();
     document.getElementById(a.hash.slice(1)).open = true;
   }));
-  let collapsed = [];
-  addEventListener("beforeprint", () => {
+}
+let collapsed = [];
+addEventListener("beforeprint", () => {
     collapsed = document.querySelectorAll("details:not([open])");
     for (const group of collapsed) group.open = true;
   });
-  addEventListener("afterprint", () => { for (const group of collapsed) group.open = false; });
-}
+addEventListener("afterprint", () => { for (const group of collapsed) group.open = false; });
 `;
 
-function cell(label, value) {
-  const text = esc(value === "" ? "—" : (value ?? "—"));
-  return ["URL", "Canonical", "Path", "Route"].includes(label) ? text.replace(/\/(?=[^/])/g, "/<wbr>") : text;
-}
-
-function table(labels, rows) {
-  if (!rows.length) return '<p class="meta">No rows recorded.</p>';
-  const columns = labels
-    .map((label, i) => (label && rows.some((row) => row[i] != null && row[i] !== "") ? i : -1))
-    .filter((i) => i >= 0);
-  const head = columns.map((i) => `<th scope="col">${esc(labels[i])}</th>`).join("");
-  const body = rows
-    .map(
-      (row) =>
-        `<tr>${columns.map((i) => `<td data-label="${esc(labels[i])}">${cell(labels[i], row[i])}</td>`).join("")}</tr>`,
-    )
-    .join("");
-  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-
-const plural = (n, term) => `${n} ${term}${n === 1 ? "" : "s"}`;
-
 function brief(groups, run) {
-  const title = groups.length
+  const technical = groups.map(([item, ...others], i) => {
+    const path = item.url.startsWith(run.origin + "/") ? item.url.slice(run.origin.length) : item.url;
+    const evidence = item.evidence === "[]" ? "No value found" : String(item.evidence || "");
+    const scope = run.signals
+      ? "Technical"
+      : path + (others.length ? " and " + plural(others.length, "other URL") : "");
+    return {
+      id: "issue-" + (i + 1),
+      severity: item.severity,
+      label: item.label,
+      hint: scope + (evidence ? " · " + evidence : ""),
+    };
+  });
+  const actions = [
+    ...technical.filter((t) => t.severity !== "review"),
+    ...editPriorities(run.editorial),
+    ...technical.filter((t) => t.severity === "review"),
+  ].slice(0, 3);
+  const title = actions.length
     ? "What to check first"
     : !run.offline && !run.coverage.html
       ? "No HTML available to assess"
       : "No issues detected in the completed checks";
-  const list = groups
-    .slice(0, 3)
-    .map(([item, ...others], i) => {
-      const path = item.url.startsWith(run.origin + "/") ? item.url.slice(run.origin.length) : item.url;
-      const evidence = item.evidence === "[]" ? "No value found" : String(item.evidence || "");
-      const hint = evidence.length > 110 ? evidence.slice(0, 109) + "…" : evidence;
-      return `<li><span class="index ${esc(item.severity)}">0${i + 1}</span><a href="#issue-${i + 1}"><span><strong>${esc(item.label)}</strong><code>${esc(path)}${others.length ? " and " + plural(others.length, "other URL") : ""}${hint ? " · " + esc(hint) : ""}</code></span></a></li>`;
+  const list = actions
+    .map(({ id, severity, label, hint }, i) => {
+      const short = hint.length > 110 ? hint.slice(0, 109) + "…" : hint;
+      return `<li><span class="index ${esc(severity)}">0${i + 1}</span><a href="#${id}"><span><strong>${esc(label)}</strong><code>${esc(short)}</code></span></a></li>`;
     })
     .join("");
-  return `<div class="brief"><h2>${title}</h2>${list ? `<ol class="brief-list">${list}</ol>` : '<p class="brief-lede"><a href="#coverage">Review coverage and limitations</a> before drawing conclusions.</p>'}</div>`;
+  const pending =
+    run.review && !run.editorial
+      ? '<p class="brief-lede">Technical results only. Search intent and content quality await an editorial review.</p>'
+      : "";
+  return `<div class="brief"><h2>${title}</h2>${pending}${list ? `<ol class="brief-list">${list}</ol>` : '<p class="brief-lede"><a href="#coverage">Review coverage and limitations</a> before drawing conclusions.</p>'}</div>`;
 }
 
 function findings(groups, run) {
-  return `<section id="findings"><h2>Findings</h2>
+  return `<section id="findings"><h2>${run.signals ? "Technical findings" : "Findings"}</h2>
   <form><input type="search" name="term" placeholder="Find an issue, URL or owner" aria-label="Filter findings">
   <select name="priority" aria-label="Priority"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="review">Review</option></select>
   <output aria-live="polite">${plural(groups.length, "group")}</output></form>
@@ -244,16 +232,35 @@ export function report(run, pages) {
   const brand = pages.find((p) => p.doc?.brand)?.doc.brand || new URL(run.origin).host;
   const mode = run.offline ? "Sanity export" : run.pageOnly ? "Single page" : "Site crawl";
   const subject = `<a class="fact" href="#coverage">${esc(run.target.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>`;
-  const ledeHtml = run.offline
-    ? `Based on ${plural(run.documentCount, "published Sanity document")} for ${subject}. The live site and Google index were not checked.`
-    : `${run.pageOnly ? "Single-page audit of" : "Site crawl starting at"} ${subject}. ${c.skipped + c.unavailable ? "Some URLs could not be assessed." : "Check Search Console to confirm Google indexing."}`;
+  const page = run.signals && pages[0];
+  const review = run.editorial;
+  const fixes = review?.fixes.length || 0;
+  const linkCount = page?.linkChecks?.length || 0;
+  const ledeHtml =
+    page && address(page.url)
+      ? `Single-page audit of <a href="${esc(page.url)}" target="_blank" rel="noopener noreferrer">${esc(page.headings.find((h) => h.level === 1 && h.text)?.text || page.title || page.url)}</a>.`
+      : run.offline
+        ? `Based on ${plural(run.documentCount, "published Sanity document")} for ${subject}. The live site and Google index were not checked.`
+        : `${run.pageOnly ? "Single-page audit of" : "Site crawl starting at"} ${subject}. ${c.skipped + c.unavailable ? "Some URLs could not be assessed." : "Check Search Console to confirm Google indexing."}`;
   const issues = [
     groups.length,
     groups.length === 1 ? "issue group" : "issue groups",
     groups.length ? "findings" : "coverage",
   ];
-  const figures =
-    run.offline && run.model
+  const figures = page
+    ? [
+        [
+          groups.length,
+          groups.length === 1 ? "technical finding" : "technical findings",
+          groups.length ? "findings" : "signals",
+        ],
+        [page.headings.length, page.headings.length === 1 ? "heading" : "headings", "outline"],
+        [linkCount, linkCount === 1 ? "link tested" : "links tested", "destinations"],
+        review
+          ? [fixes, fixes === 1 ? "suggested edit" : "suggested edits", fixes ? "edits" : "quality"]
+          : [page.words, "words in page text", "signals"],
+      ]
+    : run.offline && run.model
       ? [
           [c.examined, c.examined === 1 ? "URL reviewed" : "URLs reviewed", "pages"],
           [run.model.expectedInSitemap, "expected in sitemap", "sanity"],
@@ -277,7 +284,7 @@ export function report(run, pages) {
     headHtml: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     ledeHtml,
     figures,
-    css,
+    css: css + (page ? pageCss : ""),
     nav: [
       [
         "Audit",
@@ -287,6 +294,30 @@ export function report(run, pages) {
           run.changes && ["changes", "Changes"],
         ].filter(Boolean),
       ],
+      ...(review
+        ? [
+            [
+              "Editorial review",
+              [
+                ["intent", "Search intent"],
+                ["quality", "Content quality"],
+                fixes && ["edits", "Suggested edits", fixes],
+              ].filter(Boolean),
+            ],
+          ]
+        : []),
+      ...(page
+        ? [
+            [
+              "Page checks",
+              [
+                ["signals", "Metadata"],
+                ["outline", "Heading structure", page.headings.length],
+                ["destinations", "Links", linkCount],
+              ],
+            ],
+          ]
+        : []),
       ["Scope", [["coverage", "Coverage"], run.model && ["sanity", "Sanity projection"]].filter(Boolean)],
       [
         "Evidence",
@@ -298,8 +329,8 @@ export function report(run, pages) {
       ],
     ],
     briefHtml: brief(groups, run),
-    contentHtml: `${groups.length ? findings(groups, run) : ""}${run.changes ? changes(run) : ""}${coverage(run)}${evidence(run, pages, preview)}
+    contentHtml: `${groups.length ? findings(groups, run) : ""}${run.changes ? changes(run) : ""}${editorial(review)}${pageDetails(run, page)}${coverage(run)}${evidence(run, pages, preview)}
       <p class="note">Technical signals describe this run. Actual Google indexing requires Search Console verification.</p>`,
-    endHtml: `<script>${interaction}</script>`,
+    endHtml: `<script>${interaction}${fixes ? copyEdits : ""}</script>`,
   });
 }

@@ -33,7 +33,7 @@ Edit the source here, then regenerate the snapshots; do not edit their copies.
 
 | Skill | What it is for |
 |---|---|
-| `seo-audit` | Audits a page or site, checks launch settings, links, metadata and structured data, and verifies changes in a local report. Optional published Sanity and Search Console exports. Also ships in the marketing plugin. |
+| `seo-audit` | Reviews page SEO, search intent and copy, suggests edits with evidence, audits a site and verifies technical changes. Optional published Sanity and Search Console exports. Also ships in the marketing plugin. |
 | `link-fix` | Counts own-domain links, `http://` URLs and trailing/double-slash or slug issues in the dataset in one table, then fixes the rules the user picks (references or paths, https per host, the `next.config` slash convention) with a dry-run script, re-checks, and hands the code to `link-reviewer` |
 | `generate-alts` | Lists every image with its context, caches one preview per asset in `.alts/`, proposes alts in the content language (or decorative), builds an HTML review page, and writes the approved alts to drafts with a dry-run script |
 | `sanity-optimizations` | Runs three read-only auditors in parallel (queries and reads per route, images, CDN/caching/rendering), merges their findings into one ranked report, and estimates Sanity and Vercel usage for 100–5,000 visitors a day; fixes only what the user picks |

@@ -21,6 +21,17 @@ node "<skill>/scripts/audit.mjs" --site="https://example.com" --project=. --docu
 node "<skill>/scripts/audit.mjs" --site="https://example.com" --documents="published.ndjson" --offline
 ```
 
+For a single page, include the matching document's text fields when you need a precise edit location. For example, add the following projection inside the query above with `$id` set to the published document ID. Fetch only the relevant fields for that document.
+
+```groq
+_id == $id => {
+  body[]{_key, _type, children[]{_type, text}},
+  sections[]{_key, content[]{_key, _type, children[]{_type, text}}}
+},
+```
+
+The script matches plain text blocks with the server text. A unique match can identify a keyed path in `body`, `content`, `sections[].content`, `showNotes` or `transcript`. It can also match an excerpt, summary or detail title. Repeated text, references and unprojected fields may need manual tracing. Confirm the location in Studio before editing.
+
 For a complete, unprojected dataset export only, add `--full-export`. It treats an omitted `sections` field as empty. A partial export without `sectionCount` cannot support that conclusion. When a page has zero local sections, inspect global sections, the visible content and incoming calls to action before recommending a change.
 
 The offline run estimates sitemap membership and description sources. It makes no requests. It cannot certify a launch. Match published documents by type and slug. The home slug is `/`, pages can have nested paths, detail types add their route prefix and listing singletons have fixed IDs. Unknown or unrouted document types are outside the projection. Adapt the query and verify routing when a project has custom types.

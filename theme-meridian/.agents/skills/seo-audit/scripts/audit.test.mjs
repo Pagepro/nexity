@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 
-import { audit } from "./audit.mjs";
+import { audit, completeReview } from "./audit.mjs";
 import { address } from "./http.mjs";
 import { directives, observe, robots, sitemap } from "./observe.mjs";
 import { grouped } from "./report.mjs";
@@ -353,4 +353,79 @@ test("a declared Sanity exclusion explains missing JSON-LD and sitemap entries",
   assert.equal(home[0].owner, "Sanity");
   assert.ok(run.findings.some((f) => f.rule === "schema-json"));
   assert.equal(run.model.expectedInSitemap, 1);
+});
+
+test("completes a page review offline, escapes untrusted copy and rechecks fresh evidence", async (t) => {
+  const { hits, site, options } = await fixture(t, { "/price": markup("/price") });
+  const page = { ...options, site: undefined, page: site + "/price" };
+  const { dir, run } = await audit({ ...page, query: "pricing plans", "link-limit": "2" });
+  const read = (file) => readFile(join(dir, file), "utf8");
+  const input = JSON.parse(await read("review-input.json"));
+  const file = join(dir, "review.json");
+  const raw = "</script><script>attack()</script>";
+  const review = {
+    url: input.url,
+    fingerprint: input.fingerprint,
+    intent: {
+      query: input.query,
+      source: "user",
+      task: "Compare plans",
+      fit: "partial",
+      quote: input.title,
+      reason: "The page omits amounts.",
+    },
+    quality: {
+      assessment: "Missing prices.",
+      strengths: [],
+      gaps: [{ quote: "Useful information for visitors.", reason: "A visitor needs prices." }],
+    },
+    fixes: [
+      {
+        target: "title",
+        action: "Name the plans",
+        before: input.title,
+        after: raw,
+        reason: "Tell the reader what to expect.",
+        verify: "Read the updated title.",
+      },
+    ],
+  };
+  await writeFile(file, JSON.stringify(review));
+  const requests = hits.slice();
+  const result = execFileSync(
+    process.execPath,
+    [join(import.meta.dirname, "audit.mjs"), "--complete=" + dir, "--review=" + file],
+    { encoding: "utf8" },
+  );
+  assert.equal(JSON.parse(result).proposedEdits, 1);
+  assert.deepEqual(hits, requests);
+  const html = await read("report.html");
+  assert.ok(html.includes('href="#edit-1"') && html.includes('id="intent"') && html.includes('id="quality"'));
+  assert.ok(!html.includes(raw) && html.includes("&lt;script&gt;attack()&lt;/script&gt;"));
+  const saved = JSON.parse(await read("findings.json"));
+  assert.deepEqual(saved.findings, JSON.parse(JSON.stringify(run.findings)));
+  assert.equal(saved.editorial.fixes[0].after, raw);
+  const completion = { complete: dir, review: file };
+  await writeFile(file, JSON.stringify({ ...review, url: site + "/different" }));
+  await assert.rejects(completeReview(completion), /URL or fingerprint/);
+  const next = await audit({ ...page, verify: join(dir, "findings.json") });
+  assert.equal(next.run.linkLimit, 2);
+  assert.equal(next.run.review.query, input.query);
+  assert.equal(next.run.editorial, undefined);
+  const record = JSON.parse(await read("evidence.ndjson"));
+  record.content += " This has changed.";
+  await writeFile(join(dir, "evidence.ndjson"), JSON.stringify(record));
+  await assert.rejects(completeReview(completion), /evidence changed/);
+  assert.ok((await read("report.html")) === html);
+});
+
+test("rejects incompatible review and link options before fetching", async () => {
+  await assert.rejects(audit({ site: origin, query: "plans" }), /live --page/);
+  await assert.rejects(
+    audit({ page: origin, documents: "export.json", offline: true, "link-limit": "0" }),
+    /live --page/,
+  );
+  await assert.rejects(audit({ page: origin, query: "  " }), /target query/);
+  await assert.rejects(audit({ page: origin, "link-limit": "31" }), /between 0 and 30/);
+  await assert.rejects(completeReview({ complete: ".", review: "review.json", page: origin }), /no crawl options/);
 });

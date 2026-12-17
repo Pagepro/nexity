@@ -71,8 +71,8 @@ export function robots(text) {
 export function sitemap(xml) {
   const source = xml
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/^\s*<\?xml[^>]*>/i, "")
-    .trim();
+    .trim()
+    .replace(/^(?:<\?xml(?:-stylesheet)?\s+[^>]*\?>\s*)+/i, "");
   const root = source.match(/^<((?:[\w-]+:)?(sitemapindex|urlset))\b[^>]*>([\s\S]*)<\/\1\s*>$/i);
   if (!root) return null;
   const index = root[2].toLowerCase() === "sitemapindex";
@@ -105,7 +105,21 @@ function graph(raw, schema) {
         schema.invalid++;
         continue;
       }
-      for (const type of [item["@type"]].flat()) if (typeof type === "string") schema.types.add(type);
+      const types = [item["@type"]].flat().filter((type) => typeof type === "string" && type.trim());
+      for (const type of types) schema.types.add(type);
+      if (schema.articles && types.some((type) => /(?:^|\/)(?:Article|BlogPosting|NewsArticle)$/.test(type))) {
+        const missing = ["headline", "author", "datePublished", "image"].filter(
+          (field) =>
+            ![item[field]]
+              .flat()
+              .some((value) =>
+                typeof value === "string"
+                  ? value.trim()
+                  : value && typeof value === "object" && Object.keys(value).length,
+              ),
+        );
+        schema.articles.push({ missing });
+      }
       const id = item["@id"];
       if (typeof id === "string" && item["@type"]) schema.ids.push(id);
       for (const field of ["publisher", "isPartOf", "breadcrumb", "mainEntity", "author"]) {
@@ -144,14 +158,23 @@ export function directives(text = "") {
   };
 }
 
-export function observe(html, response) {
+export function observe(html, response, singlePage = true) {
   const tags = [],
     headings = [],
     links = [],
     languages = [],
     images = [],
-    copy = [];
+    copy = [],
+    main = [],
+    article = [],
+    regions = [];
   const schema = { blocks: 0, invalid: 0, types: new Set(), ids: [], refs: [] };
+  if (singlePage) schema.articles = [];
+  let imageCount = 0,
+    inMain = false,
+    articleDepth = 0,
+    articleCount = 0,
+    articleTitle = false;
   let region = "body",
     place = "head",
     base = response.final,
@@ -163,18 +186,36 @@ export function observe(html, response) {
   let offset = 0;
   const add = (name, value) => tags.push({ name, value, place });
   const cleanUrl = (href) => address(href, base);
-  for (let token; (token = scan.exec(html));) {
-    const text = spaces(decode(html.slice(offset, token.index)));
-    if (text) {
-      if (heading) heading.text = spaces(heading.text + " " + text).slice(0, 300);
-      if (anchor) anchor.text = spaces(anchor.text + " " + text).slice(0, 160);
-      if (place === "body" && region === "body") copy.push(text);
+  function append(end) {
+    const text = spaces(decode(html.slice(offset, end)));
+    if (!text) return;
+    if (heading) heading.text = spaces(heading.text + " " + text).slice(0, 300);
+    if (anchor) anchor.text = spaces(anchor.text + " " + text).slice(0, 160);
+    if (place === "body" && (region === "body" || heading?.region === "body")) {
+      copy.push(text);
+      if (inMain) main.push(text);
+      if (articleDepth === 1) article.push(text);
     }
+  }
+  for (let token; (token = scan.exec(html));) {
+    append(token.index);
     offset = scan.lastIndex;
     if (!token[1]) continue;
     const tag = token[1].toLowerCase();
     const closing = token[0][1] === "/";
-    if (["nav", "footer", "header"].includes(tag)) region = closing ? "body" : tag;
+    if (singlePage && tag === "main") inMain = !closing;
+    if (singlePage && tag === "article") {
+      articleDepth = Math.max(0, articleDepth + (closing ? -1 : 1));
+      if (!closing && articleDepth === 1) articleCount++;
+    }
+    if (["nav", "footer", "header"].includes(tag) || (singlePage && ["aside", "form"].includes(tag))) {
+      if (!singlePage) region = closing ? "body" : tag;
+      else if (closing) region = regions.pop() ?? "body";
+      else {
+        regions.push(region);
+        region = tag;
+      }
+    }
     if (closing) {
       if (tag === "head") place = "body";
       if (tag === "a") anchor = null;
@@ -191,6 +232,10 @@ export function observe(html, response) {
       let end;
       while ((end = rawEnd.exec(html)) && end[1].toLowerCase() !== tag) {}
       const raw = html.slice(offset, end?.index ?? html.length);
+      if (singlePage && anchor && tag === "svg" && !anchor.text && a["aria-hidden"] !== "true") {
+        const label = a["aria-label"] || raw.match(/<title\b[^>]*>([^<]*)<\/title>/i)?.[1];
+        if (label) anchor.text = spaces(decode(label)).slice(0, 160);
+      }
       if (tag === "title") add("title", spaces(decode(raw)));
       if (tag === "script" && a.type?.toLowerCase().split(";")[0] === "application/ld+json") {
         schema.blocks++;
@@ -211,9 +256,16 @@ export function observe(html, response) {
           "og:url",
           "og:image",
           "twitter:card",
-        ].includes(name)
+        ].includes(name) ||
+        (singlePage &&
+          ["twitter:title", "twitter:description", "twitter:image", "twitter:image:src"].includes(name))
       ) {
-        add(name, ["og:url", "og:image"].includes(name) ? cleanUrl(a.content) : a.content || "");
+        add(
+          name,
+          ["og:url", "og:image", "twitter:image", "twitter:image:src"].includes(name)
+            ? cleanUrl(a.content)
+            : a.content || "",
+        );
       }
     } else if (tag === "link") {
       const rel = a.rel?.toLowerCase().split(/\s+/) || [];
@@ -224,12 +276,29 @@ export function observe(html, response) {
       anchor = null;
       const url = cleanUrl(a.href);
       if (url && !a.href.startsWith("#")) {
-        anchor = { url, region, text: a["aria-label"] || "", nofollow: /\bnofollow\b/i.test(a.rel) };
+        anchor = {
+          url,
+          region,
+          text: a["aria-label"] || "",
+          nofollow: /\bnofollow\b/i.test(a.rel),
+          ...(a.download !== undefined && { download: true }),
+        };
+        if (singlePage && (a["aria-labelledby"] || a.title)) anchor.labelHint = true;
         links.push(anchor);
       }
     } else if (/^h[1-6]$/.test(tag)) {
-      headings.push((heading = { level: Number(tag[1]), text: "", srOnly: /\bsr-only\b/.test(a.class) }));
+      const location = region === "header" && (inMain || articleDepth) ? "body" : region;
+      if (articleDepth === 1 && tag === "h1" && location === "body") articleTitle = true;
+      headings.push(
+        (heading = {
+          level: Number(tag[1]),
+          text: "",
+          srOnly: /\bsr-only\b/.test(a.class),
+          ...(singlePage && { region: location }),
+        }),
+      );
     } else if (tag === "img") {
+      imageCount++;
       if (anchor && !anchor.text && a.alt) anchor.text = a.alt;
       if (!a.alt) images.push({ src: cleanUrl(a.src), missing: a.alt === undefined });
     }
@@ -238,13 +307,17 @@ export function observe(html, response) {
     tags.push({ name: "canonical", value, place: "http" });
   const values = (name) => tags.filter((t) => t.name === name).map((t) => t.value);
   const flags = [response.robots, ...values("robots"), ...values("googlebot")].map((s) => directives(s));
-  const content = spaces(copy.join(" "));
+  if (singlePage) append(html.length);
+  const singleArticle =
+    articleCount === 1 && article.length && (articleTitle || values("og:type").includes("article"));
+  const content = spaces((singleArticle ? article : main.length ? main : copy).join(" "));
   return {
     tags,
     lang,
     headings,
     links,
     images,
+    ...(singlePage && { imageCount, content }),
     languages,
     schema: { ...schema, types: [...schema.types] },
     title: values("title")[0],

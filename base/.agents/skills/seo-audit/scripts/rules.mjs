@@ -1,3 +1,6 @@
+import { checkDestinations } from "./link-checks.mjs";
+import { pageChecks } from "./onpage.mjs";
+
 const tiers = { high: 0, medium: 1, review: 2 };
 const failure = (page) =>
   page?.error === "redirect loop" ||
@@ -515,7 +518,7 @@ function contentChecks(test, page, nexity, duplicates, complete) {
   }
 }
 
-function presentationChecks(test, page, { nexity, origin }, llms) {
+function presentationChecks(test, page, { nexity, origin, pageOnly }, llms) {
   const { url } = page;
   const schema = page.schema;
   test(
@@ -541,16 +544,17 @@ function presentationChecks(test, page, { nexity, origin }, llms) {
       "Check local identifiers and visible content.",
     );
   }
-  test(
-    "sharing",
-    !tag(page, "og:title")[0] || !tag(page, "og:image")[0],
-    "review",
-    "Incomplete social preview",
-    "Missing Open Graph title or image",
-    "Editor",
-    "Check the social title and share image fallback.",
-    "Preview the card and image.",
-  );
+  if (!pageOnly)
+    test(
+      "sharing",
+      !tag(page, "og:title")[0] || !tag(page, "og:image")[0],
+      "review",
+      "Incomplete social preview",
+      "Missing Open Graph title or image",
+      "Editor",
+      "Check the social title and share image fallback.",
+      "Preview the card and image.",
+    );
   if (page.image?.status)
     test(
       "social-image",
@@ -736,6 +740,10 @@ export function evaluate(data, config) {
     accessChecks(test, page, config, globallyBlocked, priority);
     if (!comparable(page)) continue;
     directiveChecks(test, page, config, maps, production, allNoindex, priority);
+    if (pageOnly) {
+      pageChecks(test, page, config);
+      if (page.linkChecks) checkDestinations(test, page);
+    }
     if (page.noindex) continue;
     destinationChecks(test, page, byUrl, maps, pageOnly);
     if (excluded || (page.canonical && page.canonical !== url)) continue;

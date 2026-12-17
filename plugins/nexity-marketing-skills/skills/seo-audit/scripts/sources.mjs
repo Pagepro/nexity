@@ -128,7 +128,8 @@ export function sources(options, origin) {
     existsSync(join(project, file)),
   );
   if (options["full-export"] && !options.documents) throw new Error("--full-export requires --documents.");
-  const docs = documentsFrom(options.documents ? readRows(options.documents) : [], origin, options["full-export"]);
+  const rows = options.documents ? readRows(options.documents) : [];
+  const docs = documentsFrom(rows, origin, options["full-export"]);
   const search = searchFrom(options.search ? readRows(options.search) : [], origin);
   if (options.documents && !docs.size)
     throw new Error("No published routed documents found. Check the input and slug fields.");
@@ -137,6 +138,7 @@ export function sources(options, origin) {
     throw new Error("Point --project at the folder containing web/ and studio/.");
   return {
     docs,
+    published: options.page && !options.offline ? rows : [],
     search,
     projectDetected,
     nexity: options.profile === "nexity" || (options.profile !== "public" && (projectDetected || docs.size > 0)),

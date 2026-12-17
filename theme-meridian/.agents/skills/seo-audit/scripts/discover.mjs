@@ -1,4 +1,5 @@
 import { address, client } from "./http.mjs";
+import { probeDestinations } from "./link-checks.mjs";
 import { canonicalHeaders, directives, observe, robots, sitemap } from "./observe.mjs";
 
 const html = (type) => type === "text/html" || type === "application/xhtml+xml";
@@ -65,19 +66,20 @@ async function mapsFor(context, origin) {
   };
 }
 
-async function readPage(context, url, rendered) {
+async function readPage(context, url, rendered, singlePage) {
   const res = await context.network.visit(url, context.permits);
   const page = { ...brief(res), google: context.policy.google(res.final || url) };
   if (res.status === 200 && html(res.type)) {
-    const raw = observe(res.body, res);
+    const raw = observe(res.body, res, singlePage);
     const markup = rendered?.[res.final];
     if (typeof markup === "string" && markup.trim()) {
-      const dom = observe(markup, res);
+      const dom = observe(markup, res, singlePage);
       Object.assign(page, dom, {
         observed: true,
         rendered: true,
         domNoindex: dom.noindex,
         http: {
+          ...(singlePage && { content: raw.content }),
           tags: raw.tags,
           headings: raw.headings,
           noindex: raw.noindex,
@@ -85,6 +87,7 @@ async function readPage(context, url, rendered) {
           title: raw.title,
         },
         noindex: raw.noindex || dom.noindex,
+        ...(singlePage && { nofollow: raw.nofollow || dom.nofollow }),
       });
     } else Object.assign(page, raw, { observed: true });
   }
@@ -173,7 +176,7 @@ export async function discover(config) {
       blocked.add(url);
       continue;
     }
-    const page = offline ? { url, final: url } : await readPage(context, url, config.rendered);
+    const page = offline ? { url, final: url } : await readPage(context, url, config.rendered, pageOnly);
     if (pageOnly && page.observed && page.final !== url) {
       page.requested = url;
       page.url = page.final;
@@ -194,6 +197,7 @@ export async function discover(config) {
   }
   for (const page of pages) page.sources = [...queue.get(page.requested || page.url)];
   const llms = context && !context.info.error ? await extras(context, pages, config) : null;
+  if (pageOnly && pages[0]?.observed) await probeDestinations(context, pages[0], config);
   let previewInfo;
   if (preview) {
     const remote = client(preview, config);
@@ -205,7 +209,12 @@ export async function discover(config) {
         .sort((a, b) => Number(b.important) - Number(a.important))
         .slice(0, config.sample);
       for (const page of targets) {
-        const res = await readPage(check, preview + (page.requested || page.url).slice(origin.length));
+        const res = await readPage(
+          check,
+          preview + (page.requested || page.url).slice(origin.length),
+          undefined,
+          false,
+        );
         const { url, status, final, error, google, observed, noindex, canonical, title, robots: header } = res;
         page.preview = { url, status, final, error, google, observed, noindex, canonical, title, header };
       }

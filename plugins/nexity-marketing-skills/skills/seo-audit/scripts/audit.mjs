@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, realpathSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
@@ -8,12 +8,19 @@ import { address } from "./http.mjs";
 import { sources } from "./sources.mjs";
 import { discover } from "./discover.mjs";
 import { evaluate } from "./rules.mjs";
+import { matchFields, reviewInput, validateReview } from "./editorial.mjs";
+import { pageSignals } from "./onpage.mjs";
 import { grouped, report } from "./report.mjs";
 
 const help = `SEO audit · Node 20.12+ · read-only GET requests and local reports
 
 node scripts/audit.mjs --site=https://example.com [options]
 node scripts/audit.mjs --page=https://example.com/pricing [options]
+node scripts/audit.mjs --complete=RUN_DIR --review=FILE
+
+  --query="target query"           Optional editorial focus for one page
+  --link-limit=10                  Max internal destination checks for one page (0–30)
+  --complete=DIR --review=FILE     Add the agent's review to a saved page audit offline
 
   --environment=production|unknown   Default unknown. Only declare confirmed production.
   --preview=URL                    Compare a preview origin with the public site
@@ -38,6 +45,10 @@ node scripts/audit.mjs --page=https://example.com/pricing [options]
 const optionNames = [
   "site",
   "page",
+  "query",
+  "link-limit",
+  "complete",
+  "review",
   "environment",
   "preview",
   "project",
@@ -82,6 +93,10 @@ export async function audit(options) {
   if (preview === origin) throw new Error("The preview must have a different origin.");
   if (offline && (!options.documents || preview || options.rendered))
     throw new Error("Use --offline with --documents and no preview or rendered HTML.");
+  if ((!pageOnly || offline) && (options.query !== undefined || options["link-limit"] !== undefined))
+    throw new Error("Use --query and --link-limit with a live --page audit.");
+  if (options.query !== undefined && (!options.query.trim() || options.query.trim().length > 300))
+    throw new Error("Supply a target query of 1–300 characters.");
   const inputs = sources(options, origin);
   if (offline && pageOnly && !inputs.docs.has(target)) throw new Error("No matching document for this path.");
   const paths = (list) =>
@@ -104,6 +119,7 @@ export async function audit(options) {
     key: paths(options.key),
     exclude: paths(options.exclude),
     maxPages,
+    linkLimit: number(options["link-limit"], 10, 0, 30),
     timeout: number(options.timeout, 10000, 50, 60000),
     delay: number(options.delay, 200, local ? 0 : 100, 10000),
     sample: number(options.sample, 5, 0, 50),
@@ -127,6 +143,8 @@ export async function audit(options) {
       ...previous,
       findings: [...previous.findings, ...(previous.changes || []).filter((item) => item.state === "unverified")],
     };
+    if (pageOnly && options["link-limit"] === undefined)
+      config.linkLimit = number(previous.linkLimit, config.linkLimit, 0, 30);
     if (!options.key) config.key = paths(previous.key);
     if (!options.exclude) config.exclude = paths(previous.exclude);
   }
@@ -191,16 +209,64 @@ export async function audit(options) {
     ...scope,
     ...result,
   };
+  let input;
+  if (pageOnly && !offline) {
+    const page = pages[0];
+    run.linkLimit = config.linkLimit;
+    if (page?.observed) {
+      run.signals = pageSignals(page, origin);
+      if (run.nexity && page.doc && !page.doc.collisions.length)
+        page.fieldMatches = matchFields(
+          page,
+          inputs.published.find((row) => row?._id === page.doc.id),
+        );
+      const query = options.query ?? config.previous?.review?.query ?? "";
+      input = reviewInput(run, page, query);
+      if (input) run.review = { fingerprint: input.fingerprint, query: input.query };
+      else limits.push("No readable page text was available for an editorial assessment.");
+    }
+  }
   const host = new URL(origin).host.replace(/[^a-z0-9.-]/gi, "_");
   const parent = resolve(options.out || join(".seo-audit", host));
   await mkdir(parent, { recursive: true, mode: 0o700 });
   const dir = await mkdtemp(join(parent, date.replace(/[:.]/g, "-") + "-"));
   await Promise.all([
+    input && writeFile(join(dir, "review-input.json"), JSON.stringify(input, null, 2) + "\n"),
     writeFile(join(dir, "findings.json"), JSON.stringify(run, null, 2) + "\n"),
     writeFile(join(dir, "evidence.ndjson"), pages.map((p) => JSON.stringify(p)).join("\n") + "\n"),
     writeFile(join(dir, "report.html"), report(run, pages)),
   ]);
   return { dir, run, pages };
+}
+
+export async function completeReview(options) {
+  if (
+    !options.complete ||
+    !options.review ||
+    Object.keys(options).some((key) => !["complete", "review"].includes(key))
+  )
+    throw new Error("Use --complete=RUN_DIR with --review=FILE and no crawl options.");
+  const dir = resolve(options.complete);
+  const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
+  const run = await readJson(join(dir, "findings.json"));
+  if (run.format !== 1 || !run.pageOnly || run.offline || !run.review?.fingerprint)
+    throw new Error("This run has no page text to review. Run --page first.");
+  const page = await readJson(join(dir, "evidence.ndjson"));
+  const input = reviewInput(run, page, run.review.query);
+  if (!input || input.fingerprint !== run.review.fingerprint || (page.requested || page.url) !== run.target)
+    throw new Error("Page evidence changed. Generate a fresh audit before reviewing.");
+  run.editorial = validateReview(await readJson(options.review), input);
+  const html = report(run, [page]);
+  // Replace only complete files so the open report survives failed validation or a short write.
+  const staging = await mkdtemp(join(dir, ".review-"));
+  try {
+    await writeFile(join(staging, "findings.json"), JSON.stringify(run, null, 2) + "\n", { mode: 0o600 });
+    await writeFile(join(staging, "report.html"), html, { mode: 0o600 });
+    for (const file of ["findings.json", "report.html"]) await rename(join(staging, file), join(dir, file));
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+  return { dir, run, pages: [page] };
 }
 
 if (
@@ -222,12 +288,15 @@ if (
     });
     if (values.help) console.log(help);
     else {
-      const { dir, run } = await audit(values);
+      const completing = values.complete !== undefined || values.review !== undefined;
+      const { dir, run } = await (completing ? completeReview(values) : audit(values));
       const groups = grouped(run.findings);
       console.log(
         JSON.stringify(
           {
             report: join(dir, "report.html"),
+            reviewInput: run.review && !run.editorial ? join(dir, "review-input.json") : undefined,
+            proposedEdits: run.editorial?.fixes.length,
             coverage: run.coverage,
             limits: run.limits,
             groups: groups.length,

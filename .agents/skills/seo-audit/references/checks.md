@@ -6,7 +6,15 @@ The HTML report is grouped by issue and repair. JSON findings keep one key per r
 
 The crawler follows at most eight redirect hops on the exact origin. A redirect to a new host is unverified. It reads up to 20 sitemap files, 4 MB per response, and skips administrative paths, downloads, arbitrary query combinations and URLs with common credential parameters. It accepts plain XML sitemaps and indexes. Compressed maps, unusual XML, bot challenges and client-rendered pages may require a separate check. It stops sending requests after a 429. Use the agreed page budget and allow the server time to recover before retrying.
 
-For a page-only audit, link destinations and site-wide duplicates are outside scope. For a site audit, links without an observed path from the home page are candidates for review. Check rendered navigation and pagination before calling a page orphaned. A single shared footer defect is one repair with several source URLs.
+## Single-page coverage
+
+Only the selected URL receives a full audit. Read the heading outline in context. The hierarchy check looks for skipped levels in body headings. Review title and description lengths against the 60 and 160 character editor guides. The social preview shows which X card fields use Open Graph values. Missing article properties in JSON-LD are prompts to review the published facts.
+
+The default link sample uses GET for up to ten distinct same-origin destinations, starting with the body. Set `--link-limit=0` to skip this step or raise the limit to 30. The sample respects robots rules and skips external links, downloads, nofollow links, query strings and sensitive paths. A 404 or 410 is evidence of a broken link. Inspect timeouts, redirects and unexpected responses separately. The audit records responses without adding these pages to the crawl or comparing their content.
+
+For [editorial review](editorial.md), use the normalized article or main text when available. Check the extraction against the page before reporting an omission. Do not infer cross-page uniqueness from a single page.
+
+For a site audit, links without an observed path from the home page are candidates for review. Check rendered navigation and pagination before calling a page orphaned. A single shared footer defect is one repair with several source URLs.
 
 ## Optional data
 
@@ -25,3 +33,5 @@ For editorial checks, read the full relevant content beyond the short evidence e
 ## Verification
 
 Repeat the original command with fresh exports and `--verify=<run>/findings.json`. Use the same origin, scope, profile, environment and preview. Preserve the same priority and intentional exclusion paths unless the owner changed them. A timeout, inaccessible page or skipped check cannot confirm a repair. Review the linked targets and verify any site-wide effect before closing a task. A prior unverified finding is carried forward to the next comparison.
+
+For a single page, verification reuses the target query and link limit unless overridden. It compares technical findings only. Read the new snapshot and complete a fresh editorial review. Check the previous drafts against the new text yourself.
