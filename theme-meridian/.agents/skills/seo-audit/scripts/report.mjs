@@ -1,7 +1,7 @@
 import { reportPage, reportTime } from "./nexity-report.mjs";
 import { address } from "./http.mjs";
 import { esc, plural, table } from "./report-html.mjs";
-import { pageCss, copyEdits, editPriorities, editorial, pageDetails } from "./page-report.mjs";
+import { pageCss, copyEdits, editPriorities, editorial, suggestedEdits, pageDetails } from "./page-report.mjs";
 
 export function grouped(findings) {
   const groups = new Map();
@@ -20,6 +20,9 @@ const css = `
 .brief-list .high{color:var(--destructive)}
 .brief-list a:after{content:"↓";font:400 16px var(--sans);color:var(--muted)}
 .brief-list code{display:block;margin-top:3px}
+.brief-list .impact{display:block;color:var(--muted);font-size:14px;max-width:70ch;margin-top:4px}
+.brief-list .impact b{color:var(--fg);font-weight:450}
+#needs-evidence{scroll-margin-top:72px}
 form{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:26px 0}
 input[type=search]{flex:1;min-width:min(100%,210px)}
 output{font-size:13px;color:var(--muted)}
@@ -71,7 +74,7 @@ if (filters) {
       group.hidden = (priority && group.dataset.severity !== priority) || !group.textContent.toLowerCase().includes(term);
       if (!group.hidden) visible++;
     }
-    filters.querySelector("output").textContent = visible + (visible === 1 ? " group" : " groups");
+    filters.querySelector("output").textContent = document.documentElement.lang === "pl" ? "Widoczne grupy · " + visible : visible + (visible === 1 ? " group" : " groups");
   }
   filters.addEventListener("submit", e => e.preventDefault());
   filters.addEventListener("input", filter);
@@ -89,8 +92,12 @@ addEventListener("beforeprint", () => {
 addEventListener("afterprint", () => { for (const group of collapsed) group.open = false; });
 `;
 
-function brief(groups, run) {
+const noteFor = (run, item) => run.editorial?.technical?.find((note) => note.rule === item.rule);
+
+export function priorities(groups, run) {
+  const pl = run.editorial?.language === "pl";
   const technical = groups.map(([item, ...others], i) => {
+    const note = noteFor(run, item);
     const path = item.url.startsWith(run.origin + "/") ? item.url.slice(run.origin.length) : item.url;
     const evidence = item.evidence === "[]" ? "No value found" : String(item.evidence || "");
     const scope = run.signals
@@ -98,47 +105,90 @@ function brief(groups, run) {
       : path + (others.length ? " and " + plural(others.length, "other URL") : "");
     return {
       id: "issue-" + (i + 1),
+      urls: others.length + 1,
       severity: item.severity,
-      label: item.label,
-      hint: scope + (evidence ? " · " + evidence : ""),
+      label: note?.problem || item.label,
+      hint: note?.impact || scope + (evidence ? " · " + evidence : ""),
+      priority: note && (pl ? "Techniczne" : "Technical"),
     };
   });
-  const actions = [
+  return [
     ...technical.filter((t) => t.severity !== "review"),
     ...editPriorities(run.editorial),
-    ...technical.filter((t) => t.severity === "review"),
+    ...(!run.editorial ? technical.filter((t) => t.severity === "review") : []),
   ].slice(0, 3);
+}
+
+function brief(groups, run) {
+  const pl = run.editorial?.language === "pl";
+  const actions = priorities(groups, run);
   const title = actions.length
-    ? "What to check first"
-    : !run.offline && !run.coverage.html
-      ? "No HTML available to assess"
-      : "No issues detected in the completed checks";
+    ? pl
+      ? "Co warto zrobić"
+      : "What to check first"
+    : run.editorial
+      ? pl
+        ? "Brak pilnych zmian"
+        : "No urgent changes"
+      : !run.offline && !run.coverage.html
+        ? "No HTML available to assess"
+        : "No issues detected in the completed checks";
   const list = actions
-    .map(({ id, severity, label, hint }, i) => {
+    .map(({ id, severity, label, hint, priority }, i) => {
       const short = hint.length > 110 ? hint.slice(0, 109) + "…" : hint;
-      return `<li><span class="index ${esc(severity)}">0${i + 1}</span><a href="#${id}"><span><strong>${esc(label)}</strong><code>${esc(short)}</code></span></a></li>`;
+      const detail = priority
+        ? `<span class="impact"><b>${esc(priority)}</b> · ${esc(hint)}</span>`
+        : `<code>${esc(short)}</code>`;
+      return `<li><span class="index ${esc(severity)}">0${i + 1}</span><a href="#${id}"><span><strong>${esc(label)}</strong>${detail}</span></a></li>`;
     })
     .join("");
   const pending =
     run.review && !run.editorial
       ? '<p class="brief-lede">Technical results only. Search intent and content quality await an editorial review.</p>'
       : "";
-  return `<div class="brief"><h2>${title}</h2>${pending}${list ? `<ol class="brief-list">${list}</ol>` : '<p class="brief-lede"><a href="#coverage">Review coverage and limitations</a> before drawing conclusions.</p>'}</div>`;
+  const links = [];
+  if (run.editorial?.needsEvidence) links.push(["needs-evidence", pl ? "Brakujące dane" : "Missing evidence"]);
+  const optional = run.editorial?.fixes.findIndex((fix) => fix.priority === "optional");
+  if (optional >= 0) links.push(["edit-" + (optional + 1), pl ? "Zmiany opcjonalne" : "Optional edits"]);
+  if (run.editorial && groups.some(([t]) => t.severity === "review"))
+    links.push(["findings", pl ? "Uwagi techniczne" : "Technical checks to review"]);
+  if (!list && !links.length)
+    links.push(["coverage", pl ? "Zakres i ograniczenia" : "Review coverage and limitations"]);
+  const secondary = links.map(([id, text]) => `<a href="#${id}">${text}</a>`).join(" · ");
+  return `<div class="brief"><h2>${title}</h2>${pending}${list ? `<ol class="brief-list">${list}</ol>` : ""}${secondary ? `<p class="meta">${secondary}</p>` : ""}</div>`;
 }
 
 function findings(groups, run) {
-  return `<section id="findings"><h2>${run.signals ? "Technical findings" : "Findings"}</h2>
+  const pl = run.editorial?.language === "pl";
+  const filter = pl
+    ? `<form><input type="search" name="term" placeholder="Szukaj w wynikach" aria-label="Szukaj w wynikach">
+  <select name="priority" aria-label="Priorytet"><option value="">Wszystkie priorytety</option><option value="high">Wysoki</option><option value="medium">Średni</option><option value="review">Do sprawdzenia</option></select>
+  <output aria-live="polite">Widoczne grupy · ${groups.length}</output></form>`
+    : `
   <form><input type="search" name="term" placeholder="Find an issue, URL or owner" aria-label="Filter findings">
   <select name="priority" aria-label="Priority"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="review">Review</option></select>
-  <output aria-live="polite">${plural(groups.length, "group")}</output></form>
+  <output aria-live="polite">${plural(groups.length, "group")}</output></form>`;
+  return `<section id="findings"><h2>${pl ? "Wyniki techniczne" : run.signals ? "Technical findings" : "Findings"}</h2>
+  ${filter}
   ${groups
     .map((items, i) => {
       const first = items[0];
+      const note = noteFor(run, first);
+      const priority = pl
+        ? { high: "Wysoki", medium: "Średni", review: "Do sprawdzenia" }[first.severity]
+        : first.severity;
+      const owner = pl
+        ? { Editor: "Redakcja", Developer: "Programista" }[first.owner] || first.owner
+        : first.owner;
       return `<details id="issue-${i + 1}" data-severity="${esc(first.severity)}"${i < 3 ? " open" : ""}>
-      <summary><span class="name">${esc(first.label)}</span><span class="tag ${esc(first.severity)}">${esc(first.severity)}</span><span class="meta">${plural(items.length, "URL")}</span></summary>
-      <dl><dt>Owner</dt><dd>${esc(first.owner)}</dd><dt>Next step</dt><dd>${esc(first.fix)}</dd><dt>Verify</dt><dd>${esc(first.verify)}</dd></dl>
+      <summary><span class="name">${esc(note?.problem || first.label)}</span><span class="tag ${esc(first.severity)}">${esc(priority)}</span><span class="meta">${pl ? items.length + " URL" : plural(items.length, "URL")}</span></summary>
+      <dl>
+      ${note ? `<dt>${pl ? "Znaczenie" : "Impact"}</dt><dd>${esc(note.impact)}</dd>` : ""}
+      <dt>${pl ? "Kto" : "Owner"}</dt><dd>${esc(owner)}</dd><dt>${pl ? "Co zrobić" : "Next step"}</dt><dd>${esc(note?.action || first.fix)}</dd><dt>${pl ? "Jak sprawdzić" : "Verify"}</dt><dd>${esc(note?.verify || first.verify)}</dd></dl>
       ${table(
-        ["URL", "Evidence", "Document", "Route", run.searchCount && "Impressions", "Change"],
+        pl
+          ? ["URL", "Wynik pomiaru", "Dokument", "Ścieżka", run.searchCount && "Wyświetlenia", "Zmiana"]
+          : ["URL", "Evidence", "Document", "Route", run.searchCount && "Impressions", "Change"],
         items.map((f) => [
           f.url,
           f.evidence === "[]" ? "No value found" : f.evidence,
@@ -172,11 +222,22 @@ function changes(run) {
 function coverage(run) {
   const m = run.model;
   const c = run.coverage;
-  return `<section id="coverage"><h2>Coverage</h2><div class="prose">
+  const pl = run.editorial?.language === "pl";
+  const summary = pl
+    ? `<p>${esc(run.target)} · ${run.nexity ? "Nexity" : "Strona publiczna"}</p>
+    <p>Wykryte adresy · ${c.discovered} · Sprawdzone · ${c.examined} · Pominięte · ${c.skipped} · Niedostępne · ${c.unavailable}</p>
+    <p>Dokumenty Sanity · ${run.documentCount} · Strony z Search Console · ${run.searchCount}</p>`
+    : `
     <p>${esc(run.target)} · ${run.nexity ? "Nexity" : "Public site"}${run.offline ? " · Offline" : " · " + esc(run.environment)}</p>
     <p>${plural(c.discovered, "URL")} discovered · ${c.examined} examined · ${c.skipped} skipped · ${c.unavailable} unavailable</p>
-    <p>${plural(run.documentCount, "Sanity document")} · ${plural(run.searchCount, "Search Console page")}</p>
-    ${run.limits.length ? `<ul>${run.limits.map((note) => `<li>${esc(note)}</li>`).join("")}</ul>` : ""}
+    <p>${plural(run.documentCount, "Sanity document")} · ${plural(run.searchCount, "Search Console page")}</p>`;
+  const limit = (note) =>
+    pl && note === "HTTP responses only. JavaScript rendering was not inspected."
+      ? "Sprawdzono tylko odpowiedzi serwera, bez uruchamiania JavaScriptu."
+      : note;
+  return `<section id="coverage"><h2>${pl ? "Zakres audytu" : "Coverage"}</h2><div class="prose">
+    ${summary}
+    ${run.limits.length ? `<ul>${run.limits.map((note) => `<li>${esc(limit(note))}</li>`).join("")}</ul>` : ""}
   </div></section>
   ${
     m
@@ -189,9 +250,12 @@ function coverage(run) {
 }
 
 function evidence(run, pages, preview) {
-  return `<section id="pages"><h2>Pages and metadata</h2>
+  const pl = run.editorial?.language === "pl";
+  return `<section id="pages"><h2>${pl ? "Strony i metadane" : "Pages and metadata"}</h2>
   ${table(
-    ["URL", "Result", "Title", "Description source", "Canonical", "Depth"],
+    pl
+      ? ["URL", "Wynik", "Tytuł", "Źródło opisu", "Canonical", "Głębokość"]
+      : ["URL", "Result", "Title", "Description source", "Canonical", "Depth"],
     pages.map((p) => [
       p.url,
       run.offline
@@ -234,11 +298,13 @@ export function report(run, pages) {
   const subject = `<a class="fact" href="#coverage">${esc(run.target.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>`;
   const page = run.signals && pages[0];
   const review = run.editorial;
+  const pl = review?.language === "pl";
+  const editsFirst = review && !groups.some(([f]) => f.severity !== "review");
   const fixes = review?.fixes.length || 0;
   const linkCount = page?.linkChecks?.length || 0;
   const ledeHtml =
     page && address(page.url)
-      ? `Single-page audit of <a href="${esc(page.url)}" target="_blank" rel="noopener noreferrer">${esc(page.headings.find((h) => h.level === 1 && h.text)?.text || page.title || page.url)}</a>.`
+      ? `${pl ? "Audyt podstrony" : "Single-page audit of"} <a href="${esc(page.url)}" target="_blank" rel="noopener noreferrer">${esc(page.headings.find((h) => h.level === 1 && h.text)?.text || page.title || page.url)}</a>.`
       : run.offline
         ? `Based on ${plural(run.documentCount, "published Sanity document")} for ${subject}. The live site and Google index were not checked.`
         : `${run.pageOnly ? "Single-page audit of" : "Site crawl starting at"} ${subject}. ${c.skipped + c.unavailable ? "Some URLs could not be assessed." : "Check Search Console to confirm Google indexing."}`;
@@ -251,13 +317,17 @@ export function report(run, pages) {
     ? [
         [
           groups.length,
-          groups.length === 1 ? "technical finding" : "technical findings",
+          pl ? "Wyniki techniczne" : groups.length === 1 ? "technical finding" : "technical findings",
           groups.length ? "findings" : "signals",
         ],
-        [page.headings.length, page.headings.length === 1 ? "heading" : "headings", "outline"],
-        [linkCount, linkCount === 1 ? "link tested" : "links tested", "destinations"],
+        [page.headings.length, pl ? "Nagłówki" : page.headings.length === 1 ? "heading" : "headings", "outline"],
+        [linkCount, pl ? "Sprawdzone linki" : linkCount === 1 ? "link tested" : "links tested", "destinations"],
         review
-          ? [fixes, fixes === 1 ? "suggested edit" : "suggested edits", fixes ? "edits" : "quality"]
+          ? [
+              fixes,
+              pl ? "Proponowane zmiany" : fixes === 1 ? "suggested edit" : "suggested edits",
+              fixes ? "edits" : "quality",
+            ]
           : [page.words, "words in page text", "signals"],
       ]
     : run.offline && run.model
@@ -277,31 +347,36 @@ export function report(run, pages) {
           issues,
           [c.skipped + c.unavailable, "skipped or unavailable", run.skipped.length ? "skipped" : "coverage"],
         ];
+  const proposals = suggestedEdits(review);
+  const issuesHtml = groups.length ? findings(groups, run) : "";
+  const editLink = fixes && ["edits", pl ? "Proponowane zmiany" : "Suggested edits", fixes];
   return reportPage({
     skill: "seo-audit",
-    title: `${brand} SEO audit`,
-    meta: `Generated ${reportTime(run.date)} · ${mode}`,
+    lang: pl ? "pl" : "en",
+    title: pl ? `Audyt SEO dla ${brand}` : `${brand} SEO audit`,
+    meta: pl ? `${reportTime(run.date)} · Jedna podstrona` : `Generated ${reportTime(run.date)} · ${mode}`,
     headHtml: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     ledeHtml,
     figures,
     css: css + (page ? pageCss : ""),
     nav: [
       [
-        "Audit",
+        pl ? "Audyt" : "Audit",
         [
-          ["overview", "At a glance"],
-          groups.length && ["findings", "Findings", groups.length],
+          ["overview", pl ? "Podsumowanie" : "At a glance"],
+          editsFirst && editLink,
+          groups.length && ["findings", pl ? "Wyniki techniczne" : "Findings", groups.length],
+          !editsFirst && editLink,
           run.changes && ["changes", "Changes"],
         ].filter(Boolean),
       ],
       ...(review
         ? [
             [
-              "Editorial review",
+              pl ? "Ocena redakcyjna" : "Editorial review",
               [
-                ["intent", "Search intent"],
-                ["quality", "Content quality"],
-                fixes && ["edits", "Suggested edits", fixes],
+                ["intent", pl ? "Intencja wyszukiwania" : "Search intent"],
+                ["quality", pl ? "Jakość treści" : "Content quality"],
               ].filter(Boolean),
             ],
           ]
@@ -309,28 +384,33 @@ export function report(run, pages) {
       ...(page
         ? [
             [
-              "Page checks",
+              pl ? "Analiza strony" : "Page checks",
               [
-                ["signals", "Metadata"],
-                ["outline", "Heading structure", page.headings.length],
-                ["destinations", "Links", linkCount],
+                ["signals", pl ? "Metadane" : "Metadata"],
+                ["outline", pl ? "Nagłówki" : "Heading structure", page.headings.length],
+                ["destinations", pl ? "Linki" : "Links", linkCount],
               ],
             ],
           ]
         : []),
-      ["Scope", [["coverage", "Coverage"], run.model && ["sanity", "Sanity projection"]].filter(Boolean)],
       [
-        "Evidence",
+        pl ? "Źródła" : "Scope",
+        [["coverage", pl ? "Zakres audytu" : "Coverage"], run.model && ["sanity", "Sanity projection"]].filter(
+          Boolean,
+        ),
+      ],
+      [
+        pl ? "Dane" : "Evidence",
         [
-          ["pages", "Pages and metadata", pages.length],
+          ["pages", pl ? "Strony i metadane" : "Pages and metadata", pages.length],
           run.preview && ["preview", "Preview sample", preview.length],
           run.skipped.length && ["skipped", "Skipped URLs", run.skipped.length],
         ].filter(Boolean),
       ],
     ],
     briefHtml: brief(groups, run),
-    contentHtml: `${groups.length ? findings(groups, run) : ""}${run.changes ? changes(run) : ""}${editorial(review)}${pageDetails(run, page)}${coverage(run)}${evidence(run, pages, preview)}
-      <p class="note">Technical signals describe this run. Actual Google indexing requires Search Console verification.</p>`,
+    contentHtml: `${editsFirst ? proposals + issuesHtml : issuesHtml + proposals}${run.changes ? changes(run) : ""}${editorial(review)}${pageDetails(run, page)}${coverage(run)}${evidence(run, pages, preview)}
+      <p class="note">${pl ? "Stan indeksowania w Google sprawdzisz w Search Console." : "Technical signals describe this run. Actual Google indexing requires Search Console verification."}</p>`,
     endHtml: `<script>${interaction}${fixes ? copyEdits : ""}</script>`,
   });
 }

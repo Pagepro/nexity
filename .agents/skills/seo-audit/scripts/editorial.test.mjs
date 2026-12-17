@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { priorities } from "./report.mjs";
+import { suggestedEdits } from "./page-report.mjs";
 import { matchFields, reviewInput, validateReview } from "./editorial.mjs";
 
 const run = { pageOnly: true };
@@ -37,7 +39,10 @@ function proposal(input) {
         action: "Name the file format in the title",
         before: page.title,
         after: "How to export a report as CSV",
-        reason: "Names the file type the article covers.",
+        priority: "next",
+        confidence: "observed",
+        problem: "The title leaves out CSV.",
+        impact: "People looking for a CSV export can recognize this guide.",
         verify: "Check the HTML title includes CSV.",
       },
     ],
@@ -154,4 +159,112 @@ test("published fields match unique passages and never inject unrelated CMS text
   const fields = matchFields(page, { _type: "page", sections });
   assert.equal(fields[0].path, 'sections[_key=="hero"].content[_key=="intro"]');
   assert.deepEqual(matchFields({ ...page, content: page.content.repeat(2) }, published), []);
+});
+
+test("preserves evidence and separates priority, diagnosis and impact", () => {
+  const input = reviewInput(run, page);
+  const review = proposal(input);
+  const original = review.fixes[0];
+  const check = (patch) => validateReview({ ...review, fixes: [{ ...original, ...patch }] }, input);
+  const comparison = {
+    columns: ["Plan", "Cost"],
+    rows: [
+      ["One", "$1"],
+      ["Two", "$2"],
+    ],
+  };
+  const body = { target: "body", before: "Our platform has several exports.", comparison };
+  const item = check({ ...body, evidence: ["Export a report"] }).fixes[0];
+  assert.deepEqual(item.comparison, comparison);
+  assert.deepEqual(item.evidence, ["Export a report"]);
+  for (const patch of [
+    { confidence: "100%" },
+    { priority: "urgent" },
+    { impact: "" },
+    { problem: "" },
+    { impact: original.problem },
+    { evidence: ["An invented quotation"] },
+    { comparison },
+    { ...body, comparison: { ...comparison, rows: [["x", "y"]] } },
+    { ...body, comparison: { ...comparison, rows: [["x", "y"], ["z"]] } },
+    { ...body, comparison: { ...comparison, columns: ["|", "cost"] } },
+    { ...body, comparison: { ...comparison, columns: ["a\nb", "cost"] } },
+  ])
+    assert.throws(() => check(patch), /fixes/);
+  const missing = { ...review, fixes: [], needsEvidence: "Confirm the export labels in the current app." };
+  assert.equal(validateReview(missing, input).fixes.length, 0);
+  assert.throws(() => validateReview({ ...missing, needsEvidence: " " }, input), /needsEvidence/);
+  assert.throws(() => validateReview({ ...review, language: "<tag>" }, input), /report labels/);
+});
+
+test("priorities put confirmed technical issues first and keep experiments out of the brief", () => {
+  const input = reviewInput(run, page);
+  const draft = proposal(input);
+  const title = { ...draft.fixes[0], priority: "optional", confidence: "hypothesis" };
+  const first = {
+    ...title,
+    priority: "first",
+    target: "body",
+    before: "Our platform has several exports.",
+    action: "Show both formats",
+  };
+  const review = { ...draft, fixes: [title, first] };
+  const editorial = validateReview(review, input);
+  assert.equal(editorial.fixes[0].action, first.action);
+  assert.throws(() => validateReview({ ...draft, fixes: [first, first] }, input), /first priority/);
+  const technical = (severity) => [
+    { url: page.url, rule: severity, label: severity, severity, evidence: "sample" },
+  ];
+  const groups = [technical("high"), technical("medium"), technical("review")];
+  const model = { origin: "https://example.test", editorial };
+  assert.deepEqual(
+    priorities(groups, model).map((item) => item.id),
+    ["issue-1", "issue-2", "edit-1"],
+  );
+  assert.deepEqual(priorities([technical("review")], { ...model, editorial: { fixes: [title] } }), []);
+  assert.equal(priorities(groups, { ...model, editorial: undefined }).length, 3);
+});
+
+test("technical explanations only annotate real findings and cannot set severity", () => {
+  const input = reviewInput(run, page);
+  const draft = proposal(input);
+  const note = {
+    rule: "heading-order",
+    problem: "Skipped H2",
+    impact: "The parent section is unclear.",
+    action: "Review heading levels.",
+    verify: "Read the new outline.",
+  };
+  const check = (...technical) =>
+    validateReview({ ...draft, technical }, input, [{ rule: "heading-order", severity: "review" }]);
+  assert.deepEqual(check(note).technical, [note]);
+  for (const patch of [{ rule: "invented" }, { impact: "" }, { severity: "high" }])
+    assert.throws(() => check({ ...note, ...patch }), /technical/);
+  assert.throws(() => check(note, note), /distinct/);
+});
+
+test("renders a safe, copyable comparison and preserves the page language of the draft", () => {
+  const input = reviewInput(run, page);
+  const review = proposal(input);
+  review.language = "pl";
+  const bad = "</textarea><script>alert(1)</script>";
+  Object.assign(review.fixes[0], {
+    target: "body",
+    before: "Our platform has several exports.",
+    problem: bad,
+    after: "Use the format that suits your workflow.",
+    comparison: {
+      columns: ["Format", "Use"],
+      rows: [
+        ["CSV", "Spreadsheet"],
+        ["JSON", bad],
+      ],
+    },
+  });
+  const html = suggestedEdits(validateReview(review, input));
+  assert.ok(html.includes("W drugiej kolejności") && html.includes("Widoczne na stronie"));
+  assert.ok(html.includes("Use the format") && html.includes("Kopiuj z tabelą"));
+  assert.ok(!html.includes(bad));
+  assert.ok(html.includes("&lt;/textarea&gt;&lt;script&gt;"));
+  assert.ok(html.includes("<table>") && html.includes("| Format | Use |\n| --- | --- |\n| CSV | Spreadsheet |"));
 });

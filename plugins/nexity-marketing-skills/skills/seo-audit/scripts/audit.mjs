@@ -10,7 +10,7 @@ import { discover } from "./discover.mjs";
 import { evaluate } from "./rules.mjs";
 import { matchFields, reviewInput, validateReview } from "./editorial.mjs";
 import { pageSignals } from "./onpage.mjs";
-import { grouped, report } from "./report.mjs";
+import { grouped, priorities, report } from "./report.mjs";
 
 const help = `SEO audit · Node 20.12+ · read-only GET requests and local reports
 
@@ -255,7 +255,7 @@ export async function completeReview(options) {
   const input = reviewInput(run, page, run.review.query);
   if (!input || input.fingerprint !== run.review.fingerprint || (page.requested || page.url) !== run.target)
     throw new Error("Page evidence changed. Generate a fresh audit before reviewing.");
-  run.editorial = validateReview(await readJson(options.review), input);
+  run.editorial = validateReview(await readJson(options.review), input, run.findings);
   const html = report(run, [page]);
   // Replace only complete files so the open report survives failed validation or a short write.
   const staging = await mkdtemp(join(dir, ".review-"));
@@ -300,7 +300,7 @@ if (
             coverage: run.coverage,
             limits: run.limits,
             groups: groups.length,
-            first: groups.slice(0, 3).map((items) => ({ issue: items[0].label, urls: items.length })),
+            first: priorities(groups, run).map(({ label, urls }) => ({ issue: label, urls: urls ?? 1 })),
           },
           null,
           2,
