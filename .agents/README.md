@@ -93,6 +93,24 @@ name; `catalog.json` records which skill installs which agent.
 | `sanity-delivery-auditor` | `/sanity-optimizations`, in parallel | `useCdn`, tokens and perspective, Live/stega only in draft mode, static vs dynamic per route, cache tags and purge scope, webhook filter, machine-route caching, proxy cost, Studio out of the bundle |
 | `alt-text-writer` | describe step of `/generate-alts`, one per batch, in parallel | looks at a batch of cached previews with their context and returns one alt per usage (or decorative) as proposals JSON; never writes |
 
+## HTML reports
+
+Use the Nexity Skills design in [Brand Kit](skills/brand-kit/DESIGN-NOTES.md) for user-facing
+reports. Keep the wordmark, skill name, type, neutral palette, reading width, mobile layout
+and light print view consistent. Keep the client's own branding inside the material under review.
+
+In Node, import `reportPage` from `./nexity-report.mjs` next to the skill's script.
+Register the skill in `reportSkills` in `export.mjs`. Edit the shared files in `reports/`
+and run the exporter to refresh each standalone skill. Supply `nav` for a reading view or
+`toolsHtml` for approval controls. Escape untrusted text in HTML slots. Review the report
+at desktop and phone widths, including empty results and long URLs.
+
+`reports/nexity-fonts.css` embeds the Latin and Latin Extended WOFF2 subsets and their SIL
+Open Font License. Fontsource packages are `@fontsource/libre-caslon-text@5.3.1` (400),
+`@fontsource-variable/inter@5.3.2` (weight axis) and `@fontsource/geist-mono@5.3.1` (400).
+The HTML templates for Brand Kit, comparisons and site contradictions keep their own slots.
+The report tests compare their design with the shared layout.
+
 ## Distribution and maintenance
 
 `catalog.json` declares the version, skill dependencies, agent dependencies and

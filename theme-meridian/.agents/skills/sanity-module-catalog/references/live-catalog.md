@@ -165,13 +165,17 @@ done
 ## Phase 5: viewers
 
 Both live in `$OUT` and use relative paths into `screenshots/`, so the folder can be
-zipped and shared.
+zipped and shared. Build both with `reportPage` from `scripts/nexity-report.mjs` in this
+skill. Use `skill: "sanity-module-catalog"`, a title, run metadata, a short `ledeHtml`,
+`nav` groups of `[label, [[sectionId, label, count], …]]` and matching sections in
+`contentHtml`. Escape site text in the HTML slots. Keep the Nexity frame and typography
+around the original screenshots.
 
 - **By URL** (`<SITE>-MODULE-SCREENSHOTS.html`): one block per URL, sections in render
   order. For editors who think page by page.
 - **By type** (`<SITE>-MODULE-TYPES.html`): one block per type, all instances together,
   sorted by usage count. For design reviews and rework planning. Needs: a used/unused
-  badge (green/amber), filters (All / Used / Unused / per type), a lightbox (← → and
+  badge with a text label, filters (All / Used / Unused / per type), a lightbox (← → and
   Esc), the stable file id, and per instance the live URL and headline.
 - **Never-used types**: the insert-menu tile from `web/public/admin/thumbnails/<type>.webp`
   labelled as sample data; for a site without tiles, a card built from the schema and the

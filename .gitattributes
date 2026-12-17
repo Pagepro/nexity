@@ -1,3 +1,6 @@
 # Snapshots written by `node .agents/export.mjs`; GitHub collapses them in PR diffs.
 base/.agents/** linguist-generated=true
 theme-meridian/.agents/** linguist-generated=true
+.agents/reports/nexity-fonts.css linguist-vendored=true
+**/skills/*/scripts/nexity-fonts.css linguist-generated=true
+**/skills/*/scripts/nexity-report.mjs linguist-generated=true

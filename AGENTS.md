@@ -16,6 +16,7 @@ agent layer in `.agents/`. Each starter has its own `AGENTS.md`, `DESIGN.md` and
 - **Skills and reviewers live in `.agents/`**; `.claude/` holds only symlinks to it.
   `base/.agents/` and `theme-meridian/.agents/` are generated snapshots: edit the root
   source, then run `node .agents/export.mjs` and commit both snapshots.
+- **HTML reports follow Brand Kit.** Use the shared layout in `.agents/reports/`.
 - **A change to a marketing skill needs a new plugin version**: bump `version` in
   `plugins/nexity-marketing-skills/.claude-plugin/plugin.json` in the same pull request (patch
   for a fix, minor for a new skill, major for a removed or renamed one). CI fails without it
