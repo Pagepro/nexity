@@ -30,7 +30,7 @@ reviewers in `.agents/agents/<name>.md` (bundled with this project, see
 [`docs/guides/skills.md`](docs/guides/skills.md)). When a task matches a skill, follow the
 skill instead of improvising: first setup → `project-setup`, a new section →
 `create-section`, a visual change → `sanity-module-catalog`, links → `link-fix`, alt texts
-→ `generate-alts`, Sanity speed or cost → `sanity-optimizations`; before launch, walk
+→ `generate-alts`, SEO audit → `seo-audit`, Sanity usage → `sanity-optimizations`. Before launch, walk
 `docs/guides/before-release.md`. These docs write a skill call as `/name` (Claude Code);
 in Codex it is `$name`, and any other agent opens the `SKILL.md` and follows it. An agent
 without named subagents reads the reviewer's `.md` and walks its checklist itself.

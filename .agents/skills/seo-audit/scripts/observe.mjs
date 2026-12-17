@@ -1,0 +1,259 @@
+import { createHash } from "node:crypto";
+import { address } from "./http.mjs";
+
+const spaces = (text) => text.replace(/\s+/g, " ").trim();
+const decode = (text) =>
+  text.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|ndash|mdash|rsquo|hellip);/gi, (s, key) => {
+    const number = key[1]?.toLowerCase() === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+    if (key.startsWith("#")) return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : s;
+    return {
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      apos: "'",
+      nbsp: " ",
+      ndash: "–",
+      mdash: "—",
+      rsquo: "’",
+      hellip: "…",
+    }[key.toLowerCase()];
+  });
+
+function matches(pattern, value) {
+  const anchored = pattern.endsWith("$");
+  const parts = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+  if (!value.startsWith(parts[0])) return false;
+  let offset = parts[0].length;
+  for (let i = 1; i < parts.length; i++) {
+    if (anchored && i === parts.length - 1) return value.slice(offset).endsWith(parts[i]);
+    const start = value.indexOf(parts[i], offset);
+    if (start < 0) return false;
+    offset = start + parts[i].length;
+  }
+  return !anchored || offset === value.length;
+}
+
+export function robots(text) {
+  const maps = [],
+    groups = [];
+  let group;
+  for (const raw of text.split(/\r?\n/)) {
+    const [, name, value] =
+      raw
+        .split("#")[0]
+        .trim()
+        .match(/^([a-z-]+)\s*:\s*(.+)$/i) || [];
+    if (!name) continue;
+    const field = name.toLowerCase();
+    if (field === "sitemap") maps.push(value);
+    if (field === "user-agent") {
+      if (!group || group.rules.length) groups.push((group = { agents: [], rules: [] }));
+      group.agents.push(value.trim().toLowerCase());
+    } else if (group && ["allow", "disallow"].includes(field) && value.trim().startsWith("/")) {
+      group.rules.push({ pattern: value.trim(), allow: field === "allow" });
+    }
+  }
+  function forAgent(agent) {
+    const named = groups.filter((g) => g.agents.includes(agent.toLowerCase()));
+    const selected = named.length ? named : groups.filter((g) => g.agents.includes("*"));
+    const rules = selected
+      .flatMap((g) => g.rules)
+      .sort((a, b) => b.pattern.length - a.pattern.length || Number(b.allow) - Number(a.allow));
+    return (url) => {
+      const { pathname, search } = new URL(url);
+      return rules.find((r) => matches(r.pattern, pathname + search)) || { allow: true, pattern: "" };
+    };
+  }
+  return { maps, google: forAgent("googlebot"), crawler: forAgent("nexityaudit") };
+}
+
+export function sitemap(xml) {
+  const source = xml
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^\s*<\?xml[^>]*>/i, "")
+    .trim();
+  const root = source.match(/^<((?:[\w-]+:)?(sitemapindex|urlset))\b[^>]*>([\s\S]*)<\/\1\s*>$/i);
+  if (!root) return null;
+  const index = root[2].toLowerCase() === "sitemapindex";
+  const urls = [];
+  for (const item of root[3].matchAll(/<((?:[\w-]+:)?(url|sitemap))\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)) {
+    if (item[2].toLowerCase() !== (index ? "sitemap" : "url")) return null;
+    const value = item[3].match(/<(?:[\w-]+:)?loc\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?loc\s*>/i)?.[1]?.trim();
+    if (!value) return null;
+    const url = address(value.startsWith("<![CDATA[") ? value.slice(9, -3) : decode(value));
+    if (!url) return null;
+    urls.push(url);
+  }
+  return urls.length || !root[3].trim() ? { index, urls } : null;
+}
+
+function attributes(raw) {
+  const attrs = Object.create(null);
+  for (const [, name, a, b, c] of raw.matchAll(/([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+    attrs[name.toLowerCase()] ??= decode(a ?? b ?? c ?? "").trim();
+  }
+  return attrs;
+}
+
+function graph(raw, schema) {
+  try {
+    const data = JSON.parse(raw);
+    const entries = Array.isArray(data) ? data : [data];
+    for (const item of entries.flatMap((node) => node?.["@graph"] ?? node)) {
+      if (!item || typeof item !== "object") {
+        schema.invalid++;
+        continue;
+      }
+      for (const type of [item["@type"]].flat()) if (typeof type === "string") schema.types.add(type);
+      const id = item["@id"];
+      if (typeof id === "string" && item["@type"]) schema.ids.push(id);
+      for (const field of ["publisher", "isPartOf", "breadcrumb", "mainEntity", "author"]) {
+        for (const ref of [item[field]].flat()) {
+          if (typeof ref?.["@id"] === "string" && !ref["@type"]) schema.refs.push(ref["@id"]);
+        }
+      }
+    }
+  } catch {
+    schema.invalid++;
+  }
+}
+
+export function canonicalHeaders(header = "", url) {
+  return [...header.matchAll(/<([^>]+)>\s*;([^,]*)/gi)]
+    .filter((match) => /\brel\s*=\s*["']?canonical\b/i.test(match[2]))
+    .map((match) => address(match[1], url));
+}
+
+export function directives(text = "") {
+  let applies = true;
+  const tokens = [];
+  for (let part of text.toLowerCase().split(",")) {
+    const prefix = part.match(/^\s*([\w-]+)\s*:/);
+    if (prefix) {
+      if (["max-snippet", "max-video-preview", "max-image-preview", "unavailable_after"].includes(prefix[1]))
+        continue;
+      applies = prefix[1] === "googlebot";
+      part = part.slice(prefix[0].length);
+    }
+    if (applies) tokens.push(...part.trim().split(/\s+/));
+  }
+  return {
+    noindex: tokens.includes("noindex") || tokens.includes("none"),
+    nofollow: tokens.includes("nofollow") || tokens.includes("none"),
+  };
+}
+
+export function observe(html, response) {
+  const tags = [],
+    headings = [],
+    links = [],
+    languages = [],
+    images = [],
+    copy = [];
+  const schema = { blocks: 0, invalid: 0, types: new Set(), ids: [], refs: [] };
+  let region = "body",
+    place = "head",
+    base = response.final,
+    lang = "",
+    heading,
+    anchor;
+  const scan = /<!--[\s\S]*?(?:-->|$)|<\/?([a-z][\w:-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+  const rawEnd = /<\/(script|style|template|svg|noscript|textarea|title)\s*>/gi;
+  let offset = 0;
+  const add = (name, value) => tags.push({ name, value, place });
+  const cleanUrl = (href) => address(href, base);
+  for (let token; (token = scan.exec(html));) {
+    const text = spaces(decode(html.slice(offset, token.index)));
+    if (text) {
+      if (heading) heading.text = spaces(heading.text + " " + text).slice(0, 300);
+      if (anchor) anchor.text = spaces(anchor.text + " " + text).slice(0, 160);
+      if (place === "body" && region === "body") copy.push(text);
+    }
+    offset = scan.lastIndex;
+    if (!token[1]) continue;
+    const tag = token[1].toLowerCase();
+    const closing = token[0][1] === "/";
+    if (["nav", "footer", "header"].includes(tag)) region = closing ? "body" : tag;
+    if (closing) {
+      if (tag === "head") place = "body";
+      if (tag === "a") anchor = null;
+      if (/^h[1-6]$/.test(tag)) heading = null;
+      continue;
+    }
+    const a = attributes(token[2]);
+    if (tag === "html") lang = a.lang || "";
+    if (tag === "body") place = "body";
+    if (tag === "base" && a.href) base = cleanUrl(a.href) || base;
+    if (["script", "style", "template", "svg", "noscript", "textarea", "title"].includes(tag)) {
+      if (tag === "svg" && token[0].endsWith("/>")) continue;
+      rawEnd.lastIndex = offset;
+      let end;
+      while ((end = rawEnd.exec(html)) && end[1].toLowerCase() !== tag) {}
+      const raw = html.slice(offset, end?.index ?? html.length);
+      if (tag === "title") add("title", spaces(decode(raw)));
+      if (tag === "script" && a.type?.toLowerCase().split(";")[0] === "application/ld+json") {
+        schema.blocks++;
+        graph(raw, schema);
+      }
+      offset = scan.lastIndex = end ? rawEnd.lastIndex : html.length;
+    } else if (tag === "meta") {
+      const name = (a.name || a.property || "").toLowerCase();
+      if (
+        [
+          "robots",
+          "googlebot",
+          "description",
+          "viewport",
+          "og:title",
+          "og:description",
+          "og:type",
+          "og:url",
+          "og:image",
+          "twitter:card",
+        ].includes(name)
+      ) {
+        add(name, ["og:url", "og:image"].includes(name) ? cleanUrl(a.content) : a.content || "");
+      }
+    } else if (tag === "link") {
+      const rel = a.rel?.toLowerCase().split(/\s+/) || [];
+      if (rel.includes("canonical")) add("canonical", cleanUrl(a.href));
+      if (rel.includes("alternate") && a.hreflang) languages.push({ code: a.hreflang, url: cleanUrl(a.href) });
+      if (rel.includes("alternate") && a.type === "text/markdown") add("markdown", cleanUrl(a.href));
+    } else if (tag === "a") {
+      anchor = null;
+      const url = cleanUrl(a.href);
+      if (url && !a.href.startsWith("#")) {
+        anchor = { url, region, text: a["aria-label"] || "", nofollow: /\bnofollow\b/i.test(a.rel) };
+        links.push(anchor);
+      }
+    } else if (/^h[1-6]$/.test(tag)) {
+      headings.push((heading = { level: Number(tag[1]), text: "", srOnly: /\bsr-only\b/.test(a.class) }));
+    } else if (tag === "img") {
+      if (anchor && !anchor.text && a.alt) anchor.text = a.alt;
+      if (!a.alt) images.push({ src: cleanUrl(a.src), missing: a.alt === undefined });
+    }
+  }
+  for (const value of canonicalHeaders(response.link, response.final))
+    tags.push({ name: "canonical", value, place: "http" });
+  const values = (name) => tags.filter((t) => t.name === name).map((t) => t.value);
+  const flags = [response.robots, ...values("robots"), ...values("googlebot")].map((s) => directives(s));
+  const content = spaces(copy.join(" "));
+  return {
+    tags,
+    lang,
+    headings,
+    links,
+    images,
+    languages,
+    schema: { ...schema, types: [...schema.types] },
+    title: values("title")[0],
+    description: values("description")[0],
+    canonical: values("canonical")[0],
+    noindex: flags.some((f) => f.noindex),
+    nofollow: flags.some((f) => f.nofollow),
+    excerpt: content.slice(0, 480),
+    words: content.split(/\s+/).filter(Boolean).length,
+    digest: content.length < 240 ? null : createHash("sha256").update(content.toLowerCase()).digest("hex"),
+  };
+}

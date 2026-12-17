@@ -81,6 +81,7 @@ tmp/
 
 # generate-alts skill working files (image previews, proposals, review page)
 /.alts/
+/.seo-audit/
 
 # Claude Code worktrees
 /.claude/worktrees/

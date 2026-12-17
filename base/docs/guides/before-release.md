@@ -9,6 +9,10 @@ to check it with, and what "good" looks like. Check the **deployed** site, not
 the config. Most of these bugs were in the gap between what the code says and
 what the server actually sends.
 
+For a repeatable first pass, ask `seo-audit` to compare the production site with a branch
+preview. Supply the intended public routes and any intentional exclusions. Keep the report
+for the post-launch check. Verify the items below that the crawl could not reach.
+
 ```bash
 # Set these once per shell. The examples below use them.
 export SITE=https://www.example.com          # the production origin, no trailing slash
