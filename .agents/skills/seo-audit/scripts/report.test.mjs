@@ -7,7 +7,8 @@ import { headings, siteHeadings } from "./heading-outline.mjs";
 import { assess } from "./assessment.mjs";
 import { observe } from "./observe.mjs";
 import { pageSignals } from "./onpage.mjs";
-import { report } from "./report.mjs";
+import { findings, report } from "./report.mjs";
+import { suggestedEdits } from "./page-report.mjs";
 import { pageSource, table } from "./report-html.mjs";
 
 const origin = "https://example.test";
@@ -215,6 +216,7 @@ test("heading picker includes direct HTML and empty pages, excluding aliases, fa
   assert.equal(siteHeadings([]), null);
   const html = report({ ...runFor(article), pageOnly: false, signals: undefined }, pages.slice(0, 4));
   assert.match(html, /Page headings/);
+  assert.match(html, /<section id="pages">[\s\S]*?data-heading-source/);
   assert.match(html, /data-page=/);
   for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(script);
 });
@@ -232,4 +234,43 @@ test("source actions only open validated HTTP pages in isolated tabs", () => {
   assert.match(source, /target="_blank" rel="noopener noreferrer"/);
   assert.match(source, /Open page ↗/);
   assert.match(pageSource(url, true), /Otwórz stronę/);
+});
+
+test("only heading recommendations offer the outline and source actions stay in the evidence row", () => {
+  for (const rule of [
+    "broken-link",
+    "description",
+    "alt",
+    "schema-json",
+    "noindex",
+    "heading",
+    "heading-order",
+    "heading-empty",
+  ]) {
+    const item = {
+      url,
+      rule,
+      severity: "review",
+      label: "Review",
+      owner: "Editor",
+      fix: "Check",
+      verify: "Retest",
+    };
+    const markup = findings([[item]], {});
+    assert.equal((markup.match(/class="source-url"/g) || []).length, 1);
+    assert.equal((markup.match(/class="open-page"/g) || []).length, 1);
+    assert.match(markup, /<td data-label="URL"><span class="page-source compact">/);
+    assert.equal(markup.includes("data-heading-source"), rule.startsWith("heading"));
+    assert.doesNotMatch(markup, /class="id"/);
+  }
+  for (const target of ["description", "body", "title", "heading"]) {
+    const html = suggestedEdits({
+      url,
+      fixes: [{ target, priority: "first", before: "Old", after: "New", location: "Page" }],
+    });
+    assert.equal(html.includes("data-heading-source"), target === "heading");
+  }
+  const destinations = table(["URL", "Status"], [[url, 200]]);
+  assert.match(destinations, /href="https:\/\/example.test\/angebote"/);
+  assert.doesNotMatch(destinations, /open-page|data-heading-source/);
 });

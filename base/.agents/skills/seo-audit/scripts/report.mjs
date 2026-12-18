@@ -42,6 +42,7 @@ export const css = `
 .page-source.compact{font-size:inherit;margin:0;gap:4px 12px}
 .edit>summary>span{min-width:0;overflow-wrap:anywhere}
 .edit>summary .meta{display:block;margin-top:6px;overflow-wrap:anywhere}
+.edit[open]>summary .meta{display:none}
 .rating,.tree .node-text,#outline-page{overflow-wrap:anywhere}
 .page-source.compact .source-url{flex-basis:100%}
 .compact .open-page,.compact .see-outline{font-size:12px}
@@ -66,8 +67,7 @@ export const css = `
 .brief-list a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .tablewrap tr{scroll-margin-top:72px}
 .finding>.tablewrap{margin-top:18px}
-.finding .id{margin-bottom:20px}
-.finding .id a{font:400 13px var(--sans);margin-left:16px}
+.finding[open]{padding-bottom:24px}
 @media screen{
   .past-preview{display:none!important}
   .searching .tablewrap tr.past-preview{display:table-row!important}
@@ -76,7 +76,7 @@ export const css = `
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .brief-list a{display:flex;align-items:baseline;gap:12px;justify-content:space-between;text-decoration:none}
 .brief-list a:hover strong{text-decoration:underline;text-underline-offset:4px}
-.brief-list code,.id{color:var(--muted)}
+.brief-list code{color:var(--muted)}
 .brief-list .index{font:400 18px/1.45 var(--heading);color:var(--faint)}
 .brief-list .high,.brief-list .medium{color:var(--destructive)}
 .brief-list a:after{content:"↓";font:400 16px var(--sans);color:var(--muted)}
@@ -97,7 +97,6 @@ summary .tag{text-transform:capitalize}
 dl{margin:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px 24px}
 dt{font-size:13px;color:var(--muted);line-height:1.9}
 dd{margin:0;max-width:68ch}
-.id{display:block;margin:10px 0 30px}
 .tablewrap{margin-top:22px}
 th{white-space:normal}
 td{min-width:100px}
@@ -221,7 +220,8 @@ export function findings(groups, run) {
       const owner = pl
         ? { Editor: "Redakcja", Developer: "Programista" }[first.owner] || first.owner
         : first.owner;
-      return `<details class="finding" id="issue-${i + 1}" data-severity="${esc(first.severity)}"${i === 0 && first.severity !== "review" ? " open" : ""}>
+      const headings = ["heading", "heading-empty", "heading-order"].includes(first.rule);
+      return `<details class="finding" id="issue-${i + 1}" data-rule="${esc(first.rule)}" data-severity="${esc(first.severity)}"${i === 0 && first.severity !== "review" ? " open" : ""}>
       <summary><span class="name">${esc(note?.problem || first.label)}</span><span class="tag ${esc(first.severity)}">${esc(priority)}</span><span class="meta">${pl ? items.length + " URL" : plural(items.length, "URL")}</span></summary>
       <dl>
       ${note ? `<dt>${pl ? "Znaczenie" : "Impact"}</dt><dd>${esc(note.impact)}</dd>` : ""}
@@ -238,9 +238,8 @@ export function findings(groups, run) {
           f.impressions || null,
           f.state,
         ]),
-        { pl },
+        { pl, source: { open: true, headings } },
       )}
-      <code class="id">${esc(first.rule)}${run.signals && ["heading", "heading-empty", "heading-order"].includes(first.rule) ? `<a href="#outline">${pl ? "Zobacz hierarchię" : "View heading outline"} ↓</a>` : ""}</code>
     </details>`;
     })
     .join("")}</div></section>`;
@@ -312,7 +311,7 @@ function evidence(run, pages, preview) {
       run.offline ? p.doc?.canonical : p.canonical,
       p.depth,
     ]),
-    { pl },
+    { pl, source: { headings: !run.pageOnly && !run.offline } },
   )}</section>
   ${
     run.preview

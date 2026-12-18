@@ -172,7 +172,7 @@ function edit(fix, i, pl, expand, url) {
     <summary><span><span class="row"><span class="tag">${label(priority[fix.priority], pl)}</span>${targets[fix.target]} · ${certainty}</span>
     <span class="name">${esc(fix.action)}</span>${address(fix.url) ? `<span class="meta">${esc(new URL(fix.url).pathname)}</span>` : ""}</span></summary>
     <div class="body">
-    ${pageSource(url, pl)}
+    ${pageSource(url, pl, { headings: fix.target === "heading" })}
     <dl><dt class="${observed ? "issue" : ""}">${observed ? "Problem" : pl ? "Kontekst" : "Context"}</dt><dd>${esc(fix.problem)}</dd>
     <dt>${pl ? "Wpływ na czytelnika" : "Reader impact"}</dt><dd>${esc(fix.impact)}</dd></dl>
     ${extra.length ? `<details><summary>${pl ? "Na czym opieram tę ocenę" : "Supporting passages"}</summary>${extra.map((quote) => `<blockquote>${esc(quote)}</blockquote>`).join("")}</details>` : ""}

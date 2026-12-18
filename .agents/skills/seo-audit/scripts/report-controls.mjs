@@ -56,7 +56,8 @@ export function reportControls() {
     let visible = 0;
     for (const group of groups) {
       group.hidden =
-        (priority && group.dataset.severity !== priority) || !group.textContent.toLowerCase().includes(term);
+        (priority && group.dataset.severity !== priority) ||
+        !(group.dataset.rule + " " + group.textContent).toLowerCase().includes(term);
       if (!group.hidden) visible++;
       group.classList.toggle("searching", Boolean(term));
     }
@@ -98,6 +99,18 @@ export function reportControls() {
     if (!button.closest("#outline-page")) setupToggle(button);
   }
 
+  function addHeadingLinks(available, choose) {
+    for (const source of document.querySelectorAll("a[data-heading-source]")) {
+      if (!available.has(source.href)) continue;
+      const link = document.createElement("a");
+      link.className = "see-outline";
+      link.setAttribute("href", "#outline");
+      link.textContent = pl ? "Nagłówki ↓" : "Headings ↓";
+      link.setAttribute("aria-label", (pl ? "Zobacz nagłówki strony " : "View headings for ") + source.href);
+      if (choose) link.addEventListener("click", () => choose(source.href));
+      source.parentElement.append(link);
+    }
+  }
   const view = document.getElementById("outline-page");
   if (view) {
     const picker = document.querySelector(".outline-picker");
@@ -135,21 +148,15 @@ export function reportControls() {
     }
     search.addEventListener("input", () => narrow(select.value));
     select.addEventListener("change", () => show(true));
-    for (const source of document.querySelectorAll(".source-url, [data-heading-source]")) {
-      if (source.closest("#outline") || !panels.has(source.href)) continue;
-      const link = document.createElement("a");
-      link.className = "see-outline";
-      link.setAttribute("href", "#outline");
-      link.textContent = "Headings ↓";
-      link.setAttribute("aria-label", "View headings for " + source.href);
-      link.addEventListener("click", () => {
-        search.value = "";
-        narrow(source.href);
-      });
-      source.parentElement.append(link);
-    }
+    addHeadingLinks(panels, (url) => {
+      search.value = "";
+      narrow(url);
+    });
     if (search.value) narrow(select.value);
     else show(false);
+  } else {
+    const source = document.querySelector("#outline .source-url");
+    if (source) addHeadingLinks(new Set([source.href]));
   }
 
   function reveal(hash) {

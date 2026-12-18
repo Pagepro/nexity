@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "version": "1.4.0",
-    "digest": "0f8e965ff267926a65da6e7bf6eea6ba38c5f0a18d162797d3b688c60c7e8856"
+    "digest": "5ef33d66bdb046d64c946535253d9f79115c88ac175c5b7dde4a30f1c9677386"
   },
   "selected": [
     "create-section",
@@ -62,7 +62,7 @@
     ".agents/skills/sanity-optimizations/references/starter-baseline.md": "c9bfe3ab3fb068293e5db8145c98a58395ea849cc5f76a1751238bc8a28638c2",
     ".agents/skills/sanity-optimizations/references/usage-model.md": "cfc0480bb42cd5d793bde8ad1964fef3c6ecfe77625dbf82f57ba895ccc8c98b",
     ".agents/skills/sanity-optimizations/scripts/usage-estimate.mjs": "973612bbac77928720973e0e27f12d099280f3d7f401be8550487e389250bafa",
-    ".agents/skills/seo-audit/SKILL.md": "7ff2e735cd8707395e23d3905920a4e15d81a16451ce95cb8a1e576e6a1e8473",
+    ".agents/skills/seo-audit/SKILL.md": "c693f2ad2283f70b80266d260285647b592a53ae0a5bc76b49106fa6043f504b",
     ".agents/skills/seo-audit/references/checks.md": "a80225437552c78361c3e7ec5984165d2a69ac3fea2697c92b0ca0c558ce6500",
     ".agents/skills/seo-audit/references/editorial.md": "2631b3d8951f4a435b461586ae4ae61ac7f0d3399869f654752c0cdd6e513d4a",
     ".agents/skills/seo-audit/references/nexity.md": "8f79c331f7c5b99ab5d5a28fc06680bbf6de7953fb21ab9c76c9cac99338e35a",
@@ -80,11 +80,11 @@
     ".agents/skills/seo-audit/scripts/nexity-report.mjs": "07146b0f2d4e158bc2814c2df550183953223bed4a2d3c709ae3fcaa9973b05f",
     ".agents/skills/seo-audit/scripts/observe.mjs": "9866d3d5c36192fa415318755a0237264e4065ad24af144ae24682edc6bb0468",
     ".agents/skills/seo-audit/scripts/onpage.mjs": "b808e0278a2d02f7fcd9ea7b5a4cfbbd46c81ac0c97cf489e669c0b449d97606",
-    ".agents/skills/seo-audit/scripts/page-report.mjs": "332528a2329c7ab90ecfb32cd50a889cab8f21f7a78bf78f19a69493f6a0d3b6",
-    ".agents/skills/seo-audit/scripts/report-controls.mjs": "119845e19c5de9575cbaebb959ce7495de59890b52cf40200cc2b80b229a2bfe",
-    ".agents/skills/seo-audit/scripts/report-html.mjs": "781fe893277dd81879c218507f2cc2da3780a82e582e30627462dd94c7bd4b2a",
-    ".agents/skills/seo-audit/scripts/report.mjs": "6c4b06a8b3393114461b6e33eaf36e96da16f8b69cfe7a6f2aba170a5076a2a0",
-    ".agents/skills/seo-audit/scripts/report.test.mjs": "6d48abf5e5d3dc04750d05c9856c775d010b775fb7f5b72c1727ce17f11a4b1e",
+    ".agents/skills/seo-audit/scripts/page-report.mjs": "7d3d50453e775554420fb9fac69a1ce4b38ed53a8109008dbb7ee9a2766c8270",
+    ".agents/skills/seo-audit/scripts/report-controls.mjs": "f289b78e14a48ea8050304d1b5e5a9999d1bfb4c443490707b6eebd1f0fe1a59",
+    ".agents/skills/seo-audit/scripts/report-html.mjs": "7297844cebff9d8ba964d6d00d528329535d5efa1c8ce25f6cf8b27a4823a493",
+    ".agents/skills/seo-audit/scripts/report.mjs": "681f231506f65d8db756a71eb7c4147b54bb70326e8c6101dbf957ca9ffb2456",
+    ".agents/skills/seo-audit/scripts/report.test.mjs": "a46bef0568f9239e214b2c642b9d285c96eb053039ca1b6c99e85a3e2bc364b3",
     ".agents/skills/seo-audit/scripts/rules.mjs": "30fb643e2cca706cab8aa3a9b345ed8e27539b0685a4605b4295745a7ff40e25",
     ".agents/skills/seo-audit/scripts/sources.mjs": "795a23e07dacac5787b8599ffbc6f946793f2bc2305f055db9430dbd6e161308",
     ".agents/skills/seo-audit/scripts/technical.test.mjs": "2e944d8cf65931c3af77c4a4c93e77b5a158ae8ad58442e96da2bfb7f88c4f2d",
