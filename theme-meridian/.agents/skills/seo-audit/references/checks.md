@@ -6,6 +6,10 @@ The HTML report is grouped by issue and repair. JSON findings keep one key per r
 
 The crawler follows at most eight redirect hops on the exact origin. A redirect to a new host is unverified. It reads up to 20 sitemap files, 4 MB per response, and skips administrative paths, downloads, arbitrary query combinations and URLs with common credential parameters. It accepts plain XML sitemaps and indexes. Compressed maps, unusual XML, bot challenges and client-rendered pages may require a separate check. It stops sending requests after a 429. Use the agreed page budget and allow the server time to recover before retrying.
 
+When a sitemap or index contains invalid or restricted URLs, the audit keeps the usable entries. Check `maps.rejected` in `findings.json` for the total and `maps.files` for counts by file. A partial read can confirm that a URL is listed. It cannot establish that a URL is missing.
+
+An empty `Allow` or `Disallow` separates agent groups without restricting any path. Each `X-Robots-Tag` header has its own agent scope. A global `noindex` still applies after a separate header addressed to another bot.
+
 ## Single-page coverage
 
 Only the selected URL receives a full audit. Read the heading outline in context. The hierarchy check looks for skipped levels in body headings. Review title and description lengths against the 60 and 160 character editor guides. The social preview shows which X card fields use Open Graph values. Missing article properties in JSON-LD are prompts to review the published facts.

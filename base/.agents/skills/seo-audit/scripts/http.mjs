@@ -11,6 +11,7 @@ export function address(value, base) {
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
     url.hash = "";
     for (const key of url.searchParams.keys()) {
+      if (key.toLowerCase() === "author") continue;
       if (/token|secret|password|signature|session|auth|api.?key|^key$|^code$|^email$|^preview$/i.test(key))
         return null;
     }
@@ -72,7 +73,7 @@ function read(url, accept, local, timeout) {
         const item = {
           status: response.statusCode,
           type: (headers["content-type"] || "").split(";")[0].toLowerCase().trim(),
-          robots: headers["x-robots-tag"] || "",
+          robots: response.headersDistinct["x-robots-tag"] ?? [],
           link: headers.link || "",
           vary: headers.vary || "",
           location: headers.location,

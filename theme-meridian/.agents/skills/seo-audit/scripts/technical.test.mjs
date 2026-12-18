@@ -34,11 +34,12 @@ test("sitemap accepts stylesheet processing instructions without using the style
   const prefix = `<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="//elsewhere.test/site.xsl"?>`;
   assert.deepEqual(
     sitemap(prefix + `<sitemapindex><sitemap><loc>${origin}/1.xml</loc></sitemap></sitemapindex>`),
-    { index: true, urls: [origin + "/1.xml"] },
+    { index: true, urls: [origin + "/1.xml"], rejected: 0 },
   );
   assert.deepEqual(sitemap(prefix + `<urlset><url><loc>${url}</loc></url></urlset>`), {
     index: false,
     urls: [url],
+    rejected: 0,
   });
   assert.equal(sitemap(prefix + "<html>not XML</html>"), null);
 });

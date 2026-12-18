@@ -84,9 +84,44 @@ test("robots combines repeated wildcard groups and respects specific groups, All
   assert.ok(!specific.crawler(origin).allow);
 });
 
+test("empty allow and disallow lines separate agent groups without restricting paths", async (t) => {
+  const text = "User-agent: *\nDisallow:  # no restrictions\n\nUser-agent: BadBot\nDisallow: /";
+  const { options } = await fixture(t, { "/robots.txt": text, "/": markup("/") });
+  const { run, pages } = await audit(options);
+  assert.equal(run.coverage.html, 1);
+  assert.equal(pages[0].google.allow, true);
+  assert.ok(!run.findings.some((f) => f.rule === "crawl-root"));
+  const specific = robots("User-agent: Googlebot\nAllow:\nUser-agent: *\nDisallow: /");
+  assert.equal(specific.google(origin).allow, true);
+  assert.equal(specific.crawler(origin).allow, false);
+  const adjacent = robots("User-agent: *\nCrawl-delay: 10\nUser-agent: BadBot\nDisallow: /private");
+  assert.equal(adjacent.google(origin + "/private").allow, false);
+});
+
+test("each X-Robots-Tag starts a new scope, including on an intentionally excluded page", async (t) => {
+  const headers = ["otherbot: nofollow, noindex", "noindex"];
+  const { site, options } = await fixture(t, {
+    "/": (_, res) => {
+      res.writeHead(200, { "Content-Type": "text/html", "X-Robots-Tag": headers });
+      res.end(markup("/"));
+    },
+  });
+  const single = { ...options, site: undefined, page: site + "/" };
+  const { run, pages } = await audit(single);
+  assert.equal(pages[0].noindex, true);
+  assert.equal(pages[0].nofollow, false);
+  assert.ok(run.findings.some((f) => f.rule === "noindex" && f.severity === "high"));
+  const excluded = await audit({ ...options, exclude: ["/"] });
+  assert.ok(!excluded.run.findings.some((f) => f.rule === "exclusion-lost"));
+  headers.pop();
+  const scoped = await audit(single);
+  assert.equal(scoped.pages[0].noindex, false);
+  assert.equal(scoped.pages[0].nofollow, false);
+});
+
 test("sitemap entries require XML and preserve query values", () => {
   assert.equal(sitemap("<html><loc>https://example.test</loc></html>"), null);
-  assert.equal(sitemap("<urlset><url><loc>/relative</loc></url></urlset>"), null);
+  assert.deepEqual(sitemap(xml(["/relative"])), { index: false, urls: [], rejected: 1 });
   assert.deepEqual(sitemap(xml([origin + "/?a=b&amp;q=2"])).urls, [origin + "/?a=b&q=2"]);
   assert.ok(
     sitemap("<sitemapindex><sitemap><loc><![CDATA[https://example.test/sub.xml]]></loc></sitemap></sitemapindex>")
@@ -95,6 +130,66 @@ test("sitemap entries require XML and preserve query values", () => {
   assert.equal(address("/?token=private", origin), null);
   assert.equal(address("https://user@example.test"), null);
   assert.equal(address("javascript:alert(1)", origin), null);
+});
+
+test("public query names survive sitemap and page audits without exposing credentials", async (t) => {
+  const author = "/blog?author=jan";
+  const routes = { "/": markup("/"), [author]: markup(author) };
+  const { options, site, hits } = await fixture(t, routes);
+  routes["/sitemap.xml"] = xml([site + "/", site + author]);
+  const { run, pages } = await audit(options);
+  assert.equal(run.maps.complete, true);
+  assert.equal(run.maps.urls, 2);
+  assert.ok(hits.includes(author));
+  assert.ok(pages.every((p) => p.listed));
+  const single = await audit({ ...options, site: undefined, page: site + author });
+  assert.ok(single.pages[0].listed);
+  assert.equal(address("/?author=jan&access_token=private", site), null);
+  for (const key of [
+    "token",
+    "page_token",
+    "access_token",
+    "authToken",
+    "api_key",
+    "session_id",
+    "client_secret",
+    "X-Amz-Signature",
+  ])
+    assert.equal(address("/?" + key + "=private", site), null);
+});
+
+test("partial sitemap indexes retain confirmed entries and never report an unconfirmed absence", async (t) => {
+  const routes = {
+    "/": markup("/"),
+    "/listed": markup("/listed").replace('href="/listed"', 'href="/"'),
+    "/unknown": markup("/unknown"),
+  };
+  const { options, site, hits } = await fixture(t, routes);
+  const secret = site + "/private?access_token=hidden-value";
+  routes["/sitemap.xml"] = `<sitemapindex><sitemap><loc>${secret}</loc></sitemap>
+    <sitemap><loc>${site}/pages.xml</loc></sitemap></sitemapindex>`;
+  routes["/pages.xml"] = xml([site + "/", "/relative", secret, site + "/listed"]);
+  const documents = join(options.out, "cms.json");
+  await writeFile(documents, JSON.stringify([doc("listed", { noIndex: true }), doc("unknown")]));
+  const { dir, run, pages } = await audit({ ...options, profile: "nexity", documents });
+  assert.equal(run.maps.complete, false);
+  assert.equal(run.maps.urls, 2);
+  assert.equal(run.maps.rejected, 3);
+  assert.deepEqual(
+    run.maps.files.map((file) => file.rejected),
+    [1, 2],
+  );
+  assert.ok(pages.find((p) => p.url === site + "/listed").listed);
+  assert.ok(run.findings.some((f) => f.rule === "map-canonical" && f.url === site + "/listed"));
+  assert.deepEqual(
+    run.findings.filter((f) => f.rule === "map-membership").map((f) => f.url),
+    [site + "/listed"],
+  );
+  assert.ok(!run.findings.some((f) => f.rule === "sitemap-file"));
+  assert.ok(!hits.some((url) => url.includes("private")));
+  const report = await readFile(join(dir, "report.html"), "utf8");
+  assert.match(report, /3 sitemap entries skipped/);
+  assert.doesNotMatch(report + JSON.stringify(run) + JSON.stringify(pages), /hidden-value/);
 });
 
 test("streamed tags, decorative images, raw JSON and social metadata remain distinct", () => {
@@ -295,7 +390,7 @@ test("Nexity distinguishes a valid Markdown response from an indexable alternate
   function markdown(req, res) {
     res.writeHead(200, {
       "content-type": "text/markdown",
-      "X-Robots-Tag": "noindex",
+      "X-Robots-Tag": ["otherbot: nofollow", "noindex"],
       Vary: "Accept",
       Link: `<${site}/>; rel="canonical"`,
     });

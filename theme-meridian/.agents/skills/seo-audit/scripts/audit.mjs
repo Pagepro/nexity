@@ -171,8 +171,13 @@ export async function audit(options) {
   if (inaccessible.length)
     limits.push(inaccessible.length + " supplemental requests were inconclusive. See the page evidence.");
   if (scope.robots?.error) limits.push("Crawl stopped at robots.txt · " + scope.robots.error);
-  if (scope.maps && !scope.maps.complete)
-    limits.push("Sitemap coverage incomplete. Check skipped domains, XML, limits and response codes.");
+  if (scope.maps && !scope.maps.complete) {
+    const { rejected } = scope.maps;
+    const reason = rejected
+      ? `${rejected} sitemap ${rejected === 1 ? "entry" : "entries"} skipped because the URL was missing, invalid or restricted.`
+      : "Check skipped domains, XML, limits and response codes.";
+    limits.push("Sitemap coverage incomplete. " + reason);
+  }
   if (scope.coverage.skipped || scope.coverage.unavailable)
     limits.push("Some URLs were not assessed. See the evidence before drawing site-wide conclusions.");
   if (preview && (scope.preview.robots.error || pages.some((p) => p.preview && !p.preview.observed)))

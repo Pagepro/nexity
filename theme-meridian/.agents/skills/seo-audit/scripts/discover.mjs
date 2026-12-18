@@ -4,7 +4,7 @@ import { canonicalHeaders, directives, observe, robots, sitemap } from "./observ
 
 const html = (type) => type === "text/html" || type === "application/xhtml+xml";
 const failed = (item) => item.error || (item.status !== 200 ? "HTTP " + item.status : null);
-const brief = ({ body, link, ...fields }) => fields;
+const brief = ({ body, link, robots, ...fields }) => ({ ...fields, robots: robots?.join(" · ") });
 
 function candidate(url, origin) {
   if (!url || new URL(url).origin !== origin) return false;
@@ -12,7 +12,7 @@ function candidate(url, origin) {
   if (/^\/(?:admin|api|_next|wp-admin|logout|signout|cart|checkout)(?:\/|$)/i.test(pathname)) return false;
   if (/\.(?:md|pdf|zip|xml|json|txt|svg|png|jpe?g|gif|webp|avif|mp[34]|mov|css|js|woff2?)$/i.test(pathname))
     return false;
-  return [...searchParams.keys()].every((key) => /^(?:p|page|lang|locale|category)$/i.test(key));
+  return [...searchParams.keys()].every((key) => /^(?:p|page|lang|locale|category|author)$/i.test(key));
 }
 
 async function setup(origin, network) {
@@ -49,7 +49,7 @@ async function mapsFor(context, origin) {
     const res = await context.network.visit(url, context.permits, "application/xml, text/xml");
     const parsed = !failed(res) && sitemap(res.body);
     const error = failed(res) || (!parsed ? "Invalid or unsupported sitemap XML" : null);
-    files.push({ ...brief(res), error, entries: parsed?.urls?.length ?? 0 });
+    files.push({ ...brief(res), error, entries: parsed?.urls?.length ?? 0, rejected: parsed?.rejected ?? 0 });
     if (!parsed) continue;
     for (const entry of parsed.urls) {
       if (parsed.index) queue.push(entry);
@@ -57,12 +57,14 @@ async function mapsFor(context, origin) {
       else outside++;
     }
   }
+  const rejected = files.reduce((total, file) => total + file.rejected, 0);
   return {
     files,
     urls,
     outside,
+    rejected,
     truncated: queue.length > 0,
-    complete: !queue.length && !outside && files.every((file) => !file.error),
+    complete: !queue.length && !outside && !rejected && files.every((file) => !file.error),
   };
 }
 

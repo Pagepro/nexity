@@ -43,15 +43,17 @@ export function robots(text) {
       raw
         .split("#")[0]
         .trim()
-        .match(/^([a-z-]+)\s*:\s*(.+)$/i) || [];
+        .match(/^([a-z-]+)\s*:\s*(.*)$/i) || [];
     if (!name) continue;
     const field = name.toLowerCase();
-    if (field === "sitemap") maps.push(value);
-    if (field === "user-agent") {
-      if (!group || group.rules.length) groups.push((group = { agents: [], rules: [] }));
-      group.agents.push(value.trim().toLowerCase());
-    } else if (group && ["allow", "disallow"].includes(field) && value.trim().startsWith("/")) {
-      group.rules.push({ pattern: value.trim(), allow: field === "allow" });
+    if (field === "sitemap" && value) maps.push(value);
+    if (field === "user-agent" && value) {
+      if (!group || group.hasRule) groups.push((group = { agents: [], rules: [], hasRule: false }));
+      group.agents.push(value.toLowerCase());
+    } else if (group && (field === "allow" || field === "disallow")) {
+      // An empty rule ends the agent list even though it has no path to match.
+      group.hasRule = true;
+      if (value.startsWith("/")) group.rules.push({ pattern: value, allow: field === "allow" });
     }
   }
   function forAgent(agent) {
@@ -77,15 +79,15 @@ export function sitemap(xml) {
   if (!root) return null;
   const index = root[2].toLowerCase() === "sitemapindex";
   const urls = [];
+  let rejected = 0;
   for (const item of root[3].matchAll(/<((?:[\w-]+:)?(url|sitemap))\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)) {
     if (item[2].toLowerCase() !== (index ? "sitemap" : "url")) return null;
     const value = item[3].match(/<(?:[\w-]+:)?loc\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?loc\s*>/i)?.[1]?.trim();
-    if (!value) return null;
-    const url = address(value.startsWith("<![CDATA[") ? value.slice(9, -3) : decode(value));
-    if (!url) return null;
-    urls.push(url);
+    const url = value && address(value.startsWith("<![CDATA[") ? value.slice(9, -3) : decode(value));
+    if (url) urls.push(url);
+    else rejected++;
   }
-  return urls.length || !root[3].trim() ? { index, urls } : null;
+  return urls.length || rejected || !root[3].trim() ? { index, urls, rejected } : null;
 }
 
 function attributes(raw) {
@@ -139,18 +141,20 @@ export function canonicalHeaders(header = "", url) {
     .map((match) => address(match[1], url));
 }
 
-export function directives(text = "") {
-  let applies = true;
+export function directives(values = "") {
   const tokens = [];
-  for (let part of text.toLowerCase().split(",")) {
-    const prefix = part.match(/^\s*([\w-]+)\s*:/);
-    if (prefix) {
-      if (["max-snippet", "max-video-preview", "max-image-preview", "unavailable_after"].includes(prefix[1]))
-        continue;
-      applies = prefix[1] === "googlebot";
-      part = part.slice(prefix[0].length);
+  for (const text of Array.isArray(values) ? values : [values]) {
+    let applies = true;
+    for (let part of text.toLowerCase().split(",")) {
+      const prefix = part.match(/^\s*([\w-]+)\s*:/);
+      if (prefix) {
+        if (["max-snippet", "max-video-preview", "max-image-preview", "unavailable_after"].includes(prefix[1]))
+          continue;
+        applies = prefix[1] === "googlebot";
+        part = part.slice(prefix[0].length);
+      }
+      if (applies) tokens.push(...part.trim().split(/\s+/));
     }
-    if (applies) tokens.push(...part.trim().split(/\s+/));
   }
   return {
     noindex: tokens.includes("noindex") || tokens.includes("none"),

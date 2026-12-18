@@ -266,7 +266,7 @@ function directiveChecks(test, page, { nexity, pageOnly }, maps, production, all
       "Confirm the redirect is intentional. The checks below use the final URL.",
       "Verify the original path and the final address.",
     );
-  if (maps?.complete && !pageOnly && nexity && doc && production) {
+  if ((maps?.complete || page.listed) && !pageOnly && nexity && doc && production) {
     const expected = !doc.noindex && !doc.canonicalSet;
     test(
       "map-membership",
@@ -315,7 +315,7 @@ function directiveChecks(test, page, { nexity, pageOnly }, maps, production, all
     );
 }
 
-function destinationChecks(test, page, byUrl, maps, pageOnly) {
+function destinationChecks(test, page, byUrl, pageOnly) {
   const { url, doc } = page;
   if (!doc?.nofollow)
     test(
@@ -350,7 +350,7 @@ function destinationChecks(test, page, byUrl, maps, pageOnly) {
       "Inspect metadata.canonical, METADATA_FRAGMENT and the deployment base URL.",
       "Check the canonical on this route again.",
     );
-  if (page.listed && maps?.complete)
+  if (page.listed)
     test(
       "map-canonical",
       page.canonical && page.canonical !== url,
@@ -745,7 +745,7 @@ export function evaluate(data, config) {
       if (page.linkChecks) checkDestinations(test, page);
     }
     if (page.noindex) continue;
-    destinationChecks(test, page, byUrl, maps, pageOnly);
+    destinationChecks(test, page, byUrl, pageOnly);
     if (excluded || (page.canonical && page.canonical !== url)) continue;
     if (!pageOnly && byUrl.get(root)?.observed) {
       test(
