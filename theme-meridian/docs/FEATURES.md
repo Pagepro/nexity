@@ -7,7 +7,7 @@ for domain vocabulary see [`CONCEPTS.md`](../CONCEPTS.md).
 All counts are verified against the codebase (`studio/src/sanity/schemaTypes/` and
 `web/src/ui/`). When sections or content types are added, update this file.
 
-## 🧱 Page builder — 23 ready-made content blocks
+## 🧱 Page builder — 24 ready-made content blocks
 
 Editors compose any page by stacking and reordering blocks — no developer needed.
 Every block also has shared options: show/hide, color theme, top/bottom dividers, and an
@@ -38,11 +38,12 @@ Dark, the transparent header on top of it switches to light text automatically.
 | **Blog listing** | Auto-updating blog grid; editor just sets posts per page |
 | **Case studies listing** | Auto-updating case-study grid; editor just sets items per page |
 | **Podcast listing** | Auto-updating episode archive with topic filter and search; editor just sets episodes per page |
+| **Benchmark table** | Sortable table of the benchmark records in the active quarter, with industry, size and region filters; editor can limit it to chosen industries |
 | **Text block** | Simple rich text + CTA buttons, left-aligned or centred (e.g. a closing call to action) |
 | **Content section** | Long-form prose for legal pages and articles |
 | **Shared section** | Inserts a reusable block bundle (see below) |
 
-## 📝 Content types editors manage (18)
+## 📝 Content types editors manage (22)
 
 - **Pages** — any marketing page (home, about, pricing…) built from the blocks above
 - **Blog** — posts with category, cover image, author, excerpt; plus a configurable
@@ -53,6 +54,10 @@ Dark, the transparent header on top of it switches to light text automatically.
   summary, chapters, show notes, transcript and per-platform links; plus the podcast page
   (show name, promise, host, cover art, where to listen, pinned latest episode) with a
   searchable, topic-filtered archive
+- **Benchmarks** — one record per industry, company size, region and quarter, loaded from a
+  CSV. **Benchmark edition** holds the active quarter: publishing it moves the benchmarks
+  page, the industry pages, every benchmark table and every figure inside a text to that
+  quarter at once
 - **Reusable libraries** — authors (bylines), testimonials and integrations, written once, reused everywhere
 - **Gated resources** — thank-you copy and files (e-books, reports) that a gated Form unlocks after a
   submit; the page never carries them, though the files stay public to anyone with their link
@@ -87,7 +92,7 @@ Dark, the transparent header on top of it switches to light text automatically.
   ever see published content
 - **Instant publishing** — publishing refreshes just the affected pages automatically;
   no rebuild, no developer involved
-- **Sections gallery / styleguide** — a visual catalog of all 23 blocks with sample
+- **Sections gallery / styleguide** — a visual catalog of all 24 blocks with sample
   content and a "used on N pages" badge, plus brand color/typography galleries
 - **SEO guardrails built into the editor** — character counters (60 for titles, 160
   for descriptions), live Google-result preview, protected slugs on fixed-URL pages

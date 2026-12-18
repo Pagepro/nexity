@@ -1,7 +1,7 @@
 // The header search's "Jump to" list: every published document with its own URL, matched
 // in the browser as the visitor types. Pure, so the test runner can load it.
 
-export type SearchItemKind = "page" | "case-study" | "post" | "podcast";
+export type SearchItemKind = "page" | "case-study" | "post" | "podcast" | "benchmark";
 
 export interface SearchIndexItem {
   id: string;
@@ -28,6 +28,7 @@ export interface RawSearchIndex {
   caseStudies: RawDocument[];
   posts: RawDocument[];
   episodes: RawDocument[];
+  industries: RawDocument[];
 }
 
 export const SEARCH_KIND_LABELS: Record<SearchItemKind, string> = {
@@ -35,6 +36,7 @@ export const SEARCH_KIND_LABELS: Record<SearchItemKind, string> = {
   "case-study": "Case study",
   post: "Blog",
   podcast: "Podcast",
+  benchmark: "Benchmarks",
 };
 
 // Fixed URLs, like `resolveUrl`: a listing page's path is not its slug.
@@ -42,6 +44,7 @@ const LISTING_PATHS: Record<string, string> = {
   "blog-listing-page": "/blog",
   "case-studies-listing-page": "/case-studies",
   "podcast-listing-page": "/podcast",
+  "benchmarks-listing-page": "/benchmarks",
 };
 
 const NOT_FOUND_SLUGS = new Set(["404", "/404"]);
@@ -99,6 +102,7 @@ export const buildSearchIndex = (raw: RawSearchIndex): SearchIndexItem[] => [
   ...routed("case-study", "/case-studies", raw.caseStudies),
   ...routed("post", "/blog", raw.posts),
   ...routed("podcast", "/podcast", raw.episodes),
+  ...routed("benchmark", "/benchmarks", raw.industries),
 ];
 
 const SCORES = {
@@ -117,6 +121,7 @@ const KIND_PRIORITY: Record<SearchItemKind, number> = {
   "case-study": 3,
   post: 2,
   podcast: 1,
+  benchmark: 1,
 };
 
 const MIN_TOKEN_LENGTH = 2;

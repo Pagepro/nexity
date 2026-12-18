@@ -7,9 +7,11 @@ import resolveUrl from "@/lib/resolveUrl";
 import { buildSeoDescription, buildSeoTitle } from "@/lib/seo-title";
 import type { ImageFragment } from "@/types/fragments";
 import type {
+  BenchmarksListingPageQueryResult,
   BlogListingPageQueryResult,
   CaseStudiesListingPageQueryResult,
   CaseStudyDetailQueryResult,
+  IndustryDetailQueryResult,
   PageQueryResult,
   PodcastEpisodeDetailQueryResult,
   PodcastListingPageQueryResult,
@@ -31,6 +33,7 @@ const HOME_CRUMB_NAME = "Home";
 const BLOG_CRUMB_NAME = "Blog";
 const CASE_STUDIES_CRUMB_NAME = "Case studies";
 const PODCAST_CRUMB_NAME = "Podcast";
+const BENCHMARKS_CRUMB_NAME = "Benchmarks";
 
 const absolute = (path: string): string => `${BASE_URL}${path}`;
 
@@ -251,6 +254,74 @@ export const caseStudyGraphDocument = (
     ],
     category: caseStudy.category,
     author: graphAuthor(caseStudy.author),
+  };
+};
+
+export const benchmarksListingGraphDocument = (
+  page: NonNullable<BenchmarksListingPageQueryResult>,
+  site: SiteSchemaData | null,
+): GraphDocument => {
+  const url = resolveUrl(page);
+  const title = page.metadata?.title || page.title || BENCHMARKS_CRUMB_NAME;
+  const titleSite = siteTitleSource(site);
+
+  return {
+    type: page._type,
+    url,
+    title,
+    pageName: buildSeoTitle({
+      metadata: page.metadata,
+      documentTitle: page.title,
+      site: titleSite,
+    }),
+    description: buildSeoDescription({
+      metadataDescription: page.metadata?.description,
+      site: titleSite,
+    }),
+    noIndex: resolveNoIndex(page.metadata),
+    schemaPageType: page.schemaPageType,
+    createdAt: page._createdAt,
+    updatedAt: page._updatedAt,
+    image: graphImage(page.metadata?.image),
+    breadcrumb: [homeCrumb(), { name: title, url }],
+  };
+};
+
+export const industryGraphDocument = (
+  industry: NonNullable<IndustryDetailQueryResult>,
+  site: SiteSchemaData | null,
+): GraphDocument => {
+  const url = resolveUrl({
+    _type: "industry",
+    metadata: { slug: { _type: "slug", current: industry.slug ?? "" } },
+  });
+  const title = industry.title || null;
+  const titleSite = siteTitleSource(site);
+
+  return {
+    type: "industry",
+    url,
+    title,
+    pageName: buildSeoTitle({
+      metadata: industry.metadata,
+      documentTitle: title,
+      site: titleSite,
+    }),
+    description: buildSeoDescription({
+      metadataDescription: industry.metadata?.description,
+      excerpt: industry.summary,
+      site: titleSite,
+    }),
+    noIndex: resolveNoIndex(industry.metadata),
+    schemaPageType: industry.schemaPageType,
+    createdAt: industry._createdAt,
+    updatedAt: industry._updatedAt,
+    image: graphImage(industry.metadata?.image),
+    breadcrumb: [
+      homeCrumb(),
+      { name: BENCHMARKS_CRUMB_NAME, url: absolute("/benchmarks") },
+      ...(title ? [{ name: title, url }] : []),
+    ],
   };
 };
 

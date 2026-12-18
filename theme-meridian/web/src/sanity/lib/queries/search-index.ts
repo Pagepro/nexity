@@ -10,7 +10,7 @@ export const SearchIndexQuery = defineQuery(`
     "slug": metadata.slug.current,
     "description": metadata.description
   },
-  "listings": *[_type in ["blog-listing-page", "case-studies-listing-page", "podcast-listing-page"]
+  "listings": *[_type in ["blog-listing-page", "case-studies-listing-page", "podcast-listing-page", "benchmarks-listing-page"]
     && metadata.noIndex != true] {
     _id,
     _type,
@@ -39,6 +39,12 @@ export const SearchIndexQuery = defineQuery(`
     "slug": metadata.slug.current,
     "description": summary,
     "badge": topic
+  },
+  "industries": *[_type == "industry" && metadata.noIndex != true] | order(metadata.title asc) {
+    _id,
+    "title": metadata.title,
+    "slug": metadata.slug.current,
+    "description": summary
   }
 }
 `);

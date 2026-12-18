@@ -20,6 +20,7 @@ export interface LlmsTxtData {
   posts?: LlmsTxtDocument[] | null;
   caseStudies?: LlmsTxtDocument[] | null;
   episodes?: LlmsTxtDocument[] | null;
+  industries?: LlmsTxtDocument[] | null;
 }
 
 export const LLMS_FALLBACK_TITLE = "Website";
@@ -83,6 +84,11 @@ export const buildLlmsTxt = (
     group(
       "Podcast",
       [...listingOf(data, "podcast-listing-page"), ...(data.episodes ?? [])],
+      markdownUrlFor,
+    ),
+    group(
+      "Benchmarks",
+      [...listingOf(data, "benchmarks-listing-page"), ...(data.industries ?? [])],
       markdownUrlFor,
     ),
   ])}\n`;

@@ -73,7 +73,7 @@ Versions are the minimums in each starter's `package.json`; both starters use th
 | Entry | What you get | How to start |
 |---|---|---|
 | [`base/`](base/) | Unbranded foundation: the parts most projects use, in a neutral look (default Tailwind palette, Inter). Starts on an empty dataset and shows a **Next steps** screen until you add the first content. | `npm create sanity@latest -- --template Pagepro/nexity/base` |
-| [`theme-meridian/`](theme-meridian/) | Demo site for Meridian, a fictional B2B brand: everything in base plus a podcast, an integrations library, an impact calculator and a "Copy as Markdown" button, with full design, product mocks and seed content. | `npm create sanity@latest -- --template Pagepro/nexity/theme-meridian`, then `pnpm seed` |
+| [`theme-meridian/`](theme-meridian/) | Demo site for Meridian, a fictional B2B brand: everything in base plus a podcast, an integrations library, an impact calculator, sales benchmarks and a "Copy as Markdown" button, with full design, product mocks and seed content. | `npm create sanity@latest -- --template Pagepro/nexity/theme-meridian`, then `pnpm seed` |
 | [`.agents/`](.agents/) | The agent layer: skills and read-only agents for setting up a project, creating sections, fixing links, writing alt texts and auditing Sanity use. | Already in every project made from a starter; `pnpm agent:doctor` checks it (see [Agent layer](#agent-layer)) |
 | Marketing skills | Audits and content skills for any site and any CMS, read-only by default. | `/plugin marketplace add Pagepro/nexity`, then `/plugin install nexity-marketing-skills@nexity`. Start from [`MARKETING-SKILLS-README.md`](MARKETING-SKILLS-README.md) |
 

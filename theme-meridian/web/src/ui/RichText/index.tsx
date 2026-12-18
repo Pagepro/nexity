@@ -2,6 +2,8 @@ import { PortableText, type PortableTextProps } from "@portabletext/react";
 import clsx from "clsx";
 import React, { useMemo } from "react";
 
+import { BenchmarkValue } from "@/ui/benchmarks/benchmark-value";
+
 import { BODY_STYLES, HEADING_STYLES, SECTION_HEADING_STYLES } from "./block-styles";
 import RichTextCallout from "./RichTextCallout";
 import RichTextChecklist from "./RichTextChecklist";
@@ -138,6 +140,7 @@ const RichText: React.FC<MyPortableTextProps> = ({ value: propsValue, className 
         // Wrapped so PortableText's non-serializable `renderNode` never reaches a Client Component.
         videoEmbed: ({ value }) => <RichTextVideo value={value} />,
         checklist: RichTextChecklist,
+        benchmarkValue: ({ value }) => <BenchmarkValue value={value} />,
       },
     };
   }, []);

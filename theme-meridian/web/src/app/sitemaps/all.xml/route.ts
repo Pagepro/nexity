@@ -51,6 +51,16 @@ const SITEMAP_QUERY = defineQuery(`{
     'url': $baseUrl + 'podcast/' + metadata.slug.current,
     'lastModified': _updatedAt,
     'priority': 0.5,
+  },
+  'benchmarks': *[_type == 'benchmarks-listing-page' && _id == 'benchmarksListingPage' && ${INDEXABLE_FILTER}]{
+    'url': $baseUrl + 'benchmarks',
+    'lastModified': _updatedAt,
+    'priority': 0.5,
+  },
+  'industries': *[_type == 'industry' && defined(metadata.slug.current) && ${INDEXABLE_FILTER}]|order(metadata.title asc){
+    'url': $baseUrl + 'benchmarks/' + metadata.slug.current,
+    'lastModified': _updatedAt,
+    'priority': 0.5,
   }
 }`);
 
@@ -67,6 +77,8 @@ export async function GET() {
       SANITY_TAGS["blog-listing-page"],
       SANITY_TAGS["case-studies-listing-page"],
       SANITY_TAGS["podcast-listing-page"],
+      SANITY_TAGS["benchmarks-listing-page"],
+      SANITY_TAGS.industry,
     ],
   });
 

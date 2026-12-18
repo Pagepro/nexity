@@ -1,3 +1,4 @@
+import BenchmarkTable from "./BenchmarkTable";
 import BentoGrid from "./BentoGrid";
 import BlogListingSection from "./BlogListingSection";
 import CaseStudiesListingSection from "./CaseStudiesListingSection";
@@ -24,6 +25,7 @@ import TrustBadges from "./TrustBadges";
 // Every section type except `shared-section-ref`: SharedSection renders its
 // nested sections with this map too.
 export const INNER_SECTION_MAP = {
+  "benchmark-table": BenchmarkTable,
   "bento-grid": BentoGrid,
   "blog-listing": BlogListingSection,
   "podcast-listing": PodcastListingSection,

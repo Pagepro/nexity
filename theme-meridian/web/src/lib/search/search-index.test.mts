@@ -32,6 +32,14 @@ const RAW = {
   posts: [
     { _id: "post", title: "Win/loss reviews that work", slug: "win-loss", badge: null },
   ],
+  industries: [
+    {
+      _id: "industry-insurance",
+      title: "Insurance",
+      slug: "insurance",
+      description: "Carriers and brokers.",
+    },
+  ],
   episodes: [
     { _id: "episode", title: "One pipeline number", slug: "one-number", badge: "Ep. 4" },
   ],
@@ -52,6 +60,7 @@ describe("buildSearchIndex", () => {
         ["finmo", "/case-studies/finmo-sales-cycle"],
         ["post", "/blog/win-loss"],
         ["episode", "/podcast/one-number"],
+        ["industry-insurance", "/benchmarks/insurance"],
       ],
     );
   });

@@ -31,6 +31,10 @@ export const presentation = presentationTool({
         filter: groq`_type == 'podcast-listing-page' && _id == 'podcastListingPage'`,
       },
       {
+        route: "/benchmarks",
+        filter: groq`_type == 'benchmarks-listing-page' && _id == 'benchmarksListingPage'`,
+      },
+      {
         route: "/:slug",
         filter: groq`_type == 'page' && metadata.slug.current == $slug`,
       },
@@ -45,6 +49,10 @@ export const presentation = presentationTool({
       {
         route: "/podcast/:slug",
         filter: groq`_type == 'podcast-episode' && metadata.slug.current == $slug`,
+      },
+      {
+        route: "/benchmarks/:slug",
+        filter: groq`_type == 'industry' && metadata.slug.current == $slug`,
       },
     ]),
     locations: {
@@ -144,6 +152,43 @@ export const presentation = presentationTool({
               title: "All episodes",
               href: "/podcast",
             },
+          ],
+        }),
+      }),
+      "benchmarks-listing-page": defineLocations({
+        message: "Benchmarks page",
+        locations: [{ title: "Benchmarks", href: "/benchmarks" }],
+      }),
+      "benchmark-edition": defineLocations({
+        message: "Sets the quarter shown on every page with benchmarks",
+        locations: [{ title: "Benchmarks", href: "/benchmarks" }],
+      }),
+      benchmark: defineLocations({
+        select: {
+          title: "industries.0.metadata.title",
+          slug: "industries.0.metadata.slug.current",
+        },
+        resolve: (doc) => ({
+          locations: [
+            ...(doc?.slug
+              ? [{ title: doc.title || "Industry", href: `/benchmarks/${doc.slug}` }]
+              : []),
+            { title: "Benchmarks", href: "/benchmarks" },
+          ],
+        }),
+      }),
+      industry: defineLocations({
+        select: {
+          title: "metadata.title",
+          slug: "metadata.slug.current",
+        },
+        resolve: (doc) => ({
+          locations: [
+            {
+              title: doc?.title || "Untitled",
+              href: doc?.slug ? `/benchmarks/${doc.slug}` : "#",
+            },
+            { title: "Benchmarks", href: "/benchmarks" },
           ],
         }),
       }),

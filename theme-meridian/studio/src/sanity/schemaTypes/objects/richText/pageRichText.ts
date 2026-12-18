@@ -12,6 +12,7 @@ export default defineField({
     {
       type: "block",
       name: "block",
+      of: [{ type: "benchmarkValue" }],
       lists: [
         { title: "Bullet", value: "bullet" },
         { title: "Numbered", value: "number" },

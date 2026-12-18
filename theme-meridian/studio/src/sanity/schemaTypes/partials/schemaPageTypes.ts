@@ -39,6 +39,8 @@ export const ROUTED_DOCUMENT_TYPES = [
   { name: "case-studies-listing-page", title: "Case studies listing page" },
   { name: "podcast-listing-page", title: "Podcast listing page" },
   { name: "podcast-episode", title: "Podcast episode" },
+  { name: "benchmarks-listing-page", title: "Benchmarks page" },
+  { name: "industry", title: "Industry" },
 ] as const;
 
 export type RoutedDocumentType = (typeof ROUTED_DOCUMENT_TYPES)[number]["name"];

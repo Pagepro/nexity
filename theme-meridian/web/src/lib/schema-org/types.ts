@@ -1,8 +1,10 @@
 // Keep this file type-only: `build-graph.ts` imports it with `import type` for the test runner.
 import type {
+  BenchmarksListingPage,
   BlogListingPage,
   CaseStudiesListingPage,
   CaseStudy,
+  Industry,
   Page,
   PodcastEpisode,
   PodcastListingPage,
@@ -18,6 +20,8 @@ interface RoutedDocuments {
   "case-studies-listing-page": CaseStudiesListingPage;
   "podcast-listing-page": PodcastListingPage;
   "podcast-episode": PodcastEpisode;
+  "benchmarks-listing-page": BenchmarksListingPage;
+  industry: Industry;
 }
 
 export type RoutedType = keyof RoutedDocuments;

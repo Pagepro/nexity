@@ -34,6 +34,8 @@ export const linkBaseFields = [
       { type: "post" },
       { type: "podcast-listing-page" },
       { type: "podcast-episode" },
+      { type: "benchmarks-listing-page" },
+      { type: "industry" },
     ],
     hidden: ({ parent }) => parent?.type !== "internal",
     validation: linkTargetValidator<ReferenceRule>(),
