@@ -3,6 +3,70 @@ export function reportControls() {
   const pl = document.documentElement.lang === "pl";
   const filters = document.querySelector("#findings form");
   const groups = [...document.querySelectorAll("[data-severity]")];
+  const searchText = new Map(
+    groups.map((group) => [
+      group,
+      [
+        group.dataset.rule,
+        ...Array.from(group.children)
+          .filter((child) => !child.matches(".agent-prompt"))
+          .map((child) => child.textContent),
+      ]
+        .join(" ")
+        .toLowerCase(),
+    ]),
+  );
+
+  function revealText(field, open, manual = false) {
+    field.hidden = !open;
+    const container = field.closest(".agent-prompt");
+    if (!container) return;
+    const toggle = container.querySelector("[data-preview-prompt]");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? (pl ? "Ukryj" : "Hide preview") : pl ? "Podgląd" : "Preview";
+    container.querySelector(".manual").hidden = !manual;
+  }
+
+  // Delegation also covers the heading panel when the selected page changes.
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-copy],button[data-preview-prompt]");
+    if (!button) return;
+    const field = document.getElementById(button.dataset.copy || button.getAttribute("aria-controls"));
+    if (!field) return;
+    if (!button.dataset.copy) {
+      revealText(field, field.hidden);
+      return;
+    }
+    const wasHidden = field.hidden;
+    button.dataset.label ||= button.textContent;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(field.value);
+      copied = true;
+    } catch {
+      // Plain HTTP reports, including private Tailscale addresses, may lack Clipboard API access.
+      field.hidden = false;
+      field.focus({ preventScroll: true });
+      field.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {}
+      if (copied) {
+        field.hidden = wasHidden;
+        button.focus({ preventScroll: true });
+      } else {
+        revealText(field, true, true);
+        field.scrollIntoView({ block: "nearest" });
+      }
+    }
+    button.toggleAttribute("data-done", copied);
+    button.textContent = copied ? (pl ? "Skopiowano" : "Copied") : pl ? "Zaznaczono" : "Selected";
+    clearTimeout(button.copyTimer);
+    button.copyTimer = setTimeout(() => {
+      button.textContent = button.dataset.label;
+      button.removeAttribute("data-done");
+    }, 2200);
+  });
 
   function preview(container, rows, limit) {
     if (rows.length <= limit) return;
@@ -55,9 +119,7 @@ export function reportControls() {
     const priority = filters.elements.namedItem("priority").value;
     let visible = 0;
     for (const group of groups) {
-      group.hidden =
-        (priority && group.dataset.severity !== priority) ||
-        !(group.dataset.rule + " " + group.textContent).toLowerCase().includes(term);
+      group.hidden = (priority && group.dataset.severity !== priority) || !searchText.get(group).includes(term);
       if (!group.hidden) visible++;
       group.classList.toggle("searching", Boolean(term));
     }

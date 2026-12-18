@@ -1,6 +1,7 @@
 import { esc, pageSource, plural } from "./report-html.mjs";
 import { headingGaps, headingSignals } from "./onpage.mjs";
 import { address } from "./http.mjs";
+import { promptButton } from "./agent-prompt.mjs";
 
 export const outlineCss = `
 .outline-picker{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr) auto;gap:12px;align-items:center;margin:22px 0}
@@ -85,7 +86,34 @@ function tree(nodes, pl) {
     .join("")}</ol>`;
 }
 
-function outlineBody(page, s, pl, site = false) {
+function outlinePrompt(page, s, pl, id) {
+  const primary = page.headings.filter((h) => h.level === 1 && h.text);
+  const empty = page.headings.filter((h) => !h.text).length;
+  if (primary.length === 1 && !empty && !s.jumps.length) return "";
+  const evidence = [
+    `H1 · ${primary.length}${primary.length ? " · " + primary.map((h) => h.text).join(" / ") : ""}`,
+    empty && (pl ? "Puste nagłówki · " : "Empty headings · ") + empty,
+    s.jumps.length && (pl ? "Pominięte poziomy · " : "Skipped levels · ") + s.jumps.length,
+    ...s.jumps.slice(0, 6),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return promptButton(id, {
+    pl,
+    title: pl ? "Sprawdź strukturę nagłówków" : "Check the page heading hierarchy",
+    sources: [{ url: page.url, evidence }],
+    problem: page.outlineNote,
+    action: pl
+      ? "Sprawdź układ sekcji. Popraw potwierdzone błędy hierarchii w źródle. Zachowaj wygląd w CSS, treść, linki i identyfikatory sekcji."
+      : "Check the actual section nesting. Fix confirmed hierarchy issues at the source. Keep visual styling in CSS and preserve existing copy, links and section IDs.",
+    verify: pl
+      ? "Sprawdź w HTML z serwera, czy jest jeden opisowy H1, a nagłówki sekcji mają tekst i logiczne poziomy."
+      : "Inspect the server HTML for one descriptive H1, non-empty headings and logical levels for each section.",
+  });
+}
+
+function outlineBody(page, s, pl, promptId = "outline") {
+  const site = promptId !== "outline";
   const total = page.headings.length;
   const count = pl ? "Liczba nagłówków · " + total : plural(total, "heading");
   const gaps = s.jumps.length;
@@ -98,6 +126,7 @@ function outlineBody(page, s, pl, site = false) {
       : "No skipped levels";
   const breakdown = s.headingCounts.map((n, i) => `<span>H${i + 1} <b>${esc(n)}</b></span>`).join("");
   return `<p>${count}${total ? ` · ${esc(s.headingCounts[0])} H1 · <span class="${gaps ? "issue" : ""}">${gapLabel}</span>` : ""}</p>
+    ${outlinePrompt(page, s, pl, promptId)}
     ${
       total
         ? `<details ${site ? 'class="outline-tree"' : 'id="heading-tree"'}>
@@ -129,14 +158,14 @@ export function siteHeadings(pages, preferred) {
     (p) =>
       `<option value="${esc(p.url)}"${p === initial ? " selected" : ""}>${esc(p.url.slice(new URL(p.url).origin.length))} · ${esc(p.title || "Untitled")}</option>`,
   );
-  function panel(p) {
+  function panel(p, index) {
     return `<h3>${esc(p.title || p.headings.find((h) => h.level === 1)?.text || p.url)}</h3>
       ${pageSource(p.url)}${p.outlineNote ? `<p>${esc(p.outlineNote)}</p>` : ""}
-      ${outlineBody(p, headingSignals(p.headings), false, true)}`;
+      ${outlineBody(p, headingSignals(p.headings), false, "outline-" + index)}`;
   }
   const templates = available
     .filter((p) => p !== initial)
-    .map((p) => `<template data-page="${esc(p.url)}">${panel(p)}</template>`);
+    .map((p, i) => `<template data-page="${esc(p.url)}">${panel(p, i + 1)}</template>`);
   return {
     count: available.length,
     html: `<section class="review" id="outline">
@@ -147,7 +176,7 @@ export function siteHeadings(pages, preferred) {
         <select aria-label="Choose a page" aria-controls="outline-page">${options.join("")}</select>
         <output aria-live="polite">${plural(available.length, "page")}</output>
       </div>
-      <div id="outline-page">${panel(initial)}</div>
+      <div id="outline-page">${panel(initial, 0)}</div>
       ${templates.join("")}
     </section>`,
   };

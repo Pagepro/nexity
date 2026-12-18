@@ -4,7 +4,8 @@ import { siteHeadings, outlineCss } from "./heading-outline.mjs";
 import { reportPage, reportTime } from "./nexity-report.mjs";
 import { address } from "./http.mjs";
 import { esc, plural, table } from "./report-html.mjs";
-import { pageCss, copyEdits, editPriorities, editorial, suggestedEdits, pageDetails } from "./page-report.mjs";
+import { pageCss, editPriorities, editorial, suggestedEdits, pageDetails } from "./page-report.mjs";
+import { findingPrompt, promptCss } from "./agent-prompt.mjs";
 
 export function grouped(findings) {
   const groups = new Map();
@@ -15,7 +16,9 @@ export function grouped(findings) {
   }
   return [...groups.values()];
 }
-export const css = `
+export const css =
+  promptCss +
+  `
 
 .rating{margin:24px 0 0;padding:24px 0 20px;display:grid;grid-template-columns:minmax(180px,27%) minmax(0,1fr);align-items:start;gap:12px 30px;border-block:1px solid var(--border)}
 .rating .mark{display:flex;align-items:baseline;gap:6px;font:400 44px/1.1 var(--heading);letter-spacing:-.03em}
@@ -226,6 +229,7 @@ export function findings(groups, run) {
       <dl>
       ${note ? `<dt>${pl ? "Znaczenie" : "Impact"}</dt><dd>${esc(note.impact)}</dd>` : ""}
       <dt>${pl ? "Kto" : "Owner"}</dt><dd>${esc(owner)}</dd><dt class="next-step">${pl ? "Co zrobić" : "Next step"}</dt><dd>${esc(note?.action || first.fix)}</dd><dt>${pl ? "Jak sprawdzić" : "Verify"}</dt><dd>${esc(note?.verify || first.verify)}</dd></dl>
+      ${findingPrompt("issue-" + (i + 1), items, note, pl)}
       ${table(
         pl
           ? ["URL", "Wynik pomiaru", "Dokument", "Ścieżka", run.searchCount && "Wyświetlenia", "Zmiana"]
@@ -464,6 +468,6 @@ export function report(run, pages) {
     briefHtml: assessmentHtml(run, pages, groups) + brief(groups, run),
     contentHtml: `${editsFirst ? proposals + issuesHtml : issuesHtml + proposals}${run.changes ? changes(run) : ""}${editorial(review, page?.url)}${pageDetails(run, page)}${outlines?.html || ""}${coverage(run)}${evidence(run, pages, preview)}
       <p class="note">${pl ? "Stan indeksowania w Google sprawdzisz w Search Console." : "Technical signals describe this run. Actual Google indexing requires Search Console verification."}</p>`,
-    endHtml: `<script>(${reportControls.toString()})();${fixes ? copyEdits : ""}</script>`,
+    endHtml: `<script>(${reportControls.toString()})();</script>`,
   });
 }

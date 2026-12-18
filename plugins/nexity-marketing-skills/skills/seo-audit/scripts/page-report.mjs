@@ -1,6 +1,7 @@
 import { esc, pageSource, plural, table } from "./report-html.mjs";
 import { address } from "./http.mjs";
 import { headings, outlineCss } from "./heading-outline.mjs";
+import { editPrompt, promptButton, replacementText } from "./agent-prompt.mjs";
 
 export const pageCss =
   outlineCss +
@@ -77,30 +78,6 @@ export const pageCss =
 @media print{.edits button,.edit textarea{display:none}.edits{overflow:visible}.edit summary{break-after:avoid}}
 `;
 
-export const copyEdits = `
-document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
-  const value = document.getElementById(button.dataset.copy);
-  const pl = document.documentElement.lang === "pl";
-  button.dataset.label ||= button.textContent;
-  let copied = false;
-  value.hidden = true;
-  try {
-    await navigator.clipboard.writeText(value.value);
-    copied = true;
-  } catch {
-    value.hidden = false;
-    value.select();
-    try { copied = document.execCommand("copy"); } catch {}
-    if (copied) {
-      value.hidden = true;
-      button.focus({preventScroll: true});
-    }
-  }
-  button.textContent = copied ? (pl ? "Skopiowano" : "Copied") : (pl ? "Zaznaczono" : "Selected");
-  setTimeout(() => {button.textContent = button.dataset.label;}, 2500);
-}));
-`;
-
 const priority = {
   first: ["Start here", "Najpierw"],
   next: ["Next", "W drugiej kolejności"],
@@ -138,18 +115,13 @@ function supporting(items, pl) {
 
 function replacement(fix, i, pl) {
   const data = fix.comparison;
-  const lines = [fix.after];
-  if (data) {
-    const { columns, rows } = data;
-    lines.push("", ...[columns, columns.map(() => "---"), ...rows].map((row) => "| " + row.join(" | ") + " |"));
-  }
   return `<div class="draft">
     <div class="copy-label"><span><b aria-hidden="true">+</b>${pl ? "Propozycja" : "Suggested copy"}</span>
       <button type="button" data-copy="text-${i}" aria-live="polite">${data ? (pl ? "Kopiuj z tabelą" : "Copy with table") : pl ? "Kopiuj" : "Copy"}</button>
     </div>
     <p dir="auto">${esc(fix.after)}</p>
     ${data ? table(data.columns, data.rows, { limit: 0 }) : ""}
-    <textarea readonly hidden id="text-${i}" aria-label="${pl ? "Tekst do skopiowania" : "Copy text"}">${esc(lines.join("\n"))}</textarea>
+    <textarea readonly hidden id="text-${i}" aria-label="${pl ? "Tekst do skopiowania" : "Copy text"}">${esc(replacementText(fix))}</textarea>
   </div>`;
 }
 
@@ -180,6 +152,7 @@ function edit(fix, i, pl, expand, url) {
       <div class="${observed ? "removed" : ""}"><div class="copy-label ${observed ? "issue" : ""}"><span>${observed ? '<b aria-hidden="true">−</b>' : ""}${pl ? "Obecnie na stronie" : "Current copy"}</span></div><p dir="auto">${esc(fix.before) || (pl ? "Brak" : "Missing")}</p></div>
       ${replacement(fix, i, pl)}
     </div>
+    ${editPrompt("edit-" + (i + 1), fix, url, pl)}
     <details class="check"><summary>${pl ? "Gdzie wprowadzić i jak sprawdzić" : "Where to edit and how to verify"}</summary>
     <dl><dt>${pl ? "Kto i gdzie" : "Owner and location"}</dt><dd>${pl ? "Redakcja" : esc(fix.owner)} · ${pl && fix.location.startsWith("Page ") ? targets[fix.target] : esc(fix.location)}</dd>
     <dt>${pl ? "Jak sprawdzić" : "Verify"}</dt><dd>${esc(fix.verify)}</dd></dl>
@@ -200,6 +173,20 @@ export function editorial(review, url = review?.url) {
   if (!review) return "";
   const { intent, quality, needsEvidence } = review;
   const pl = review.language === "pl";
+  const reviewTask = (section, problem, evidence) =>
+    promptButton(section, {
+      pl,
+      review: true,
+      title: intent.query,
+      problem,
+      sources: [{ url, evidence }],
+      action: pl
+        ? "Porównaj obietnicę strony z potrzebą czytelnika. Zaproponuj konkretną zmianę w języku strony i zaznacz brakujące fakty."
+        : "Check the page promise against the reader’s task. Propose a specific edit in the original language and identify any facts that need confirmation.",
+      verify: pl
+        ? "Wskaż fragment, który po zmianie odpowie na pytanie czytelnika."
+        : "Identify the exact passage that would answer the reader’s question after the edit.",
+    });
   const source = pl
     ? { user: "Twoja fraza", "search-console": "Search Console", inferred: "Fraza wywnioskowana z treści" }
     : { user: "Provided by you", "search-console": "Search Console", inferred: "Inferred from the page" };
@@ -213,6 +200,7 @@ export function editorial(review, url = review?.url) {
     <div class="meta"><span class="tag">${fit[intent.fit]}</span> ${source[intent.source]} · ${pl ? "Ocena AI" : "AI assessment"}</div>
     <div class="outcome"><p>${esc(intent.task)}</p></div>
     ${supporting([intent], pl)}
+    ${intent.fit !== "aligned" ? reviewTask("intent", intent.reason, [intent.task, intent.quote].join("\n")) : ""}
   </section>
   <section id="quality" class="review">
     <h2>${pl ? "Jakość treści" : "Content quality"}</h2>
@@ -221,6 +209,7 @@ export function editorial(review, url = review?.url) {
     ${quality.strengths.length ? `<h3 class="strength">${pl ? "Co zachować" : "What works"}</h3>${supporting(quality.strengths, pl)}` : ""}
     ${quality.gaps.length ? `<h3 class="gap">${pl ? "Gdzie brakuje odpowiedzi" : "Where readers may get stuck"}</h3>${supporting(quality.gaps, pl)}` : ""}
     ${needsEvidence ? `<h3 id="needs-evidence">${pl ? "Co trzeba najpierw ustalić" : "Evidence still needed"}</h3><p>${esc(needsEvidence)}</p>` : ""}
+    ${needsEvidence || (quality.gaps.length && !review.fixes.length) ? reviewTask("quality", needsEvidence || quality.assessment, quality.gaps.map((g) => g.quote + " — " + g.reason).join("\n")) : ""}
   </section>`;
 }
 
