@@ -1,4 +1,5 @@
-import { esc, plural, table } from "./report-html.mjs";
+import { esc, pageSource, plural, table } from "./report-html.mjs";
+import { address } from "./http.mjs";
 import { headings, outlineCss } from "./heading-outline.mjs";
 
 export const pageCss =
@@ -152,7 +153,7 @@ function replacement(fix, i, pl) {
   </div>`;
 }
 
-function edit(fix, i, pl, expand) {
+function edit(fix, i, pl, expand, url) {
   const targets = pl
     ? { title: "Tytuł SEO", description: "Opis meta", heading: "Nagłówek", body: "Treść strony" }
     : { title: "Page title", description: "Meta description", heading: "Heading", body: "Page content" };
@@ -169,8 +170,9 @@ function edit(fix, i, pl, expand) {
   const observed = fix.confidence === "observed" && fix.priority !== "optional";
   return `<details class="edit" id="edit-${i + 1}"${expand && i === 0 && fix.priority !== "optional" ? " open" : ""}>
     <summary><span><span class="row"><span class="tag">${label(priority[fix.priority], pl)}</span>${targets[fix.target]} · ${certainty}</span>
-    <span class="name">${esc(fix.action)}</span></span></summary>
+    <span class="name">${esc(fix.action)}</span>${address(fix.url) ? `<span class="meta">${esc(new URL(fix.url).pathname)}</span>` : ""}</span></summary>
     <div class="body">
+    ${pageSource(url, pl)}
     <dl><dt class="${observed ? "issue" : ""}">${observed ? "Problem" : pl ? "Kontekst" : "Context"}</dt><dd>${esc(fix.problem)}</dd>
     <dt>${pl ? "Wpływ na czytelnika" : "Reader impact"}</dt><dd>${esc(fix.impact)}</dd></dl>
     ${extra.length ? `<details><summary>${pl ? "Na czym opieram tę ocenę" : "Supporting passages"}</summary>${extra.map((quote) => `<blockquote>${esc(quote)}</blockquote>`).join("")}</details>` : ""}
@@ -185,16 +187,16 @@ function edit(fix, i, pl, expand) {
   </details>`;
 }
 
-export function suggestedEdits(review, expand = true) {
+export function suggestedEdits(review, expand = true, url = review?.url) {
   if (!review?.fixes.length) return "";
   const pl = review.language === "pl";
   return `<section id="edits"><div class="section-title"><h2>${pl ? "Proponowane zmiany" : "Suggested edits"}</h2>
     ${review.fixes.length > 1 ? '<button hidden type="button" data-toggle-all=".edit"></button>' : ""}</div>
   <p class="meta">${pl ? "Propozycje AI do akceptacji. Nic nie zostało opublikowane." : "AI drafts for review. Nothing has been published."}</p>
-  ${review.fixes.map((fix, i) => edit(fix, i, pl, expand)).join("")}</section>`;
+  ${review.fixes.map((fix, i) => edit(fix, i, pl, expand, fix.url || url)).join("")}</section>`;
 }
 
-export function editorial(review) {
+export function editorial(review, url = review?.url) {
   if (!review) return "";
   const { intent, quality, needsEvidence } = review;
   const pl = review.language === "pl";
@@ -206,6 +208,7 @@ export function editorial(review) {
     : { aligned: "Aligned", partial: "Partial match", mismatch: "Mismatch" };
   return `<section id="intent" class="review">
     <h2>${pl ? "Intencja wyszukiwania" : "Search intent"}</h2>
+    ${pageSource(url, pl)}
     <div class="query">${esc(intent.query)}</div>
     <div class="meta"><span class="tag">${fit[intent.fit]}</span> ${source[intent.source]} · ${pl ? "Ocena AI" : "AI assessment"}</div>
     <div class="outcome"><p>${esc(intent.task)}</p></div>
@@ -213,6 +216,7 @@ export function editorial(review) {
   </section>
   <section id="quality" class="review">
     <h2>${pl ? "Jakość treści" : "Content quality"}</h2>
+    ${pageSource(url, pl)}
     <p>${esc(quality.assessment)}</p>
     ${quality.strengths.length ? `<h3 class="strength">${pl ? "Co zachować" : "What works"}</h3>${supporting(quality.strengths, pl)}` : ""}
     ${quality.gaps.length ? `<h3 class="gap">${pl ? "Gdzie brakuje odpowiedzi" : "Where readers may get stuck"}</h3>${supporting(quality.gaps, pl)}` : ""}
@@ -329,7 +333,7 @@ function metadata(run, page, pl) {
         [pl ? "Opis X" : "X description", twitter.description, card("description")],
         [pl ? "Obraz X" : "X image", twitter.image, card("image")],
       ],
-      { limit: 0 },
+      { limit: 0, pl },
     )}</details>
   </section>`;
 }
@@ -378,7 +382,7 @@ function destinations(page, s, pl) {
                       ? "Dostępny"
                       : "Reachable",
             ]),
-            { limit: 3, rowClass: (i) => linkState(checks[i]) },
+            { limit: 3, pl, rowClass: (i) => linkState(checks[i]) },
           )
         : ""
     }

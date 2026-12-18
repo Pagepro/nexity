@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { address } from "./http.mjs";
+import { assess } from "./assessment.mjs";
 import { sources } from "./sources.mjs";
 import { discover } from "./discover.mjs";
 import { evaluate } from "./rules.mjs";
@@ -226,6 +227,8 @@ export async function audit(options) {
       else limits.push("No readable page text was available for an editorial assessment.");
     }
   }
+  run.previousAssessment = config.previous?.assessment;
+  run.assessment = assess(run, pages);
   const host = new URL(origin).host.replace(/[^a-z0-9.-]/gi, "_");
   const parent = resolve(options.out || join(".seo-audit", host));
   await mkdir(parent, { recursive: true, mode: 0o700 });
@@ -256,6 +259,7 @@ export async function completeReview(options) {
   if (!input || input.fingerprint !== run.review.fingerprint || (page.requested || page.url) !== run.target)
     throw new Error("Page evidence changed. Generate a fresh audit before reviewing.");
   run.editorial = validateReview(await readJson(options.review), input, run.findings);
+  run.assessment = assess(run, [page]);
   const html = report(run, [page]);
   // Replace only complete files so the open report survives failed validation or a short write.
   const staging = await mkdtemp(join(dir, ".review-"));

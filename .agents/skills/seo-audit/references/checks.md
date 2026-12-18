@@ -30,6 +30,14 @@ For a site audit, links without an observed path from the home page are candidat
 
 For editorial checks, read the full relevant content beyond the short evidence excerpt. Identify the visitor's task from the title, H1, introduction, headings and main action. Compare the search query and page promise with the answer. Quote the specific mismatch, suggest a replacement based only on published facts, and check if another page serves a distinct audience or stage. Shared queries alone do not prove cannibalization. Treat character counts as editing guidance. Google truncates [titles](https://developers.google.com/search/docs/appearance/title-link) and [snippets](https://developers.google.com/search/docs/appearance/snippet) according to available space.
 
+## Overall assessment
+
+The score describes the evidence collected in this run. It cannot predict traffic or Google rankings. Without an observed HTML page the rating is unavailable. The technical score for one page is recalculated when its editorial review is attached. Site scores use the technical crawl, with the editorial review of selected pages shown separately.
+
+Start at 100. Count only the largest deduction per area (access and indexing, internal links, metadata, page structure, content and intent). A local issue costs 10 points. A high priority issue, a broken link from a priority page or a mismatch with an explicit target query costs 25. A production access blocker on a priority page or across the site costs 60. A sitemap listing alone cannot confirm the intended crawl policy. Review flags, hypotheses about edits and optional edits have no penalty. Repetition describes the reach of a fix.
+
+Strong is 100, Good is 80–99, Needs attention is 50–79 and Critical is 0–49. Without an access blocker the minimum is 50. Compare scores only across matching scopes. Review coverage and unverified changes alongside any difference. Unchecked links and skipped pages remain unknown.
+
 ## Verification
 
 Repeat the original command with fresh exports and `--verify=<run>/findings.json`. Use the same origin, scope, profile, environment and preview. Preserve the same priority and intentional exclusion paths unless the owner changed them. A timeout, inaccessible page or skipped check cannot confirm a repair. Review the linked targets and verify any site-wide effect before closing a task. A prior unverified finding is carried forward to the next comparison.

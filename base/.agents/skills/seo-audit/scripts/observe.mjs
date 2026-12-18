@@ -193,8 +193,8 @@ export function observe(html, response, singlePage = true) {
     if (anchor) anchor.text = spaces(anchor.text + " " + text).slice(0, 160);
     if (place === "body" && (region === "body" || heading?.region === "body")) {
       copy.push(text);
-      if (inMain) main.push(text);
-      if (articleDepth === 1) article.push(text);
+      if (singlePage && inMain) main.push(text);
+      if (singlePage && articleDepth === 1) article.push(text);
     }
   }
   for (let token; (token = scan.exec(html));) {
@@ -203,14 +203,13 @@ export function observe(html, response, singlePage = true) {
     if (!token[1]) continue;
     const tag = token[1].toLowerCase();
     const closing = token[0][1] === "/";
-    if (singlePage && tag === "main") inMain = !closing;
-    if (singlePage && tag === "article") {
+    if (tag === "main") inMain = !closing;
+    if (tag === "article") {
       articleDepth = Math.max(0, articleDepth + (closing ? -1 : 1));
       if (!closing && articleDepth === 1) articleCount++;
     }
-    if (["nav", "footer", "header"].includes(tag) || (singlePage && ["aside", "form"].includes(tag))) {
-      if (!singlePage) region = closing ? "body" : tag;
-      else if (closing) region = regions.pop() ?? "body";
+    if (["nav", "footer", "header", "aside", "form"].includes(tag)) {
+      if (closing) region = regions.pop() ?? "body";
       else {
         regions.push(region);
         region = tag;
@@ -294,7 +293,7 @@ export function observe(html, response, singlePage = true) {
           level: Number(tag[1]),
           text: "",
           srOnly: /\bsr-only\b/.test(a.class),
-          ...(singlePage && { region: location }),
+          region: location,
         }),
       );
     } else if (tag === "img") {

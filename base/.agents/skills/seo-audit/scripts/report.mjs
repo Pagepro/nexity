@@ -1,4 +1,6 @@
 import { reportControls } from "./report-controls.mjs";
+import { assessmentHtml } from "./assessment.mjs";
+import { siteHeadings, outlineCss } from "./heading-outline.mjs";
 import { reportPage, reportTime } from "./nexity-report.mjs";
 import { address } from "./http.mjs";
 import { esc, plural, table } from "./report-html.mjs";
@@ -13,7 +15,39 @@ export function grouped(findings) {
   }
   return [...groups.values()];
 }
-const css = `
+export const css = `
+
+.rating{margin:24px 0 0;padding:24px 0 20px;display:grid;grid-template-columns:minmax(180px,27%) minmax(0,1fr);align-items:start;gap:12px 30px;border-block:1px solid var(--border)}
+.rating .mark{display:flex;align-items:baseline;gap:6px;font:400 44px/1.1 var(--heading);letter-spacing:-.03em}
+.rating .mark small{font:400 16px var(--sans);color:var(--muted)}
+.rating .grade{display:block;color:var(--positive);font-size:16px;font-weight:500;margin-top:3px}
+.rating.attention .grade{color:#ffbf88}.rating.critical .grade{color:var(--destructive)}.rating.unknown .grade{color:var(--muted)}
+.rating .caption{color:var(--muted);font-size:13px;margin:0 0 4px}
+.rating p{margin:0;max-width:60ch;font-size:16px;line-height:1.55}
+.rating details{border:0;margin-top:11px}
+.rating summary{font-size:13px;gap:10px;padding:0;color:var(--muted);width:fit-content}
+.rating summary:hover{color:var(--fg)}.rating summary:after{font-size:16px}
+.rating li{font-size:14px;padding:9px 0;border-top:1px solid var(--border)}
+.rating ul{list-style:none;padding:0;margin:16px 0 8px}
+.rating .note{font-size:13px;margin:12px 0 0}
+.rating .points{display:inline-block;min-width:42px;font:400 14px var(--mono);color:var(--destructive)}
+.masthead{padding-top:44px;display:flex;flex-direction:column}
+.masthead .figures{order:1;margin-top:26px}.masthead .brief{order:2;margin-top:30px}
+.page-source{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:15px 0 20px;font-size:14px}
+.source-url{min-width:0;overflow-wrap:anywhere}
+.open-page,.see-outline{font-size:13px;color:var(--muted);white-space:nowrap;line-height:1.5}
+.open-page:hover,.see-outline:hover{color:var(--fg)}
+.page-source:not(.compact) .open-page{padding:6px 12px;border:1px solid var(--input);border-radius:8px;color:var(--fg);text-decoration:none}
+.page-source:not(.compact) .open-page:hover{background:var(--secondary)}
+.page-source.compact{font-size:inherit;margin:0;gap:4px 12px}
+.edit>summary>span{min-width:0;overflow-wrap:anywhere}
+.edit>summary .meta{display:block;margin-top:6px;overflow-wrap:anywhere}
+.rating,.tree .node-text,#outline-page{overflow-wrap:anywhere}
+.page-source.compact .source-url{flex-basis:100%}
+.compact .open-page,.compact .see-outline{font-size:12px}
+@media(max-width:1050px){.rating{grid-template-columns:1fr;gap:14px;padding:18px 0}.rating .grade{display:inline-block;margin-left:12px}.rating .mark{display:inline-flex;font-size:34px}.rating p{font-size:15px}.masthead{padding-top:30px}}
+@media print{.rating{break-inside:avoid}.rating.attention .grade{color:#7a4917}.open-page,.see-outline{display:none}}
+
 :root{--positive:#86dcb0;--positive-soft:rgba(106,196,151,.065);--positive-border:rgba(134,220,176,.3);--issue-soft:rgba(255,100,103,.045)}
 .section-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .section-title button,.tree-toolbar button,.show-more{min-height:36px}
@@ -164,7 +198,7 @@ function brief(groups, run) {
   return `<div class="brief"><h2>${title}</h2>${pending}${list ? `<ol class="brief-list">${list}</ol>` : ""}${secondary ? `<p class="meta">${secondary}</p>` : ""}</div>`;
 }
 
-function findings(groups, run) {
+export function findings(groups, run) {
   const pl = run.editorial?.language === "pl";
   const filter = pl
     ? `<form><input type="search" name="term" placeholder="Szukaj w wynikach" aria-label="Szukaj w wynikach">
@@ -204,6 +238,7 @@ function findings(groups, run) {
           f.impressions || null,
           f.state,
         ]),
+        { pl },
       )}
       <code class="id">${esc(first.rule)}${run.signals && ["heading", "heading-empty", "heading-order"].includes(first.rule) ? `<a href="#outline">${pl ? "Zobacz hierarchię" : "View heading outline"} ↓</a>` : ""}</code>
     </details>`;
@@ -277,6 +312,7 @@ function evidence(run, pages, preview) {
       run.offline ? p.doc?.canonical : p.canonical,
       p.depth,
     ]),
+    { pl },
   )}</section>
   ${
     run.preview
@@ -355,7 +391,8 @@ export function report(run, pages) {
           issues,
           [c.skipped + c.unavailable, "skipped or unavailable", run.skipped.length ? "skipped" : "coverage"],
         ];
-  const proposals = suggestedEdits(review, editsFirst);
+  const outlines = !run.pageOnly && !run.offline && siteHeadings(pages, run.target);
+  const proposals = suggestedEdits(review, editsFirst, page?.url);
   const issuesHtml = groups.length ? findings(groups, run) : "";
   const editLink = fixes && ["edits", pl ? "Proponowane zmiany" : "Suggested edits", fixes];
   return reportPage({
@@ -369,6 +406,7 @@ export function report(run, pages) {
     css: [
       css,
       page && pageCss,
+      outlines && outlineCss,
       fixes && '.figures a[href="#edits"] .v{color:var(--positive)}',
       hasIssues && '.figures a[href="#findings"] .v{color:var(--destructive)}',
     ]
@@ -383,6 +421,7 @@ export function report(run, pages) {
           groups.length && ["findings", pl ? "Wyniki techniczne" : "Findings", groups.length],
           !editsFirst && editLink,
           run.changes && ["changes", "Changes"],
+          outlines && ["outline", "Page headings", outlines.count],
         ].filter(Boolean),
       ],
       ...(review
@@ -423,8 +462,8 @@ export function report(run, pages) {
         ].filter(Boolean),
       ],
     ],
-    briefHtml: brief(groups, run),
-    contentHtml: `${editsFirst ? proposals + issuesHtml : issuesHtml + proposals}${run.changes ? changes(run) : ""}${editorial(review)}${pageDetails(run, page)}${coverage(run)}${evidence(run, pages, preview)}
+    briefHtml: assessmentHtml(run, pages, groups) + brief(groups, run),
+    contentHtml: `${editsFirst ? proposals + issuesHtml : issuesHtml + proposals}${run.changes ? changes(run) : ""}${editorial(review, page?.url)}${pageDetails(run, page)}${outlines?.html || ""}${coverage(run)}${evidence(run, pages, preview)}
       <p class="note">${pl ? "Stan indeksowania w Google sprawdzisz w Search Console." : "Technical signals describe this run. Actual Google indexing requires Search Console verification."}</p>`,
     endHtml: `<script>(${reportControls.toString()})();${fixes ? copyEdits : ""}</script>`,
   });

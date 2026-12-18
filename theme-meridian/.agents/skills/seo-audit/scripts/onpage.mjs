@@ -15,6 +15,14 @@ export function headingGaps(headings) {
   return gaps;
 }
 
+export function headingSignals(headings) {
+  const jumps = Array.from(headingGaps(headings), ([i, jump]) => `${jump} “${headings[i].text}”`);
+  return {
+    jumps,
+    headingCounts: [1, 2, 3, 4, 5, 6].map((level) => headings.filter((h) => h.level === level).length),
+  };
+}
+
 export function pageSignals(page, origin) {
   const { headings = [], links = [], images = [], tags = [] } = page;
   const meta = (key) => tags.find((tag) => tag.name === key)?.value?.trim() || "";
@@ -25,13 +33,11 @@ export function pageSignals(page, origin) {
     type: meta("og:type"),
     url: meta("og:url"),
   };
-  const jumps = Array.from(headingGaps(headings), ([i, jump]) => `${jump} “${headings[i].text}”`);
   const internal = links.filter((link) => new URL(link.url).origin === origin).length;
   return {
     titleLength: chars(page.title),
     descriptionLength: chars(page.description),
-    headingCounts: [1, 2, 3, 4, 5, 6].map((level) => headings.filter((h) => h.level === level).length),
-    jumps,
+    ...headingSignals(headings),
     links: {
       internal,
       external: links.length - internal,

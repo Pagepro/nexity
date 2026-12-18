@@ -58,7 +58,7 @@ test("focus on one article without folding in the sidebar, other sections or com
   assert.equal(site.content, undefined);
   assert.equal(site.imageCount, undefined);
   assert.equal(site.schema.articles, undefined);
-  assert.equal(site.headings[0].region, undefined);
+  assert.deepEqual(site.headings, p.headings);
 });
 
 test("only increases that skip an intermediate heading count, with examples and retest", () => {

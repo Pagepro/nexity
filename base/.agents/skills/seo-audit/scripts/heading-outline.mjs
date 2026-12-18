@@ -1,7 +1,15 @@
-import { esc, plural } from "./report-html.mjs";
-import { headingGaps } from "./onpage.mjs";
+import { esc, pageSource, plural } from "./report-html.mjs";
+import { headingGaps, headingSignals } from "./onpage.mjs";
+import { address } from "./http.mjs";
 
 export const outlineCss = `
+.outline-picker{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr) auto;gap:12px;align-items:center;margin:22px 0}
+.outline-picker input[type=search],.outline-picker select{min-width:0;width:100%;text-overflow:ellipsis}
+#outline-page h3{margin:24px 0 0;font:400 23px/1.3 var(--heading);letter-spacing:-.02em}
+#outline-page .page-source{margin:10px 0 20px}
+#outline-page p{color:var(--muted)}
+@media(max-width:680px){.outline-picker{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media print{.outline-picker{display:none}}
 #outline .tree-toggle{font-size:15px;padding:16px 0}
 .tree-toggle .meta{flex:1}
 .tree-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:4px 0 16px}
@@ -77,9 +85,8 @@ function tree(nodes, pl) {
     .join("")}</ol>`;
 }
 
-export function headings(page, s, pl) {
+function outlineBody(page, s, pl, site = false) {
   const total = page.headings.length;
-  const title = pl ? "Struktura nagłówków" : "Heading structure";
   const count = pl ? "Liczba nagłówków · " + total : plural(total, "heading");
   const gaps = s.jumps.length;
   const gapLabel = gaps
@@ -90,20 +97,58 @@ export function headings(page, s, pl) {
       ? "Bez pominiętych poziomów"
       : "No skipped levels";
   const breakdown = s.headingCounts.map((n, i) => `<span>H${i + 1} <b>${esc(n)}</b></span>`).join("");
-  return `<section id="outline" class="review">
-    <h2>${title}</h2>
-    <p>${count}${total ? ` · ${esc(s.headingCounts[0])} H1 · <span class="${gaps ? "issue" : ""}">${gapLabel}</span>` : ""}</p>
+  return `<p>${count}${total ? ` · ${esc(s.headingCounts[0])} H1 · <span class="${gaps ? "issue" : ""}">${gapLabel}</span>` : ""}</p>
     ${
       total
-        ? `<details id="heading-tree">
+        ? `<details ${site ? 'class="outline-tree"' : 'id="heading-tree"'}>
       <summary class="tree-toggle">${pl ? "Hierarchia nagłówków" : "Heading outline"}<span class="meta">${pl ? "Kolejność na stronie" : "In document order"}</span></summary>
       <div class="tree-toolbar">
         <div class="level-counts">${breakdown}</div>
         <button type="button" hidden data-toggle-all="#heading-branches details" aria-controls="heading-branches"></button>
       </div>
-      <div class="tree" id="heading-branches">${tree(branches(page.headings), pl)}</div>
+      <div class="tree"${site ? "" : ' id="heading-branches"'}>${tree(branches(page.headings), pl)}</div>
     </details>`
         : ""
-    }
-  </section>`;
+    }`;
+}
+
+export function headings(page, s, pl) {
+  const title = pl ? "Struktura nagłówków" : "Heading structure";
+  return `<section id="outline" class="review"><h2>${title}</h2>
+    ${pageSource(page.url, pl)}${outlineBody(page, s, pl)}</section>`;
+}
+
+export function siteHeadings(pages, preferred) {
+  const available = pages.filter(
+    (p) => p.observed && (!p.final || p.url === p.final) && Array.isArray(p.headings) && address(p.url),
+  );
+  if (!available.length) return null;
+  available.sort((a, b) => a.url.localeCompare(b.url, "en"));
+  const initial = available.find((p) => p.url === preferred) || available[0];
+  const options = available.map(
+    (p) =>
+      `<option value="${esc(p.url)}"${p === initial ? " selected" : ""}>${esc(p.url.slice(new URL(p.url).origin.length))} · ${esc(p.title || "Untitled")}</option>`,
+  );
+  function panel(p) {
+    return `<h3>${esc(p.title || p.headings.find((h) => h.level === 1)?.text || p.url)}</h3>
+      ${pageSource(p.url)}${p.outlineNote ? `<p>${esc(p.outlineNote)}</p>` : ""}
+      ${outlineBody(p, headingSignals(p.headings), false, true)}`;
+  }
+  const templates = available
+    .filter((p) => p !== initial)
+    .map((p) => `<template data-page="${esc(p.url)}">${panel(p)}</template>`);
+  return {
+    count: available.length,
+    html: `<section class="review" id="outline">
+      <h2>Page headings</h2>
+      <p class="meta">Choose a page to inspect its headings in document order. Only pages with observed HTML are available.</p>
+      <div class="outline-picker">
+        <input type="search" aria-label="Filter pages by URL or title" placeholder="Find a URL or page title">
+        <select aria-label="Choose a page" aria-controls="outline-page">${options.join("")}</select>
+        <output aria-live="polite">${plural(available.length, "page")}</output>
+      </div>
+      <div id="outline-page">${panel(initial)}</div>
+      ${templates.join("")}
+    </section>`,
+  };
 }

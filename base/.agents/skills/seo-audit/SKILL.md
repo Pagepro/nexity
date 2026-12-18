@@ -45,7 +45,7 @@ Resolve any validation errors against this run's evidence and check the updated 
 
 ## Interpret and deliver
 
-1. Read `findings.json` for coverage, issues and changes. Inspect the matching rows of `evidence.ndjson` before assigning a cause.
+1. Read `findings.json` for coverage, assessment, issues and changes. Inspect the matching rows of `evidence.ndjson` before assigning a cause. Use the generated assessment and [rating rules](references/checks.md#overall-assessment) when summarizing the result. Keep the affected URL and its Open page link beside every recommendation. In a site report use Page headings to inspect the specific URL, including the blog index separately from its articles.
 2. Check any finding affecting launch against the original response, route and published field when available. Collapse symptoms that share a cause. An owner or route suggested by the script is a lead until confirmed. Report hypotheses separately. Review the most important pages for intent, headings, misleading descriptions and content overlap.
 3. Link the local `report.html`. In chat summarize coverage and gaps, then up to three priorities with a URL, evidence, owner, specific change and retest. Include a short editorial assessment for a content request. Give the developer the JSON paths when useful. If a repeat run is requested, separate confirmed fixes from issues that could not be rechecked.
 4. The reports stay in `.seo-audit/<host>/<run>/` unless `--out` sets another parent. Keep them private and outside version control. The agent can offer a separate follow-up using available link, alt text, editorial or Sanity draft skills for fixes the user chooses. No publishing or automatic repairs.

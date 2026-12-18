@@ -1,3 +1,5 @@
+import { address } from "./http.mjs";
+
 export const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -11,12 +13,22 @@ export const esc = (value) =>
       })[c],
   );
 
-function cell(label, value) {
+export function pageSource(url, pl = false, compact = false) {
+  const href = address(url);
+  if (!href) return "";
+  const attrs = `href="${esc(href)}" target="_blank" rel="noopener noreferrer"`;
+  const label = pl ? "Otwórz stronę" : "Open page";
+  const path = esc(href).replace(/\/(?=[^/])/g, "/<wbr>");
+  return `<span class="page-source${compact ? " compact" : ""}"><a class="source-url" ${attrs}>${path}</a><a class="open-page" ${attrs} aria-label="${label} · ${esc(href)}">${label} ↗</a></span>`;
+}
+
+function cell(label, value, pl) {
+  if (label === "URL" && address(value)) return pageSource(value, pl, true);
   const text = esc(value === "" ? "—" : (value ?? "—"));
   return ["URL", "Canonical", "Path", "Route"].includes(label) ? text.replace(/\/(?=[^/])/g, "/<wbr>") : text;
 }
 
-export function table(labels, rows, { limit = 5, rowClass } = {}) {
+export function table(labels, rows, { limit = 5, rowClass, pl = false } = {}) {
   if (!rows.length) return '<p class="meta">No rows recorded.</p>';
   const columns = labels
     .map((label, i) => (label && rows.some((row) => row[i] != null && row[i] !== "") ? i : -1))
@@ -25,7 +37,7 @@ export function table(labels, rows, { limit = 5, rowClass } = {}) {
   const body = rows
     .map(
       (row, index) =>
-        `<tr${rowClass ? ` class="${esc(rowClass(index))}"` : ""}>${columns.map((i) => `<td data-label="${esc(labels[i])}">${cell(labels[i], row[i])}</td>`).join("")}</tr>`,
+        `<tr${rowClass ? ` class="${esc(rowClass(index))}"` : ""}>${columns.map((i) => `<td data-label="${esc(labels[i])}">${cell(labels[i], row[i], pl)}</td>`).join("")}</tr>`,
     )
     .join("");
   const preview = limit && rows.length > limit ? ` data-preview="${esc(limit)}"` : "";

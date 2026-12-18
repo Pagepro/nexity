@@ -71,9 +71,9 @@ export function reportControls() {
     filter();
   }
 
-  for (const button of document.querySelectorAll("[data-toggle-all]")) {
+  function setupToggle(button) {
     const panels = [...document.querySelectorAll(button.dataset.toggleAll)];
-    if (!panels.length) continue;
+    if (!panels.length) return;
     const expanded = () => panels.every((panel) => panel.open);
     function update() {
       button.textContent = expanded()
@@ -92,6 +92,64 @@ export function reportControls() {
     });
     for (const panel of panels) panel.addEventListener("toggle", update);
     update();
+  }
+
+  for (const button of document.querySelectorAll("[data-toggle-all]")) {
+    if (!button.closest("#outline-page")) setupToggle(button);
+  }
+
+  const view = document.getElementById("outline-page");
+  if (view) {
+    const picker = document.querySelector(".outline-picker");
+    const search = picker.querySelector("input");
+    const select = picker.querySelector("select");
+    const output = picker.querySelector("output");
+    const options = [...select.options];
+    const panels = new Map(
+      [...document.querySelectorAll("template[data-page]")].map((t) => [t.dataset.page, t.content]),
+    );
+    const first = document.createDocumentFragment();
+    first.append(...view.childNodes);
+    panels.set(options.find((o) => o.defaultSelected).value, first);
+    function show(open) {
+      const fragment = panels.get(select.value);
+      view.replaceChildren(...(fragment ? [fragment.cloneNode(true)] : []));
+      const tree = view.querySelector(".outline-tree");
+      if (!tree) return;
+      tree.id = "heading-tree";
+      tree.querySelector(".tree").id = "heading-branches";
+      tree.open = open;
+      setupToggle(tree.querySelector("[data-toggle-all]"));
+    }
+    function narrow(value) {
+      const term = search.value.toLowerCase().trim();
+      const matches = options.filter((o) => (o.value + " " + o.textContent).toLowerCase().includes(term));
+      select.replaceChildren(...matches);
+      select.disabled = !matches.length;
+      if (matches.some((o) => o.value === value)) select.value = value;
+      else select.selectedIndex = matches.length ? 0 : -1;
+      output.textContent = matches.length
+        ? matches.length + (matches.length === 1 ? " page" : " pages")
+        : "No matching pages";
+      show(true);
+    }
+    search.addEventListener("input", () => narrow(select.value));
+    select.addEventListener("change", () => show(true));
+    for (const source of document.querySelectorAll(".source-url, [data-heading-source]")) {
+      if (source.closest("#outline") || !panels.has(source.href)) continue;
+      const link = document.createElement("a");
+      link.className = "see-outline";
+      link.setAttribute("href", "#outline");
+      link.textContent = "Headings ↓";
+      link.setAttribute("aria-label", "View headings for " + source.href);
+      link.addEventListener("click", () => {
+        search.value = "";
+        narrow(source.href);
+      });
+      source.parentElement.append(link);
+    }
+    if (search.value) narrow(select.value);
+    else show(false);
   }
 
   function reveal(hash) {
