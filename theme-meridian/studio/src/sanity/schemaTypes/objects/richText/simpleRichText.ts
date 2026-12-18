@@ -13,6 +13,7 @@ export default defineField({
     {
       type: "block",
       name: "block",
+      of: [{ type: "benchmarkValue" }],
       lists: [],
       marks: {
         decorators: COMMON_DECORATORS,

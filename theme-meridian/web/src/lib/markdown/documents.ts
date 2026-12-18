@@ -1,6 +1,20 @@
+import {
+  cycleCommentary,
+  formatDays,
+  formatMoney,
+  formatPercent,
+  formatPrecisePercent,
+  formatEdition,
+  formatQuarter,
+  formatStakeholders,
+  formatTrend,
+  lossReasonLabel,
+} from "@/lib/benchmarks/format";
+import type { TrendPoint } from "@/lib/benchmarks/types";
 import { flattenSharedSections } from "@/lib/schema-org/build-graph";
 import type {
   CaseStudyDetailQueryResult,
+  IndustryDetailQueryResult,
   PodcastEpisodeDetailQueryResult,
   PostDetailQueryResult,
 } from "@/types/sanity.types";
@@ -28,6 +42,7 @@ import {
   joinBlocks,
   labelLine,
   paragraph,
+  table,
 } from "./blocks";
 import { cleanText, escapeMarkdown, markdownText, yamlString } from "./escape";
 import {
@@ -329,6 +344,85 @@ export const blogListingPageToMarkdown = (input: ListingMarkdownInput<BlogPost>)
 export const caseStudiesListingPageToMarkdown = (
   input: ListingMarkdownInput<CaseStudy>,
 ) => listingDocument(input, caseStudyListItem);
+
+export interface BenchmarksListingMarkdownInput extends PageMarkdownInput {
+  page: { title?: string | null; content?: unknown };
+}
+
+export const benchmarksListingPageToMarkdown = ({
+  meta,
+  page,
+  sections,
+  context,
+}: BenchmarksListingMarkdownInput): string =>
+  markdownDocument(meta, cleanText(page.title) || meta.title, [
+    labelLine(context.benchmarks && formatEdition(context.benchmarks.quarter)),
+    portableTextToMarkdown(page.content, context),
+    heading(2, "Benchmarks by industry"),
+    bulletList(
+      (context.benchmarks?.industries ?? []).map((benchmark) => {
+        const url = context.documentUrl({
+          _type: "industry",
+          metadata: { slug: { current: benchmark.industry.slug } },
+        });
+        const name = inlineLink(markdownText(benchmark.industry.title), url);
+
+        return `${name}: ${formatDays(benchmark.cycleDays)} to close, ${formatPercent(benchmark.winRate)} won. ${formatTrend(benchmark)}`;
+      }),
+    ),
+    sectionsToMarkdown(sections, context),
+  ]);
+
+export const industryToMarkdown = ({
+  meta,
+  document: industry,
+  globals,
+  trend,
+  context,
+}: DetailMarkdownInput<IndustryDetailQueryResult> & {
+  trend: TrendPoint[];
+}): string => {
+  const { benchmarks } = context;
+  const figures = benchmarks?.industries.find(
+    (item) => item.industry._id === industry._id,
+  );
+
+  return markdownDocument(meta, `${cleanText(industry.title)} sales benchmarks`, [
+    labelLine(benchmarks && formatEdition(benchmarks.quarter)),
+    paragraph(industry.summary),
+    figures ? paragraph(cycleCommentary(figures)) : "",
+    figures
+      ? bulletList([
+          `Sales cycle: ${formatDays(figures.cycleDays)}`,
+          `Win rate: ${formatPercent(figures.winRate)}`,
+          `Average deal: ${formatMoney(figures.dealValue)}`,
+          `Decision makers: ${formatStakeholders(figures.stakeholders)}`,
+          `Top loss reason: ${lossReasonLabel(figures.lossReason)}`,
+        ])
+      : "",
+    sectionsToMarkdown(globals.before, context),
+    trend.length > 1
+      ? joinBlocks([
+          heading(2, "Trend"),
+          table(
+            ["Quarter", "Sales cycle", "Win rate"],
+            trend.map(({ quarter, cycleDays, winRate }) => [
+              formatQuarter(quarter),
+              formatDays(cycleDays),
+              formatPrecisePercent(winRate),
+            ]),
+          ),
+        ])
+      : "",
+    portableTextToMarkdown(industry.body, context),
+    heading(2, "By company size and region"),
+    sectionsToMarkdown(
+      [{ _type: "benchmark-table", industries: [{ _ref: industry._id }] }],
+      context,
+    ),
+    sectionsToMarkdown(globals.after, context),
+  ]);
+};
 
 export interface PodcastListingMarkdownInput extends ListingMarkdownInput<Episode> {
   page: ListingMarkdownInput<Episode>["page"] & {

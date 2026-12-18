@@ -60,6 +60,23 @@ export const structure = structureTool({
               slugPrefix: "/podcast",
             }),
           ),
+        S.divider().title("Benchmarks"),
+        createSingletonWithPreview(S, {
+          id: "benchmarksListingPage",
+          previewSlug: "/benchmarks",
+        }),
+        S.listItem()
+          .title("Industries")
+          .schemaType("industry")
+          .child(
+            createDocumentListWithSlugPrefix(S, {
+              title: "Industries",
+              type: "industry",
+              slugPrefix: "/benchmarks",
+            }),
+          ),
+        S.listItem().singleton("benchmarkEdition"),
+        S.documentTypeListItem("benchmark").title("Benchmark records"),
         S.divider().title("Sections"),
         S.documentTypeListItem("global-section").title("Global Sections"),
         S.documentTypeListItem("shared-section").title("Shared Sections"),

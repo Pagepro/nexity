@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import {
   ArrowUpRight,
+  BarChart3,
   BookOpen,
   CornerDownLeft,
   FileText,
@@ -23,6 +24,7 @@ const KIND_ICONS: Record<SearchItemKind, LucideIcon> = {
   "case-study": TrendingUp,
   post: BookOpen,
   podcast: Mic,
+  benchmark: BarChart3,
 };
 
 const OPTION_CLASS =

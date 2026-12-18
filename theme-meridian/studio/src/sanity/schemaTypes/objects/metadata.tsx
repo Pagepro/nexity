@@ -10,6 +10,7 @@ const READONLY_SLUG_DOCUMENT_TYPES = [
   "blog-listing-page",
   "case-studies-listing-page",
   "podcast-listing-page",
+  "benchmarks-listing-page",
 ];
 
 export default defineType({
@@ -27,7 +28,7 @@ export default defineType({
       name: "slug",
       type: "slug",
       description:
-        "URL slug. Blog posts, case studies and podcast episodes are automatically prefixed — the final URL is /blog/{slug}, /case-studies/{slug} and /podcast/{slug} respectively (enter just the slug, e.g. “my-article”). For pages this is the full path without a leading slash (e.g. “about” or “company/team”); the home page is “/”.",
+        "URL slug. Blog posts, case studies, podcast episodes and industries are automatically prefixed — the final URL is /blog/{slug}, /case-studies/{slug}, /podcast/{slug} and /benchmarks/{slug} respectively (enter just the slug, e.g. “my-article”). For pages this is the full path without a leading slash (e.g. “about” or “company/team”); the home page is “/”.",
       readOnly: ({ document }) =>
         READONLY_SLUG_DOCUMENT_TYPES.includes(document?._type ?? ""),
       options: {

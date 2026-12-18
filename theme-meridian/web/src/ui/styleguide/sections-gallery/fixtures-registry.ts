@@ -4,6 +4,7 @@
  * and the whole UI tree).
  */
 import type { ExtractSectionProps, PageSection } from "@/types/sections";
+import { benchmarkTableFixture } from "@/ui/sections/BenchmarkTable/gallery-fixture";
 import { bentoGridFixture } from "@/ui/sections/BentoGrid/gallery-fixture";
 import { blogListingFixture } from "@/ui/sections/BlogListingSection/gallery-fixture";
 import { caseStudiesListingFixture } from "@/ui/sections/CaseStudiesListingSection/gallery-fixture";
@@ -50,6 +51,7 @@ export const SECTION_TYPES = [
   "newsletter",
   "pricing",
   "comparison-table",
+  "benchmark-table",
   "blog-listing",
   "case-studies-listing",
   "podcast-listing",
@@ -85,6 +87,7 @@ export const SECTION_FIXTURES: SectionFixtures = {
   newsletter: newsletterFixture,
   pricing: pricingFixture,
   "comparison-table": comparisonTableFixture,
+  "benchmark-table": benchmarkTableFixture,
   "blog-listing": blogListingFixture,
   "podcast-listing": podcastListingFixture,
   "case-studies-listing": caseStudiesListingFixture,

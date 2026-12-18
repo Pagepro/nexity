@@ -1,7 +1,9 @@
 import {
   VscBook,
+  VscCalendar,
   VscCommentDiscussion,
   VscFileSubmodule,
+  VscGraphLine,
   VscMenu,
   VscServerProcess,
   VscUnmute,
@@ -36,6 +38,18 @@ export const SINGLETONS = [
     schemaType: "podcast-listing-page",
     title: "Podcast Page",
     icon: VscUnmute,
+  }),
+  defineSingleton({
+    documentId: "benchmarksListingPage",
+    schemaType: "benchmarks-listing-page",
+    title: "Benchmarks Page",
+    icon: VscGraphLine,
+  }),
+  defineSingleton({
+    documentId: "benchmarkEdition",
+    schemaType: "benchmark-edition",
+    title: "Benchmark edition",
+    icon: VscCalendar,
   }),
   defineSingleton({
     documentId: "header",

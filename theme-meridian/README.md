@@ -403,6 +403,10 @@ Pre-built schemas (defined in `studio/src/sanity/schemaTypes/`):
 - `case-study` - Case study detail document
 - `podcast-listing-page` - Podcast listing page (singleton)
 - `podcast-episode` - Podcast episode detail document
+- `benchmarks-listing-page` - Benchmarks page (singleton)
+- `industry` - Industry page under `/benchmarks`
+- `benchmark` - One benchmark record (industry, company size, region, quarter), loaded with `node scripts/import-benchmarks.mjs` from `web/`
+- `benchmark-edition` - The quarter the site shows (singleton)
 - `author` - Author of posts, case studies and episodes
 - `testimonial` - Reusable testimonial
 - `integration` - Reusable integration entry

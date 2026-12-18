@@ -36,6 +36,15 @@ test("content-only never narrows a document without a route of its own", () => {
   ]);
 });
 
+test("benchmarks purge only the pages that show them", () => {
+  assert.deepEqual(tagsForDocumentType("benchmark"), ["benchmark"]);
+  assert.deepEqual(tagsForDocumentType("benchmark-edition"), ["benchmark"]);
+  assert.deepEqual(tagsForDocumentType("industry", "fintech"), [
+    "industry",
+    "industry:fintech",
+  ]);
+});
+
 test("the request tag skips slug-scoped cache tags", () => {
   assert.equal(requestTagFor(["page", "page:about"]), "page");
   assert.equal(requestTagFor(["page:about"]), undefined);

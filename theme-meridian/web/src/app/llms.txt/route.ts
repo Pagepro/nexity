@@ -19,7 +19,7 @@ const LLMS_DATA_QUERY = defineQuery(`{
     | order(select(metadata.slug.current == '/' => 0, 1) asc, metadata.slug.current asc){
       _type, title, metadata { slug, title, description }
     },
-  "listings": *[_type in ['blog-listing-page', 'case-studies-listing-page', 'podcast-listing-page'] && metadata.noIndex != true]{
+  "listings": *[_type in ['blog-listing-page', 'case-studies-listing-page', 'podcast-listing-page', 'benchmarks-listing-page'] && metadata.noIndex != true]{
     _type, title, metadata { slug, title, description }
   },
   "posts": *[_type == 'post' && defined(metadata.slug.current) && metadata.noIndex != true]
@@ -27,7 +27,9 @@ const LLMS_DATA_QUERY = defineQuery(`{
   "caseStudies": *[_type == 'case-study' && defined(metadata.slug.current) && metadata.noIndex != true]
     | order(publishedAt desc){ _type, metadata { slug, title, description }, "summary": excerpt },
   "episodes": *[_type == 'podcast-episode' && defined(metadata.slug.current) && metadata.noIndex != true]
-    | order(publishedAt desc){ _type, metadata { slug, title, description }, summary }
+    | order(publishedAt desc){ _type, metadata { slug, title, description }, summary },
+  "industries": *[_type == 'industry' && defined(metadata.slug.current) && metadata.noIndex != true]
+    | order(metadata.title asc){ _type, metadata { slug, title, description }, summary }
 }`);
 
 export async function GET() {
@@ -43,6 +45,8 @@ export async function GET() {
         SANITY_TAGS["blog-listing-page"],
         SANITY_TAGS["case-studies-listing-page"],
         SANITY_TAGS["podcast-listing-page"],
+        SANITY_TAGS["benchmarks-listing-page"],
+        SANITY_TAGS.industry,
       ],
     });
     const body = buildLlmsTxt(data, (document) => {

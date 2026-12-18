@@ -432,6 +432,14 @@ const SECTION_BRANCHES_QUERY = `
       link { ${LINK_FRAGMENT} }
     }
   },
+  _type == 'benchmark-table' => {
+    pretitle,
+    content[] {
+      ${RICHTEXT_QUERY}
+    },
+    industries[] { _key, _ref },
+    perPage
+  },
   _type == 'blog-listing' => {
     "perPage": coalesce(postsPerPage, 6)
   },

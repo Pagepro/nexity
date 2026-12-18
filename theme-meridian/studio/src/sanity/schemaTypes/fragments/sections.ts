@@ -21,6 +21,7 @@ export const INNER_SECTIONS = [
   { type: "text-block" },
   { type: "content" },
   { type: "comparison-table" },
+  { type: "benchmark-table" },
   { type: "blog-listing" },
   { type: "case-studies-listing" },
   { type: "podcast-listing" },
@@ -65,6 +66,7 @@ export default defineField({
             "text-block",
             "content",
             "comparison-table",
+            "benchmark-table",
           ],
         },
         {

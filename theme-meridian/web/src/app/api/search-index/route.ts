@@ -27,6 +27,8 @@ export async function GET(request: Request) {
         SANITY_TAGS["blog-listing-page"],
         SANITY_TAGS["case-studies-listing-page"],
         SANITY_TAGS["podcast-listing-page"],
+        SANITY_TAGS["benchmarks-listing-page"],
+        SANITY_TAGS.industry,
       ],
     });
 

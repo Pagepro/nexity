@@ -27,11 +27,14 @@ export async function fetchSanity<T = unknown>({
   params = {},
   tags,
   next,
+  useCdn = true,
 }: {
   query: string;
   params?: Partial<QueryParams>;
   tags?: string[];
   next?: QueryOptions["next"];
+  /** `false` when a page must never be rebuilt from the CDN's old answer right after a publish. */
+  useCdn?: boolean;
 }): Promise<T> {
   const preview = await isPreview();
   const tag = requestTagFor(tags);
@@ -50,7 +53,7 @@ export async function fetchSanity<T = unknown>({
 
   return client.fetch<T>(query, params, {
     perspective: "published",
-    useCdn: true,
+    useCdn,
     tag,
     next: {
       revalidate: PUBLISHED_REVALIDATE,
