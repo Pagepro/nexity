@@ -4,6 +4,17 @@ const genericText =
 const unnamed = (link) => !link.text && !link.labelHint;
 const generic = (link) => link.region === "body" && genericText.test(link.text);
 
+export function headingGaps(headings) {
+  const gaps = new Map();
+  let previous;
+  for (const [i, h] of headings.entries()) {
+    if (!h.text || (h.region && h.region !== "body")) continue;
+    if (previous && h.level > previous.level + 1) gaps.set(i, `H${previous.level} → H${h.level}`);
+    previous = h;
+  }
+  return gaps;
+}
+
 export function pageSignals(page, origin) {
   const { headings = [], links = [], images = [], tags = [] } = page;
   const meta = (key) => tags.find((tag) => tag.name === key)?.value?.trim() || "";
@@ -14,13 +25,7 @@ export function pageSignals(page, origin) {
     type: meta("og:type"),
     url: meta("og:url"),
   };
-  const jumps = [];
-  let previous;
-  for (const h of headings) {
-    if (!h.text || (h.region && h.region !== "body")) continue;
-    if (previous && h.level > previous.level + 1) jumps.push(`H${previous.level} → H${h.level} “${h.text}”`);
-    previous = h;
-  }
+  const jumps = Array.from(headingGaps(headings), ([i, jump]) => `${jump} “${headings[i].text}”`);
   const internal = links.filter((link) => new URL(link.url).origin === origin).length;
   return {
     titleLength: chars(page.title),

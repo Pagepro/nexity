@@ -1,3 +1,4 @@
+import { reportControls } from "./report-controls.mjs";
 import { reportPage, reportTime } from "./nexity-report.mjs";
 import { address } from "./http.mjs";
 import { esc, plural, table } from "./report-html.mjs";
@@ -13,11 +14,37 @@ export function grouped(findings) {
   return [...groups.values()];
 }
 const css = `
+:root{--positive:#86dcb0;--positive-soft:rgba(106,196,151,.065);--positive-border:rgba(134,220,176,.3);--issue-soft:rgba(255,100,103,.045)}
+.section-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.section-title button,.tree-toolbar button,.show-more{min-height:36px}
+.show-more{margin-top:14px}
+.issue,.tag.medium{color:var(--destructive)}
+.tag.medium{background:var(--destructive-soft)}
+.finding .next-step{color:var(--positive)}
+.finding .next-step{font-weight:500}
+.brief-list .proposal .index{color:var(--positive)}
+.brief .meta{display:flex;flex-wrap:wrap;gap:6px 20px}
+.brief .meta a{color:var(--muted)}
+.brief .meta a:hover{color:var(--fg)}
+.brief-list li{padding-block:15px}
+.brief-list .proposal a:after{color:var(--positive)}
+.brief-list .proposal .impact b{color:var(--positive)}
+.brief-list a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.tablewrap tr{scroll-margin-top:72px}
+.finding>.tablewrap{margin-top:18px}
+.finding .id{margin-bottom:20px}
+.finding .id a{font:400 13px var(--sans);margin-left:16px}
+@media screen{
+  .past-preview{display:none!important}
+  .searching .tablewrap tr.past-preview{display:table-row!important}
+  .searching .show-more{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .brief-list a{display:flex;align-items:baseline;gap:12px;justify-content:space-between;text-decoration:none}
 .brief-list a:hover strong{text-decoration:underline;text-underline-offset:4px}
 .brief-list code,.id{color:var(--muted)}
 .brief-list .index{font:400 18px/1.45 var(--heading);color:var(--faint)}
-.brief-list .high{color:var(--destructive)}
+.brief-list .high,.brief-list .medium{color:var(--destructive)}
 .brief-list a:after{content:"↓";font:400 16px var(--sans);color:var(--muted)}
 .brief-list code{display:block;margin-top:3px}
 .brief-list .impact{display:block;color:var(--muted);font-size:14px;max-width:70ch;margin-top:4px}
@@ -30,7 +57,7 @@ details{border-top:1px solid var(--border);scroll-margin-top:72px}
 summary{display:flex;align-items:center;gap:10px;list-style:none;padding:22px 0}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";font:350 20px/1 var(--sans);color:var(--muted)}
-details[open] summary:after{content:"−"}
+details[open]>summary:after{content:"−"}
 summary .name{flex:1;font:400 23px/1.25 var(--heading);letter-spacing:-.02em}
 summary .tag{text-transform:capitalize}
 dl{margin:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px 24px}
@@ -48,10 +75,13 @@ td:first-child{min-width:155px}
 #coverage li{margin:6px 0}
 section:target h2,details:target .name{text-decoration:underline;text-decoration-color:var(--input);text-underline-offset:6px}
 @media screen and (max-width:920px){
-  summary{display:grid;grid-template-columns:1fr auto auto;gap:8px}
-  summary .name{grid-column:1/3;grid-row:1;font-size:21px}
-  summary:after{grid-column:3;grid-row:1}
-  summary .tag{justify-self:start}
+  .finding>summary{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+  .finding>summary .name{grid-column:1/3;grid-row:1;font-size:21px}
+  .finding>summary:after{grid-column:3;grid-row:1}
+  .finding>summary .tag{justify-self:start}
+  .searching .tablewrap tr.past-preview{display:block!important}
+  .section-title button,.tree-toolbar button,.show-more{min-height:42px}
+  .brief-list li{gap:4px;grid-template-columns:28px minmax(0,1fr)}
   dl{display:block}dt:not(:first-child){margin-top:12px}
   .tablewrap{border:0;border-radius:0;overflow:visible}
   .tablewrap table,tbody,tr{display:block}
@@ -60,36 +90,12 @@ section:target h2,details:target .name{text-decoration:underline;text-decoration
   .tablewrap tr td{display:grid;grid-template-columns:32% minmax(0,1fr);gap:10px;padding:4px 0;border:0;min-width:0;width:auto!important}
   td:before{content:attr(data-label);font-size:12px;color:var(--muted)}
 }
-@media print{form,summary:after{display:none}td{min-width:0!important}table{table-layout:fixed}summary{break-after:avoid}}
-`;
-
-const interaction = `
-const filters = document.querySelector("form");
-if (filters) {
-  function filter(){
-    const term = filters.elements.namedItem("term").value.trim().toLowerCase();
-    const priority = filters.elements.namedItem("priority").value;
-    let visible = 0;
-    for (const group of document.querySelectorAll("[data-severity]")) {
-      group.hidden = (priority && group.dataset.severity !== priority) || !group.textContent.toLowerCase().includes(term);
-      if (!group.hidden) visible++;
-    }
-    filters.querySelector("output").textContent = document.documentElement.lang === "pl" ? "Widoczne grupy · " + visible : visible + (visible === 1 ? " group" : " groups");
-  }
-  filters.addEventListener("submit", e => e.preventDefault());
-  filters.addEventListener("input", filter);
-  document.querySelectorAll('.brief-list a[href^="#issue-"]').forEach(a => a.addEventListener("click", () => {
-    filters.reset();
-    filter();
-    document.getElementById(a.hash.slice(1)).open = true;
-  }));
+@media print{
+  :root{--positive:#146341;--positive-soft:#f0faf3;--issue-soft:#fff4f4}
+  form,summary:after,.show-more,[data-toggle-all]{display:none}
+  .finding[hidden]{display:block!important}
+  td{min-width:0!important}table{table-layout:fixed}summary{break-after:avoid}
 }
-let collapsed = [];
-addEventListener("beforeprint", () => {
-    collapsed = document.querySelectorAll("details:not([open])");
-    for (const group of collapsed) group.open = true;
-  });
-addEventListener("afterprint", () => { for (const group of collapsed) group.open = false; });
 `;
 
 const noteFor = (run, item) => run.editorial?.technical?.find((note) => note.rule === item.rule);
@@ -139,7 +145,7 @@ function brief(groups, run) {
       const detail = priority
         ? `<span class="impact"><b>${esc(priority)}</b> · ${esc(hint)}</span>`
         : `<code>${esc(short)}</code>`;
-      return `<li><span class="index ${esc(severity)}">0${i + 1}</span><a href="#${id}"><span><strong>${esc(label)}</strong>${detail}</span></a></li>`;
+      return `<li class="${severity ? "technical" : "proposal"}"><span class="index ${esc(severity)}">0${i + 1}</span><a href="#${id}"><span><strong>${esc(label)}</strong>${detail}</span></a></li>`;
     })
     .join("");
   const pending =
@@ -154,7 +160,7 @@ function brief(groups, run) {
     links.push(["findings", pl ? "Uwagi techniczne" : "Technical checks to review"]);
   if (!list && !links.length)
     links.push(["coverage", pl ? "Zakres i ograniczenia" : "Review coverage and limitations"]);
-  const secondary = links.map(([id, text]) => `<a href="#${id}">${text}</a>`).join(" · ");
+  const secondary = links.map(([id, text]) => `<a href="#${id}">${text}</a>`).join("");
   return `<div class="brief"><h2>${title}</h2>${pending}${list ? `<ol class="brief-list">${list}</ol>` : ""}${secondary ? `<p class="meta">${secondary}</p>` : ""}</div>`;
 }
 
@@ -169,7 +175,8 @@ function findings(groups, run) {
   <select name="priority" aria-label="Priority"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="review">Review</option></select>
   <output aria-live="polite">${plural(groups.length, "group")}</output></form>`;
   return `<section id="findings"><h2>${pl ? "Wyniki techniczne" : run.signals ? "Technical findings" : "Findings"}</h2>
-  ${filter}
+  ${groups.length > 4 || groups.some((items) => items.length > 5) ? filter : ""}
+  <div id="finding-list">
   ${groups
     .map((items, i) => {
       const first = items[0];
@@ -180,11 +187,11 @@ function findings(groups, run) {
       const owner = pl
         ? { Editor: "Redakcja", Developer: "Programista" }[first.owner] || first.owner
         : first.owner;
-      return `<details id="issue-${i + 1}" data-severity="${esc(first.severity)}"${i < 3 ? " open" : ""}>
+      return `<details class="finding" id="issue-${i + 1}" data-severity="${esc(first.severity)}"${i === 0 && first.severity !== "review" ? " open" : ""}>
       <summary><span class="name">${esc(note?.problem || first.label)}</span><span class="tag ${esc(first.severity)}">${esc(priority)}</span><span class="meta">${pl ? items.length + " URL" : plural(items.length, "URL")}</span></summary>
       <dl>
       ${note ? `<dt>${pl ? "Znaczenie" : "Impact"}</dt><dd>${esc(note.impact)}</dd>` : ""}
-      <dt>${pl ? "Kto" : "Owner"}</dt><dd>${esc(owner)}</dd><dt>${pl ? "Co zrobić" : "Next step"}</dt><dd>${esc(note?.action || first.fix)}</dd><dt>${pl ? "Jak sprawdzić" : "Verify"}</dt><dd>${esc(note?.verify || first.verify)}</dd></dl>
+      <dt>${pl ? "Kto" : "Owner"}</dt><dd>${esc(owner)}</dd><dt class="next-step">${pl ? "Co zrobić" : "Next step"}</dt><dd>${esc(note?.action || first.fix)}</dd><dt>${pl ? "Jak sprawdzić" : "Verify"}</dt><dd>${esc(note?.verify || first.verify)}</dd></dl>
       ${table(
         pl
           ? ["URL", "Wynik pomiaru", "Dokument", "Ścieżka", run.searchCount && "Wyświetlenia", "Zmiana"]
@@ -198,10 +205,10 @@ function findings(groups, run) {
           f.state,
         ]),
       )}
-      <code class="id">${esc(first.rule)}</code>
+      <code class="id">${esc(first.rule)}${run.signals && ["heading", "heading-empty", "heading-order"].includes(first.rule) ? `<a href="#outline">${pl ? "Zobacz hierarchię" : "View heading outline"} ↓</a>` : ""}</code>
     </details>`;
     })
-    .join("")}</section>`;
+    .join("")}</div></section>`;
 }
 
 function changes(run) {
@@ -299,7 +306,8 @@ export function report(run, pages) {
   const page = run.signals && pages[0];
   const review = run.editorial;
   const pl = review?.language === "pl";
-  const editsFirst = review && !groups.some(([f]) => f.severity !== "review");
+  const hasIssues = groups.some(([f]) => f.severity !== "review");
+  const editsFirst = review && !hasIssues;
   const fixes = review?.fixes.length || 0;
   const linkCount = page?.linkChecks?.length || 0;
   const ledeHtml =
@@ -347,7 +355,7 @@ export function report(run, pages) {
           issues,
           [c.skipped + c.unavailable, "skipped or unavailable", run.skipped.length ? "skipped" : "coverage"],
         ];
-  const proposals = suggestedEdits(review);
+  const proposals = suggestedEdits(review, editsFirst);
   const issuesHtml = groups.length ? findings(groups, run) : "";
   const editLink = fixes && ["edits", pl ? "Proponowane zmiany" : "Suggested edits", fixes];
   return reportPage({
@@ -358,7 +366,14 @@ export function report(run, pages) {
     headHtml: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     ledeHtml,
     figures,
-    css: css + (page ? pageCss : ""),
+    css: [
+      css,
+      page && pageCss,
+      fixes && '.figures a[href="#edits"] .v{color:var(--positive)}',
+      hasIssues && '.figures a[href="#findings"] .v{color:var(--destructive)}',
+    ]
+      .filter(Boolean)
+      .join("\n"),
     nav: [
       [
         pl ? "Audyt" : "Audit",
@@ -411,6 +426,6 @@ export function report(run, pages) {
     briefHtml: brief(groups, run),
     contentHtml: `${editsFirst ? proposals + issuesHtml : issuesHtml + proposals}${run.changes ? changes(run) : ""}${editorial(review)}${pageDetails(run, page)}${coverage(run)}${evidence(run, pages, preview)}
       <p class="note">${pl ? "Stan indeksowania w Google sprawdzisz w Search Console." : "Technical signals describe this run. Actual Google indexing requires Search Console verification."}</p>`,
-    endHtml: `<script>${interaction}${fixes ? copyEdits : ""}</script>`,
+    endHtml: `<script>(${reportControls.toString()})();${fixes ? copyEdits : ""}</script>`,
   });
 }

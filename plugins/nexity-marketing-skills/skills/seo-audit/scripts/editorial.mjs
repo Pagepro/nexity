@@ -262,5 +262,5 @@ export function validateReview(review, input, findings = []) {
     return edit;
   });
   edits.sort((a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority));
-  return { ...review, fixes: edits };
+  return { ...review, language: review.language ?? "en", fixes: edits };
 }
