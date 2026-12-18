@@ -126,7 +126,7 @@ const promoteHeading = (
   context: MarkdownContext,
   { anyLevel = false }: { anyLevel?: boolean } = {},
 ) => {
-  const leading = leadingHeading(content, { anyLevel });
+  const leading = leadingHeading(content, { anyLevel, context });
 
   return leading
     ? { title: leading.text, context: { ...context, skipBlockKey: leading.key } }

@@ -316,7 +316,9 @@ Meridian demo dataset, `seed/meridian.tar.gz` (pages, posts, case studies, podca
 episodes, authors, testimonials, integrations, the listing pages, header,
 footer, Site settings and their images), with `sanity dataset import --replace`:
 demo documents with the same `_id` are overwritten, your own documents stay. It
-uses `SANITY_API_WRITE_TOKEN` or your `sanity login` session. See
+uses `SANITY_API_WRITE_TOKEN` or your `sanity login` session. The same run then
+imports the benchmark pages (`seed/benchmarks-content.ndjson`) and the 1,920
+example records of `seed/benchmarks.csv`. See
 [`seed/README.md`](seed/README.md). Or create them in the Studio at `/admin`:
 
 ### Required Documents
@@ -405,7 +407,7 @@ Pre-built schemas (defined in `studio/src/sanity/schemaTypes/`):
 - `podcast-episode` - Podcast episode detail document
 - `benchmarks-listing-page` - Benchmarks page (singleton)
 - `industry` - Industry page under `/benchmarks`
-- `benchmark` - One benchmark record (industry, company size, region, quarter), loaded with `node scripts/import-benchmarks.mjs` from `web/`
+- `benchmark` - One benchmark record (industry, company size, region, quarter), loaded by `pnpm seed`, and from your own CSV with `pnpm benchmarks:import <file.csv> --write` in `web/` (without `--write` it only checks the file)
 - `benchmark-edition` - The quarter the site shows (singleton)
 - `author` - Author of posts, case studies and episodes
 - `testimonial` - Reusable testimonial

@@ -84,7 +84,7 @@ test("fixtures: the text a visitor sees is in the Markdown", () => {
     "podcast-listing": ["## Every conversation, by topic."],
     "benchmark-table": [
       "## Find the deals that look like yours",
-      "[Sortable table of sales benchmarks]",
+      "No benchmark figures to show yet.",
     ],
     "shared-section-ref": ["## One bundle, every page"],
   };

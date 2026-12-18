@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 
-import { yearEarlier } from "@/lib/benchmarks/calc";
 import { formatCount, formatQuarter, formatShortQuarter } from "@/lib/benchmarks/format";
 import type { TrendPoint } from "@/lib/benchmarks/types";
 
@@ -61,8 +60,7 @@ export const TrendChart = ({
   const last = points.length - 1;
   const shown = activeIndex ?? last;
   const active = points[shown];
-  const previous = points[shown - 1];
-  const yearAgo = points.find((point) => point.quarter === yearEarlier(active.quarter));
+  const { previous, yearAgo } = active;
   const activeBaseline = baselineByQuarter.get(active.quarter);
 
   const line = (values: (number | undefined)[]) =>
@@ -97,7 +95,7 @@ export const TrendChart = ({
           <span>
             {previous
               ? `${formatDifference(active[key] - previous[key])} vs previous quarter`
-              : "First quarter on record"}
+              : "No figure a quarter earlier"}
           </span>
           <span>
             {yearAgo

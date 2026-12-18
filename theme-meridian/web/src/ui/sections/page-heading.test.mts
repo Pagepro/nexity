@@ -45,6 +45,13 @@ describe("findPageHeadingSectionIndex", () => {
     assert.equal(hasPageHeadingSection([{ ...stats, layout: "default" }]), true);
   });
 
+  it("counts a benchmark table: it shows its heading with no rows too", () => {
+    assert.equal(
+      findPageHeadingSectionIndex([{ _type: "benchmark-table", content: [heading] }]),
+      0,
+    );
+  });
+
   it("handles missing sections", () => {
     assert.equal(findPageHeadingSectionIndex(null), -1);
     assert.equal(hasPageHeadingSection([null, undefined]), false);

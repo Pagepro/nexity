@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit",
     "check:client": "node scripts/check-client-boundaries.mjs",
     "envs:validate": "tsx ./src/scripts/validateEnvs.ts",
-    "seed": "node scripts/seed.mjs",
+    "seed": "node --experimental-strip-types scripts/seed.mjs",
+    "benchmarks:import": "node --experimental-strip-types scripts/import-benchmarks.mjs",
     "test": "node --experimental-strip-types --import ./scripts/test/register-resolve.mjs --test \"scripts/**/*.test.mjs\" \"src/**/*.test.mts\""
   },
   "dependencies": {

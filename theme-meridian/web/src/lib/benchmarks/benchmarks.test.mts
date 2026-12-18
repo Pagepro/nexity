@@ -6,6 +6,7 @@ import {
   buildBenchmarks,
   buildTrend,
   cycleTrend,
+  previousQuarter,
   yearEarlier,
 } from "./calc.ts";
 import {
@@ -84,6 +85,20 @@ test("an imported quarter stays hidden until the edition points to it", () => {
     buildTrend(records, "2026-Q2").map(({ quarter }) => quarter),
     ["2026-Q2"],
   );
+});
+
+test("a trend point compares with calendar quarters, also past the cut", () => {
+  const quarters = ["2025-Q2", "2025-Q4", "2026-Q1", "2026-Q2"];
+  const records = quarters.map((quarter, index) =>
+    record({ _id: quarter, quarter, cycleDays: 50 + index * 10 }),
+  );
+  const [first, , last] = buildTrend(records, "2026-Q2", 3);
+
+  assert.equal(first.quarter, "2025-Q4");
+  assert.equal(first.previous, null);
+  assert.equal(last.previous?.cycleDays, 70);
+  assert.equal(last.yearAgo?.cycleDays, 50);
+  assert.equal(previousQuarter("2026-Q1"), "2025-Q4");
 });
 
 test("a record of an unknown industry is left out", () => {

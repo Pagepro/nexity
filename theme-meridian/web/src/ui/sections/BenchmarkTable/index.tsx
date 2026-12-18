@@ -4,7 +4,7 @@ import { getBenchmarks } from "@/sanity/lib/queries/benchmarks";
 import RichText from "@/ui/RichText";
 
 import { BenchmarkTableClient } from "./client-lazy";
-import { DEFAULT_PER_PAGE } from "./constants";
+import { DEFAULT_PER_PAGE, EMPTY_MESSAGE } from "./constants";
 import { BenchmarkTableProps } from "./types";
 import { onlyIndustries } from "./utils";
 
@@ -18,11 +18,13 @@ const BenchmarkTable = async ({
   const benchmarks = await getBenchmarks();
   const rows = onlyIndustries(benchmarks?.rows ?? [], industries);
 
-  if (!benchmarks || !rows.length) {
+  const hasRows = Boolean(benchmarks && rows.length);
+  // The page takes its H1 from this heading, so it stays when there is nothing to list yet.
+  if (!hasRows && !pretitle && !content) {
     return null;
   }
 
-  const quarter = formatQuarter(benchmarks.quarter);
+  const quarter = benchmarks ? formatQuarter(benchmarks.quarter) : "";
 
   return (
     <section className="py-12 md:py-24" {...sectionProps(props)}>
@@ -34,17 +36,23 @@ const BenchmarkTable = async ({
           </div>
         )}
 
-        <BenchmarkTableClient
-          // A new edition replaces every row, so filters and "show more" start over.
-          key={benchmarks.quarter}
-          rows={rows}
-          perPage={perPage || DEFAULT_PER_PAGE}
-          caption={`Sales benchmarks by segment, ${quarter}`}
-        />
+        {benchmarks && hasRows ? (
+          <>
+            <BenchmarkTableClient
+              // A new edition replaces every row, so filters and "show more" start over.
+              key={benchmarks.quarter}
+              rows={rows}
+              perPage={perPage || DEFAULT_PER_PAGE}
+              caption={`Sales benchmarks by segment, ${quarter}`}
+            />
 
-        <p className="w-full text-14 text-muted-foreground">
-          {quarter}. {benchmarks.note}
-        </p>
+            <p className="w-full text-14 text-muted-foreground">
+              {quarter}. {benchmarks.note}
+            </p>
+          </>
+        ) : (
+          <p className="text-14 text-muted-foreground">{EMPTY_MESSAGE}</p>
+        )}
       </div>
     </section>
   );

@@ -10,7 +10,7 @@ import {
   lossReasonLabel,
   regionLabel,
 } from "@/lib/benchmarks/format";
-import { joinBlocks, paragraph, presenceHint, table } from "@/lib/markdown/blocks";
+import { joinBlocks, paragraph, table } from "@/lib/markdown/blocks";
 import { markdownText } from "@/lib/markdown/escape";
 import { portableTextToMarkdown } from "@/lib/markdown/portable-text";
 import {
@@ -19,7 +19,7 @@ import {
   type SectionMarkdownSerializer,
 } from "@/lib/markdown/sections";
 
-import { COLUMNS, DEFAULT_SORT } from "./constants";
+import { COLUMNS, DEFAULT_SORT, EMPTY_MESSAGE } from "./constants";
 import type { SortKey, TableRow } from "./types";
 import { onlyIndustries, sortRows } from "./utils";
 
@@ -53,7 +53,7 @@ export const benchmarkTableToMarkdown: SectionMarkdownSerializer<
           COLUMNS.map(({ label }) => label),
           rows.map((row) => COLUMNS.map(({ key }) => markdownText(CELLS[key](row)))),
         )
-      : presenceHint("Sortable table of sales benchmarks"),
+      : paragraph(EMPTY_MESSAGE),
     benchmarks &&
       paragraph(`${formatQuarter(benchmarks.quarter)}. ${benchmarks.note ?? ""}`),
   ]);

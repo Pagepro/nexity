@@ -1,9 +1,10 @@
 // oxlint-disable no-console
 // Checks a CSV of benchmark records and, with --write, publishes them. Nothing is written
-// unless every row is valid. A record's `_id` comes from its segment and quarter, so importing
-// a corrected file updates the same records instead of adding new ones.
+// unless every row is valid. A record's `_id` comes from its industry document, segment and
+// quarter, so importing a corrected file updates the same records instead of adding new ones.
+// A record an older import wrote for the same segment under another `_id` is deleted.
 //
-// Usage (from web/): node scripts/import-benchmarks.mjs [file.csv] [--dataset=name] [--write]
+// Usage (from web/): pnpm benchmarks:import [file.csv] [--dataset=name] [--write]
 //
 // The industry column holds an Industry's slug. The site shows a new quarter only after
 // Benchmark edition points to it.
@@ -24,7 +25,7 @@ import {
   QUARTER_PATTERN,
 } from "../../studio/src/consts/benchmarks.ts";
 
-import { parseBenchmarks } from "./benchmarks-csv.mjs";
+import { parseBenchmarks, supersededIds } from "./benchmarks-csv.mjs";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -89,6 +90,21 @@ console.log(
   `${records.length} valid records, ${quarters[0]} to ${quarters.at(-1)}, for ${projectId}/${dataset}.`,
 );
 
+const superseded = supersededIds(
+  await client.fetch(
+    `*[_type == "benchmark" && quarter in $quarters]{
+      _id, "industry": industries[0]._ref, quarter, companySize, region
+    }`,
+    { quarters },
+  ),
+  records,
+);
+if (superseded.length) {
+  console.log(
+    `${superseded.length} record(s) of the same segments under an older id will be deleted.`,
+  );
+}
+
 if (!shouldWrite) {
   console.log("Dry run. Add --write to publish them.");
   process.exit(0);
@@ -105,3 +121,12 @@ for (let start = 0; start < records.length; start += BATCH_SIZE) {
     `Published ${Math.min(start + BATCH_SIZE, records.length)}/${records.length}`,
   );
 }
+
+// After the new records are in, so a stopped run never leaves a segment without a record.
+for (let start = 0; start < superseded.length; start += BATCH_SIZE) {
+  const transaction = client.transaction();
+  for (const id of superseded.slice(start, start + BATCH_SIZE)) transaction.delete(id);
+  // oxlint-disable-next-line no-await-in-loop -- one batch at a time keeps under the rate limit
+  await transaction.commit({ visibility: "async" });
+}
+if (superseded.length) console.log(`Deleted ${superseded.length} older record(s).`);

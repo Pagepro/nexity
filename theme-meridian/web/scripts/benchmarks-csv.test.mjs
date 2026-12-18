@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseBenchmarks } from "./benchmarks-csv.mjs";
+import { parseBenchmarks, supersededIds } from "./benchmarks-csv.mjs";
 
 const HEADER =
   "industry,quarter,companySize,region,winRate,cycleDays,dealValue,stakeholders,lossReason,sampleSize";
@@ -20,9 +20,44 @@ test("a valid row becomes a record with a stable id", () => {
   const { records, errors } = parse(VALID);
 
   assert.deepEqual(errors, []);
-  assert.equal(records[0]._id, "benchmark-2026-q3-fintech-1-50-dach");
+  assert.equal(records[0]._id, "benchmark-2026-q3-industry-fintech-1-50-dach");
   assert.equal(records[0].industries[0]._ref, "industry-fintech");
   assert.equal(records[0].winRate, 22.5);
+});
+
+test("a renamed slug keeps the record's id, and the slug-based record is replaced", () => {
+  const options = {
+    companySizes: ["1-50"],
+    regions: ["dach"],
+    lossReasons: ["price"],
+    quarterPattern: /^\d{4}-Q[1-4]$/,
+  };
+  const { records } = parseBenchmarks(
+    [HEADER, VALID.replace("fintech", "fin")].join("\n"),
+    {
+      ...options,
+      industryIds: new Map([["fin", "industry-fintech"]]),
+    },
+  );
+  const segment = {
+    industry: "industry-fintech",
+    quarter: "2026-Q3",
+    companySize: "1-50",
+    region: "dach",
+  };
+
+  assert.equal(records[0]._id, parse(VALID).records[0]._id);
+  assert.deepEqual(
+    supersededIds(
+      [
+        { ...segment, _id: "benchmark-2026-q3-fintech-1-50-dach" },
+        { ...segment, _id: records[0]._id },
+        { ...segment, _id: "benchmark-2026-q3-fintech-1-50-nordics", region: "nordics" },
+      ],
+      records,
+    ),
+    ["benchmark-2026-q3-fintech-1-50-dach"],
+  );
 });
 
 test("each bad value is reported with its line", () => {

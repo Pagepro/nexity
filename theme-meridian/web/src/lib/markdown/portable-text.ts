@@ -71,23 +71,35 @@ const asBlocks = (value: unknown): PortableTextBlock[] =>
 const isTextBlock = (block: PortableTextBlock) =>
   (block._type ?? "block") === "block" && Array.isArray(block.children);
 
-export const blockPlainText = (block: PortableTextBlock): string =>
-  cleanText((block.children ?? []).map((span) => span?.text ?? "").join(""));
+// With a context, a benchmark figure inside the text reads as its value; without one it is left out.
+export const blockPlainText = (
+  block: PortableTextBlock,
+  context?: MarkdownContext,
+): string =>
+  cleanText(
+    (block.children ?? [])
+      .map((child) => (context ? resolveInlineObject(child, context) : child)?.text ?? "")
+      .join(""),
+  );
 
 export const portableTextToPlainText = (value: unknown): string =>
-  asBlocks(value).filter(isTextBlock).map(blockPlainText).filter(Boolean).join("\n");
+  asBlocks(value)
+    .filter(isTextBlock)
+    .map((block) => blockPlainText(block))
+    .filter(Boolean)
+    .join("\n");
 
 // By default only a `heading-1` qualifies; `anyLevel` accepts any heading style.
 export const leadingHeading = (
   value: unknown,
-  { anyLevel = false }: { anyLevel?: boolean } = {},
+  { anyLevel = false, context }: { anyLevel?: boolean; context?: MarkdownContext } = {},
 ): { key: string | null; text: string } | null => {
   const first = asBlocks(value)[0];
   const style = first && isTextBlock(first) ? cleanText(first.style) : "";
   const qualifies = anyLevel ? Boolean(HEADING_LEVELS[style]) : style === "heading-1";
   if (!first || !qualifies) return null;
 
-  const text = blockPlainText(first);
+  const text = blockPlainText(first, context);
 
   return text ? { key: first._key ?? null, text } : null;
 };
