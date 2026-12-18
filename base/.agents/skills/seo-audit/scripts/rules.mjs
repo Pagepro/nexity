@@ -15,6 +15,7 @@ const status = (page) =>
 const comparable = (page) => page?.observed && page.url === page.final;
 const tag = (page, name) => page.tags.filter((t) => t.name === name).map((t) => t.value);
 const clean = (value) => value?.toLowerCase().replace(/\s+/g, " ").trim();
+const id = (rule, url, subject = "") => JSON.stringify([rule, url, subject]);
 
 function linkGraph(pages, root) {
   const edges = new Map(),
@@ -315,6 +316,34 @@ function directiveChecks(test, page, { nexity, pageOnly }, maps, production, all
     );
 }
 
+function languageChecks(test, page, byUrl) {
+  const alternates = new Map();
+  for (const { code, url } of page.languages) {
+    const language = clean(code);
+    if (!alternates.has(language)) alternates.set(language, new Set());
+    alternates.get(language).add(url);
+  }
+  for (const [language, urls] of alternates) {
+    const targets = [...urls].map((url) => byUrl.get(url));
+    const broken = targets.filter(
+      (other) => failure(other) || (comparable(other) && !other.languages.some((l) => l.url === page.url)),
+    );
+    if (!broken.length && !targets.every(comparable)) continue;
+    test(
+      "language-return",
+      broken.length,
+      "medium",
+      "Language alternate unreachable or missing a return link",
+      language + " · " + broken.map(status).join(" · "),
+      "Developer",
+      "Review hreflang entries on both pages.",
+      "Confirm reachable, reciprocal URLs.",
+      broken[0]?.url,
+      language,
+    );
+  }
+}
+
 function destinationChecks(test, page, byUrl, pageOnly) {
   const { url, doc } = page;
   if (!doc?.nofollow)
@@ -379,23 +408,10 @@ function destinationChecks(test, page, byUrl, pageOnly) {
       "Choose a direct, crawlable preferred URL.",
       "Fetch the target and confirm its directives and canonical.",
       page.canonical,
+      "",
     );
   }
-  for (const alt of page.languages) {
-    const other = byUrl.get(alt.url);
-    if (comparable(other) || failure(other))
-      test(
-        "language-return",
-        failure(other) || !other.languages.some((l) => l.url === url),
-        "medium",
-        "Language alternate unreachable or missing a return link",
-        alt.code + " · " + status(other),
-        "Developer",
-        "Review hreflang entries on both pages.",
-        "Confirm reachable, reciprocal URLs.",
-        alt.url,
-      );
-  }
+  languageChecks(test, page, byUrl);
   if (!pageOnly) {
     for (const link of page.links) {
       const to = byUrl.get(link.url);
@@ -502,8 +518,8 @@ function contentChecks(test, page, nexity, duplicates, complete) {
     "Inspect the rendered image attributes.",
   );
   for (const [field, group] of Object.entries(duplicates)) {
-    if (!complete && group(page).length <= 1) continue;
     const matches = group(page);
+    if (!matches.length || (!complete && matches.length === 1)) continue;
     test(
       "duplicate-" + field,
       matches.length > 1,
@@ -513,7 +529,6 @@ function contentChecks(test, page, nexity, duplicates, complete) {
       "Editor",
       "Compare the pages and their search intent before differentiating or consolidating.",
       "Recheck the same set of canonical pages.",
-      matches[0] || "",
     );
   }
 }
@@ -633,8 +648,28 @@ function overlapChecks(at, indexable) {
   }
 }
 
-function compare(previous, findings, checked, byUrl, complete, indexable, duplicates) {
-  for (const old of previous.findings) {
+// Up to 2.8.1 a group member or destination URL was part of these keys.
+function baseline(findings) {
+  const unique = new Map();
+  for (const finding of findings) {
+    const { rule, url, evidence } = finding;
+    let { key, target } = finding;
+    if (rule.startsWith("duplicate-")) {
+      key = id(rule, url);
+      target = "";
+    } else if (rule === "canonical-target") {
+      key = id(rule, url);
+    } else if (rule === "language-return" && key === id(rule, url, target) && evidence) {
+      key = id(rule, url, clean(evidence.split(" · ", 1)[0]));
+    }
+    if (!unique.has(key)) unique.set(key, { ...finding, key, target });
+  }
+  return unique;
+}
+
+function compare(previous, findings, checked, byUrl, complete) {
+  const prior = baseline(previous.findings);
+  for (const old of prior.values()) {
     const page = byUrl.get(old.url);
     if (!comparable(page) || page.noindex || (previous.hadRendered && !page.rendered)) continue;
     if (old.rule === "broken-link" && !page.links.some((l) => l.url === old.target) && page.words > 2)
@@ -644,18 +679,10 @@ function compare(previous, findings, checked, byUrl, complete, indexable, duplic
       const peers = previous.findings.filter((f) => f.rule === old.rule && f.target === old.target);
       if (peers.every((p) => byUrl.get(p.url)?.search)) checked.add(old.key);
     }
-    if (
-      old.rule.startsWith("duplicate-") &&
-      complete &&
-      indexable.includes(page) &&
-      duplicates[old.rule.slice(10)]?.(page).length === 1
-    )
-      checked.add(old.key);
   }
   const now = new Set(findings.map((f) => f.key));
-  const old = new Set(previous.findings.map((f) => f.key));
-  for (const item of findings) item.state = old.has(item.key) ? "persistent" : "new";
-  return previous.findings
+  for (const item of findings) item.state = prior.has(item.key) ? "persistent" : "new";
+  return [...prior.values()]
     .filter((item) => !now.has(item.key))
     .map(({ key, rule, url, target, label }) => ({
       key,
@@ -674,10 +701,9 @@ export function evaluate(data, config) {
   const byUrl = new Map(pages.map((page) => [page.url, page]));
   const findings = [],
     checked = new Set();
-  const id = (rule, url, target = "") => JSON.stringify([rule, url, target]);
   function at(url) {
-    return (rule, problem, severity, label, evidence, owner, fix, verify, target = "") => {
-      const key = id(rule, url, target);
+    return (rule, problem, severity, label, evidence, owner, fix, verify, target = "", subject = target) => {
+      const key = id(rule, url, subject);
       if (checked.has(key)) return;
       checked.add(key);
       if (!problem) return;
@@ -770,6 +796,6 @@ export function evaluate(data, config) {
       b.impressions - a.impressions ||
       a.key.localeCompare(b.key),
   );
-  const changes = previous && compare(previous, findings, checked, byUrl, complete, indexable, duplicates);
+  const changes = previous && compare(previous, findings, checked, byUrl, complete);
   return { findings, changes };
 }

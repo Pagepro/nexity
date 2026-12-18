@@ -10,7 +10,8 @@ import { findingPrompt, promptCss } from "./agent-prompt.mjs";
 export function grouped(findings) {
   const groups = new Map();
   for (const item of findings) {
-    const key = JSON.stringify([item.rule, item.owner, item.severity, item.target, item.fix]);
+    const group = item.rule.startsWith("duplicate-") ? item.evidence : item.target;
+    const key = JSON.stringify([item.rule, item.owner, item.severity, group, item.fix]);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
   }

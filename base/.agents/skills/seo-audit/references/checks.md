@@ -46,4 +46,6 @@ Strong is 100, Good is 80–99, Needs attention is 50–79 and Critical is 0–4
 
 Repeat the original command with fresh exports and `--verify=<run>/findings.json`. Use the same origin, scope, profile, environment and preview. Preserve the same priority and intentional exclusion paths unless the owner changed them. A timeout, inaccessible page or skipped check cannot confirm a repair. Review the linked targets and verify any site-wide effect before closing a task. A prior unverified finding is carried forward to the next comparison.
 
+Verification tracks duplicate titles, descriptions and page text by rule and source page. If one page leaves a group, the remaining matches stay open. Only a complete crawl can confirm that a value is unique. A canonical check follows the source page, and an alternate check follows the source page and language code. Changing the destination keeps the issue open until the new destination passes the check. If the crawler cannot check it, the finding stays unverified.
+
 For a single page, verification reuses the target query and link limit unless overridden. It compares technical findings only. Read the new snapshot and complete a fresh editorial review. Check the previous drafts against the new text yourself.

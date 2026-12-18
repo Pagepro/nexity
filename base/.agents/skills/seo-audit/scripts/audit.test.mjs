@@ -305,6 +305,161 @@ test("home outside sitemap, nested sitemap, common footer, crawl depth and escap
   assert.ok(output.includes("&lt;script&gt;evil()"));
 });
 
+test("verification keeps the remaining duplicate titles and descriptions open after the first page changes", async (t) => {
+  const paths = ["/a", "/b", "/c"];
+  const routes = { "/": markup("/", paths.map((path) => `<a href="${path}">${path}</a>`).join("")) };
+  for (const path of paths)
+    routes[path] = markup(path)
+      .replace("Title " + path, "Shared title")
+      .replace("Summary " + path, "Shared summary");
+  const { site, options } = await fixture(t, routes);
+  const first = await audit(options);
+  routes["/a"] = markup("/a");
+  const next = await audit({ ...options, verify: join(first.dir, "findings.json") });
+  for (const rule of ["duplicate-title", "duplicate-description"]) {
+    const original = first.run.findings.filter((f) => f.rule === rule);
+    const remaining = next.run.findings.filter((f) => f.rule === rule);
+    assert.equal(original.length, 3);
+    assert.deepEqual(
+      remaining.map((f) => [f.url, f.state]),
+      [
+        [site + "/b", "persistent"],
+        [site + "/c", "persistent"],
+      ],
+    );
+    assert.deepEqual(
+      remaining.map((f) => f.key),
+      original.slice(1).map((f) => f.key),
+    );
+    assert.ok(remaining.every((f) => f.evidence === site + "/b · " + site + "/c"));
+    assert.deepEqual(
+      next.run.changes.filter((f) => f.rule === rule).map((f) => [f.url, f.state]),
+      [[site + "/a", "fixed"]],
+    );
+  }
+  assert.ok(!next.run.changes.some((f) => f.state === "unverified"));
+  assert.match(await readFile(join(next.dir, "report.html"), "utf8"), /0 since last audit/);
+});
+
+test("verification keeps duplicate text groups separate and waits for a complete crawl to confirm a fix", async (t) => {
+  const routes = { "/": markup("/") };
+  const { site, options } = await fixture(t, routes);
+  const paths = ["/a", "/b", "/c", "/d", "/e"];
+  routes["/sitemap.xml"] = xml(paths.map((path) => site + path));
+  for (const path of paths) {
+    const text = (path < "/d" ? "First article. " : "Second article. ").repeat(20);
+    routes[path] = markup(path).replace(/<body>.*<\/body>/s, `<body><h1>Article</h1><p>${text}</p></body>`);
+  }
+  const first = await audit(options);
+  const verify = join(first.dir, "findings.json");
+  routes["/a"] = routes["/a"].replaceAll("First article", "Revised article");
+  const { run } = await audit({ ...options, verify });
+  const remaining = run.findings.filter((f) => f.rule === "duplicate-digest");
+  assert.deepEqual(
+    grouped(remaining).map((group) => group.map((f) => f.url)),
+    [
+      [site + "/b", site + "/c"],
+      [site + "/d", site + "/e"],
+    ],
+  );
+  assert.ok(remaining.every((f) => f.state === "persistent"));
+  assert.deepEqual(
+    run.changes.filter((f) => f.rule === "duplicate-digest").map((f) => f.state),
+    ["fixed"],
+  );
+  const partial = await audit({ ...options, verify, "max-pages": 2 });
+  assert.equal(
+    partial.run.changes.find((f) => f.rule === "duplicate-digest" && f.url === site + "/a").state,
+    "unverified",
+  );
+});
+
+test("verification tracks a replacement canonical by source and hreflang targets by language", async (t) => {
+  const alt = (code, href) => `<link rel="alternate" hreflang="${code}" href="${href}">`;
+  const home = (canonical, alternates) =>
+    markup("/", "", alternates).replace('rel="canonical" href="/"', `rel="canonical" href="${canonical}"`);
+  const routes = {
+    "/": home("/missing", alt("fr", "/fr-old") + alt("de", "/de-old")),
+    "/valid": markup("/valid"),
+    "/de": markup("/de", "", alt("en", "/")),
+    "/fr": markup("/fr", "", alt("en", "/")),
+  };
+  const { options, site } = await fixture(t, routes);
+  const first = await audit(options);
+  const relevant = (f) => f.url === site + "/" && ["canonical-target", "language-return"].includes(f.rule);
+  assert.equal(first.run.findings.filter(relevant).length, 3);
+  routes["/"] = home("/still-missing", alt("de", "/de") + alt("FR", "/fr-new"));
+  const second = await audit({ ...options, verify: join(first.dir, "findings.json") });
+  assert.deepEqual(
+    second.run.findings.filter(relevant).map((f) => [f.target, f.state]),
+    [
+      [site + "/still-missing", "persistent"],
+      [site + "/fr-new", "persistent"],
+    ],
+  );
+  assert.deepEqual(
+    second.run.changes.filter(relevant).map((f) => [f.target, f.state]),
+    [[site + "/de-old", "fixed"]],
+  );
+  const verify = join(second.dir, "findings.json");
+  routes["/"] = home("/valid", alt("fr", "/fr"));
+  const third = await audit({ ...options, verify });
+  assert.deepEqual(
+    third.run.changes.filter(relevant).map((f) => f.state),
+    ["fixed", "fixed"],
+  );
+  const partial = await audit({ ...options, verify, "max-pages": 1 });
+  assert.deepEqual(
+    partial.run.changes.filter(relevant).map((f) => f.state),
+    ["unverified", "unverified"],
+  );
+});
+
+test("verification accepts 2.8.1 keys and collapses stale copies from earlier comparisons", async (t) => {
+  const routes = {
+    "/": markup("/", '<a href="/b">B</a><a href="/c">C</a>'),
+    "/b": markup("/b").replace("Title /b", "Shared"),
+    "/c": markup("/c").replace("Title /c", "Shared"),
+  };
+  const { site, options } = await fixture(t, routes);
+  const prior = (rule, path, target, evidence) => ({
+    rule,
+    url: site + path,
+    target: site + target,
+    evidence,
+    key: JSON.stringify([rule, site + path, site + target]),
+  });
+  const verify = join(options.out, "legacy.json");
+  await writeFile(
+    verify,
+    JSON.stringify({
+      format: 1,
+      target: site + "/",
+      environment: "production",
+      pageOnly: false,
+      offline: false,
+      nexity: false,
+      findings: [
+        prior("duplicate-title", "/b", "/b"),
+        prior("canonical-target", "/", "/old"),
+        prior("language-return", "/", "/fr-old", "fr · 404 " + site + "/fr-old"),
+      ],
+      changes: [{ ...prior("duplicate-title", "/b", "/a"), state: "unverified" }],
+    }),
+  );
+  routes["/"] = routes["/"].replace("</head>", '<link rel="alternate" hreflang="fr" href="/fr-new"></head>');
+  const { run } = await audit({ ...options, verify });
+  assert.equal(run.findings.find((f) => f.rule === "language-return").state, "persistent");
+  assert.deepEqual(
+    run.findings.filter((f) => f.rule === "duplicate-title").map((f) => f.state),
+    ["persistent", "new"],
+  );
+  assert.deepEqual(
+    run.changes.map((f) => [f.rule, f.state]),
+    [["canonical-target", "fixed"]],
+  );
+});
+
 test("header-only exclusion and redirect chains, including blocked hops", async (t) => {
   const redirect = (to) => (_, res) => {
     res.writeHead(301, { location: to });
