@@ -415,7 +415,7 @@ test("verification tracks a replacement canonical by source and hreflang targets
   );
 });
 
-test("verification accepts 2.8.1 keys and collapses stale copies from earlier comparisons", async (t) => {
+test("verification accepts legacy URL-based keys and collapses stale findings", async (t) => {
   const routes = {
     "/": markup("/", '<a href="/b">B</a><a href="/c">C</a>'),
     "/b": markup("/b").replace("Title /b", "Shared"),

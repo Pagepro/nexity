@@ -648,7 +648,7 @@ function overlapChecks(at, indexable) {
   }
 }
 
-// Up to 2.8.1 a group member or destination URL was part of these keys.
+// Early audit snapshots used a group member or destination URL in these keys.
 function baseline(findings) {
   const unique = new Map();
   for (const finding of findings) {

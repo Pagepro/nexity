@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "version": "1.4.0",
-    "digest": "0b98d6c3b802ddfd5e4462836de7946e7b46ac4087e793634e8849d44682a208"
+    "digest": "333883db434a33530cab8b3c3c4909269241afc0ea5e56e09df812045a9d121e"
   },
   "selected": [
     "create-section",
@@ -70,7 +70,7 @@
     ".agents/skills/seo-audit/scripts/agent-prompt.test.mjs": "55619ab03ec467860ed5545cd93efb682569d17e5714bbcca679091e37128637",
     ".agents/skills/seo-audit/scripts/assessment.mjs": "e5c7ada7efc19abaabe4fc41f46d6c432373fb0612395a39ae286ed53133e8f9",
     ".agents/skills/seo-audit/scripts/audit.mjs": "c37b5a8ab2610abfa0ef2da8bc6413faf1ed2f40374290e92ab49d6d4145aa7f",
-    ".agents/skills/seo-audit/scripts/audit.test.mjs": "9648cb9a975b8860fce6e026f7751fedf45c03c06c2ed3664527f2a4779a0387",
+    ".agents/skills/seo-audit/scripts/audit.test.mjs": "0ac2c68d23f31239bfb2d8be5cff0341589f0c7fc16998a71449c78a6d28eb89",
     ".agents/skills/seo-audit/scripts/discover.mjs": "b8d87d3432607c5410f136d74bac1128064b6fbc403f8682cd2544f740a8eff7",
     ".agents/skills/seo-audit/scripts/editorial.mjs": "aa847cbf2507222b1a4085d20b72a0438fa89057f250f89d8499e7b2dc2a0f8f",
     ".agents/skills/seo-audit/scripts/editorial.test.mjs": "59f50ae0e2a40160278172a99e18d4802bd5c8d0a2fa74c5a7df1f6206e097fb",
@@ -87,7 +87,7 @@
     ".agents/skills/seo-audit/scripts/report-html.mjs": "7297844cebff9d8ba964d6d00d528329535d5efa1c8ce25f6cf8b27a4823a493",
     ".agents/skills/seo-audit/scripts/report.mjs": "44b0112314a42a6c797bd299773054f2d47318378d7a091a9dd81d4d00fe9596",
     ".agents/skills/seo-audit/scripts/report.test.mjs": "a46bef0568f9239e214b2c642b9d285c96eb053039ca1b6c99e85a3e2bc364b3",
-    ".agents/skills/seo-audit/scripts/rules.mjs": "cfec557a3ebe0c02d66530325d8c7063dcab17d310aa0f6b1fec9fe79425a969",
+    ".agents/skills/seo-audit/scripts/rules.mjs": "3d7873c3d328c48f2865dea494f543a18d4c856c1fd018e4c39f6f5b1d815b64",
     ".agents/skills/seo-audit/scripts/sources.mjs": "795a23e07dacac5787b8599ffbc6f946793f2bc2305f055db9430dbd6e161308",
     ".agents/skills/seo-audit/scripts/technical.test.mjs": "1a3083c01398d0a24681d823e5f6fcd85030c2b9c2952c1d34f4b4944fb91399",
     ".agents/skills/work-humanizer/LICENSE": "a2c922f9b81b4f40347ddfa79c38eda0f1278b5a6d108bd4099b4da254c774ee",
