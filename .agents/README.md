@@ -33,6 +33,7 @@ Edit the source here, then regenerate the snapshots; do not edit their copies.
 
 | Skill | What it is for |
 |---|---|
+| `seo-audit` | Reviews page SEO, search intent and copy, suggests edits with evidence, audits a site and verifies technical changes. Optional published Sanity and Search Console exports. Also ships in the marketing plugin. |
 | `link-fix` | Counts own-domain links, `http://` URLs and trailing/double-slash or slug issues in the dataset in one table, then fixes the rules the user picks (references or paths, https per host, the `next.config` slash convention) with a dry-run script, re-checks, and hands the code to `link-reviewer` |
 | `generate-alts` | Lists every image with its context, caches one preview per asset in `.alts/`, proposes alts in the content language (or decorative), builds an HTML review page, and writes the approved alts to drafts with a dry-run script |
 | `sanity-optimizations` | Runs three read-only auditors in parallel (queries and reads per route, images, CDN/caching/rendering), merges their findings into one ranked report, and estimates Sanity and Vercel usage for 100–5,000 visitors a day; fixes only what the user picks |
@@ -50,8 +51,9 @@ They are also published as the Claude Code plugin `nexity-marketing-skills`:
 `plugins/nexity-marketing-skills/`, whose `skills/` folder `node .agents/export.mjs` generates
 from the skills listed under `plugins` in `catalog.json` (never edit it by hand). Install it with
 `/plugin marketplace add Pagepro/nexity`, then `/plugin install nexity-marketing-skills@nexity`.
-Other agents install them with `npx skills add Pagepro/nexity`. A new marketing skill goes into
-`rootOnly` and into the plugin's list in `catalog.json`; `export.mjs` fails when a listed skill
+Other agents install them with `npx skills add Pagepro/nexity`. A marketing-only skill goes into
+`rootOnly` and into the plugin list in `catalog.json`. Skills also shipped with the starters, such as
+`seo-audit`, belong in `skills` and the plugin list. `export.mjs` fails when a listed skill
 depends on one that is not listed. Their `SKILL.md` files refer to scripts relative to the skill's own
 folder, never to `.agents/skills/…`, because an installed copy lives elsewhere.
 
@@ -91,6 +93,24 @@ name; `catalog.json` records which skill installs which agent.
 | `sanity-delivery-auditor` | `/sanity-optimizations`, in parallel | `useCdn`, tokens and perspective, Live/stega only in draft mode, static vs dynamic per route, cache tags and purge scope, webhook filter, machine-route caching, proxy cost, Studio out of the bundle |
 | `alt-text-writer` | describe step of `/generate-alts`, one per batch, in parallel | looks at a batch of cached previews with their context and returns one alt per usage (or decorative) as proposals JSON; never writes |
 
+## HTML reports
+
+Use the Nexity Skills design in [Brand Kit](skills/brand-kit/DESIGN-NOTES.md) for user-facing
+reports. Keep the wordmark, skill name, type, neutral palette, reading width, mobile layout
+and light print view consistent. Keep the client's own branding inside the material under review.
+
+In Node, import `reportPage` from `./nexity-report.mjs` next to the skill's script.
+Register the skill in `reportSkills` in `export.mjs`. Edit the shared files in `reports/`
+and run the exporter to refresh each standalone skill. Supply `nav` for a reading view or
+`toolsHtml` for approval controls. Escape untrusted text in HTML slots. Review the report
+at desktop and phone widths, including empty results and long URLs.
+
+`reports/nexity-fonts.css` embeds the Latin and Latin Extended WOFF2 subsets and their SIL
+Open Font License. Fontsource packages are `@fontsource/libre-caslon-text@5.3.1` (400),
+`@fontsource-variable/inter@5.3.2` (weight axis) and `@fontsource/geist-mono@5.3.1` (400).
+The HTML templates for Brand Kit, comparisons and site contradictions keep their own slots.
+The report tests compare their design with the shared layout.
+
 ## Distribution and maintenance
 
 `catalog.json` declares the version, skill dependencies, agent dependencies and
@@ -113,7 +133,7 @@ node --test .agents/skills/*/scripts/*.test.mjs
 ```
 
 The last command runs the unit tests next to skill scripts (`sanity-module-catalog`,
-`link-fix`, `generate-alts`, `internal-links`, `blog-post-update`); they use only Node
+`link-fix`, `generate-alts`, `internal-links`, `seo-audit`, `blog-post-update`); they use only Node
 built-ins. `internal-links` and `blog-post-update` share `scripts/html.mjs` as two identical
 copies (each skill stays self-contained); a test fails when they differ. `source-review` has its own suite: `npm install && npm test` in its `ts/` folder.
 

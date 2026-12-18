@@ -1,6 +1,6 @@
 ---
 name: marketing-setup
-description: Walk a marketer with no terminal experience through setting up the marketing skills (brand-kit, site-contradictions, blog-post-quality-review, internal-links, blog-post-update, sanity-draft-edits for sites on Sanity, and source-review, which blog-post-update uses) step by step, by their preferences, whether they came as the Claude Code plugin `nexity-marketing-skills`, through `npx skills add Pagepro/nexity`, or in a downloaded ZIP of the repository. Checks where the skills are, says what to install and how (click by click), installs and builds what it can itself with permission, runs a short test of each chosen skill, and ends with what the person can now ask for. Use when someone says "Help me setup these skills for marketers", "set up the marketing skills", "skonfiguruj skille marketingowe", "pomóż mi to uruchomić", or has just installed the marketing skills and asks how to start.
+description: Walk a marketer with no terminal experience through setting up the marketing skills (brand-kit, seo-audit, site-contradictions, blog-post-quality-review, internal-links, blog-post-update, sanity-draft-edits for sites on Sanity, and source-review, which blog-post-update uses) step by step, by their preferences, whether they came as the Claude Code plugin `nexity-marketing-skills`, through `npx skills add Pagepro/nexity`, or in a downloaded ZIP of the repository. Checks where the skills are, says what to install and how (click by click), installs and builds what it can itself with permission, runs a short test of each chosen skill, and ends with what the person can now ask for. Use when someone says "Help me setup these skills for marketers", "set up the marketing skills", "skonfiguruj skille marketingowe", "pomóż mi to uruchomić", or has just installed the marketing skills and asks how to start.
 ---
 
 # Nexity Marketing Skills setup
@@ -27,7 +27,7 @@ can. The person only installs apps, clicks through dialogs and answers your ques
   files or key files. If a skill needs a key later, say where it goes, not what it is.
 - **Do not edit the skills' files.** The exceptions are the `source-review` build (step 3)
   and, in a ZIP, repairing `.claude/skills` (step 1). Working folders the skills create
-  (`.brand-kits/`, `.site-contradictions/`, `.source-review/`, `.internal-links/`, `.blog-updates/`) are expected.
+  (`.brand-kits/`, `.site-contradictions/`, `.source-review/`, `.seo-audit/`, `.internal-links/`, `.blog-updates/`) are expected.
 - **Stop at the first failure**, explain it in one or two sentences and say exactly what the
   person should do, or what you will try next. Don't pile up errors.
 - When a step is fine, say so briefly and move on. Don't explain what already works.
@@ -44,6 +44,7 @@ Ask these together, in one short message, and offer the defaults:
    | `brand-kit` | A `BRAND.md` (voice, audiences, offer, facts with sources) and a report of what the site contradicts, from a company's website | Python 3 for the report builder; without it the skill fills the report by hand |
    | `blog-post-quality-review` | A critical review of one post or draft, with a 0–10 score and the three fixes that matter most | nothing extra |
    | `site-contradictions` | Finds every place where the site says two different things about the same fact (prices, numbers, plans, names), with a fix or a question for each | nothing extra |
+   | `seo-audit` | Checks search visibility on one page or a whole site, lists what to fix first and verifies changes | Node.js, optional Search Console and Sanity exports |
    | `internal-links` | Finds links between the site's own articles that are missing, for the editor to add | Node.js |
    | `blog-post-update` | Why a post lost traffic and what to change in it, as a change list for the editor | Node.js and a one-time build of `source-review`, which it uses to check facts; Chrome or Edge for images; Google data optional. Also uses `blog-post-quality-review` and `work-humanizer` |
    | `sanity-draft-edits` | Only if the site runs on Sanity: builds a new page from the blocks the site already has, or makes one change across many documents, and saves it as drafts for a person to publish | The Sanity connector turned on in Claude and signed in; an account in the Sanity project |
@@ -51,7 +52,7 @@ Ask these together, in one short message, and offer the defaults:
 2. **Which website** should the tests use? Their own company site is best. Ask for one blog
    post URL too, if they picked `blog-post-quality-review` or
    `blog-post-update`.
-3. **For `blog-post-update` only:** Search Console and GA4 data are optional. Don't set up
+3. **For `blog-post-update`:** Search Console and GA4 data are optional. Don't set up
    Google access now; say that the skill asks about it on its first run and that it works
    without it (exports, or no data at all).
 
@@ -139,6 +140,7 @@ are checking in plain words and report "works" or what failed.
 | any | List the skills you can see (Claude Code: type `/` and look, or your own skill list) | Every picked skill is listed |
 | `brand-kit`, `site-contradictions`, `blog-post-quality-review` | Open the test site's home page with your web tool | You can read its text (these skills need web access, not Node) |
 | `source-review` (with `blog-post-update`) | `node "<skills>/source-review/ts/dist/cli.js" help` | It prints the command list |
+| `seo-audit` | `node "<skills>/seo-audit/scripts/audit.mjs" --help` | Shows the page and site commands without crawling the site |
 | `internal-links` | `node "<skills>/internal-links/scripts/internal-links.mjs" check --site=<their site>` | It finds the sitemap and prints a sample article. Show them the first lines of the sample: if it is the menu or a cookie banner, that is fine for now; the skill fixes it on the first real run |
 | `blog-post-update` | `node "<skills>/blog-post-update/scripts/blog-post-update.mjs" setup` | It prints what is configured. "No Google access" is a valid answer |
 | `sanity-draft-edits` | Check that the Sanity MCP tools are available, then read the schema of their project and dataset (`get_schema`). Write nothing | It returns the list of document types. No tools: tell them to turn on the Sanity connector in Claude (Settings → Connectors) and sign in. An empty schema: a developer has to run `sanity schema deploy` once |
@@ -159,12 +161,13 @@ End with a short summary in their language:
 2. **What to ask for**, as sentences they can copy, one or two per skill they picked, e.g.:
    - "Make a brand kit for https://company.com"
    - "Review this post: https://company.com/blog/…" (or paste the text)
+   - "Audit SEO on https://company.com and show me what to fix first"
    - "Find contradictions on https://company.com"
    - "Find missing internal links on https://company.com/blog/"
    - "This post dropped in Google, what should we change? https://…"
    In Claude Code they can also type `/` and the skill's name.
 3. **Where results land:** in the working folder, in `.brand-kits/`, `.site-contradictions/`,
-   `.internal-links/`, `.blog-updates/` and `.source-review/` (hidden folders: the agent opens the reports for
+   `.seo-audit/`, `.internal-links/`, `.blog-updates/` and `.source-review/` (hidden folders: the agent opens the reports for
    them on request). Reports are HTML pages that open in the browser.
 4. **Nothing is published.** The skills read public pages and propose; a person makes the
    change in the CMS. `internal-links` can write Sanity drafts only when asked and given access, and

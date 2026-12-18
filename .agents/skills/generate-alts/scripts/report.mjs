@@ -1,3 +1,4 @@
+import { reportPage, reportTime } from "./nexity-report.mjs";
 import { cachedProposal } from "./lib.mjs";
 
 const escapeHtml = (text) =>
@@ -49,23 +50,16 @@ export const reportRows = (manifest, cache, imageSrc) =>
   });
 
 const STYLE = `
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#1b1b1f;background:#f4f4f6}
-header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ddd;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-header h1{font-size:16px;margin:0 12px 0 0}header .meta{color:#666;font-size:12px}
-select,input[type=search],button{font:inherit;padding:5px 9px;border:1px solid #bbb;border-radius:6px;background:#fff}
-button.primary{background:#1b1b1f;color:#fff;border-color:#1b1b1f}
-main{padding:16px 20px;display:grid;gap:12px}
-.card{display:grid;grid-template-columns:220px 1fr;gap:16px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px}
-.card.approved{border-color:#2f7d4f;box-shadow:inset 4px 0 0 #2f7d4f}
-.thumb{background:repeating-conic-gradient(#e7e7ea 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:6px;display:flex;align-items:center;justify-content:center;min-height:120px;align-self:start}
+#results{padding:24px 0 56px}
+.card{display:grid;grid-template-columns:30% minmax(0,1fr);gap:20px}
+.thumb{background:repeating-conic-gradient(var(--card) 0 25%,var(--secondary) 0 50%) 0 0/16px 16px;border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:120px;align-self:start}
 .thumb img{max-width:100%;max-height:220px;display:block}
-.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.top b{font-size:15px}
-.tag{font-size:11px;padding:1px 7px;border-radius:99px;background:#eceef2;color:#444}
-.tag.missing{background:#fde8e8;color:#9b1c1c}.tag.has-alt{background:#e6f4ea;color:#1e6b3a}.tag.decorative{background:#efe9fb;color:#5b3a9c}
-.warn{color:#9a5b00;font-size:12px}.muted{color:#666;font-size:12px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:8px 0;font-size:12px}dt{color:#666}dd{margin:0}
-textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;resize:vertical;min-height:44px}
-.row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:6px}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;font-size:13px;margin-bottom:8px}
+.top b{font:400 23px/1.3 var(--heading);letter-spacing:-.02em}
+.warn{color:var(--destructive);font-size:13px;margin-bottom:6px}
+dl{display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:5px 14px;margin:16px 0;font-size:13px}
+dt{color:var(--muted)}dd{margin:0}
+@media(max-width:680px){.card{grid-template-columns:minmax(0,1fr)}}
 `;
 
 const SCRIPT = `
@@ -101,7 +95,7 @@ const contextPairs = (context) => [
 ];
 const card = (row) => {
   const current = state[row.key];
-  const textarea = el("textarea", { rows: 2, disabled: current.decorative || !row.writable, oninput: (event) => { current.alt = event.target.value; length.textContent = current.alt.length + " chars"; save(); } });
+  const textarea = el("textarea", { rows: 2, "aria-label": "Alt text for " + (row.docTitle || row.documentId), disabled: current.decorative || !row.writable, oninput: (event) => { current.alt = event.target.value; length.textContent = current.alt.length + " chars"; save(); } });
   textarea.value = current.alt;
   const length = el("span", { class: "muted" }, current.alt.length + " chars");
   const node = el("article", { class: "card" + (current.approved ? " approved" : "") },
@@ -140,7 +134,12 @@ const visible = () => {
     (filter === "all" || (filter === "proposals" ? Boolean(row.proposal) : filter === "approved" ? state[row.key].approved : row.status === filter)) &&
     (!query || JSON.stringify([row.docTitle, row.where, row.currentAlt, state[row.key].alt, row.documentType]).toLowerCase().includes(query)));
 };
-const render = () => { const main = document.querySelector("main"); main.replaceChildren(...visible().map(card)); count(); };
+const render = () => {
+  const main = document.getElementById("results");
+  main.replaceChildren(...visible().map(card));
+  if (!main.childElementCount) main.append(el("p", {class: "muted"}, "No images match these filters."));
+  count();
+};
 const count = () => { document.getElementById("count").textContent = Object.values(state).filter((entry) => entry.approved).length + " approved of " + data.rows.length; };
 const approvedItems = () => data.rows.filter((row) => row.writable && state[row.key].approved).map((row) => ({
   key: row.key, documentId: row.documentId, documentType: row.documentType, path: row.path, altPath: row.altPath, assetId: row.assetId,
@@ -167,38 +166,31 @@ export const buildReport = (manifest, cache, { imageSrc = () => null } = {}) => 
     generatedAt: manifest.generatedAt,
   };
   const counts = manifest.counts;
-  const lang = manifest.lang ? ` lang="${escapeHtml(manifest.lang)}"` : "";
-
-  return `<!doctype html>
-<html${lang}>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alt text review: ${escapeHtml(manifest.dataset)}</title>
-<style>${STYLE}</style>
-</head>
-<body>
-<header>
-<h1>Alt text review</h1>
-<span class="meta">dataset ${escapeHtml(manifest.dataset)} · scanned ${escapeHtml(manifest.generatedAt)} · ${counts.usages} images (${counts.missing} missing, ${counts.hasAlt} with alt, ${counts.decorative} decorative)</span>
-<select id="filter">
-<option value="proposals">With a proposal</option>
-<option value="missing">Missing alt</option>
-<option value="has-alt">Has alt</option>
-<option value="decorative">Decorative</option>
-<option value="approved">Approved</option>
-<option value="all">All</option>
-</select>
-<input id="search" type="search" placeholder="Search">
-<button id="approve-visible">Approve visible</button>
-<span id="count" class="meta"></span>
-<button id="copy">Copy JSON</button>
-<button id="download" class="primary">Download approved.json</button>
-</header>
-<main></main>
-<script id="data" type="application/json">${embedJson({ meta, rows })}</script>
-<script>${SCRIPT}</script>
-</body>
-</html>
-`;
+  return reportPage({
+    skill: "generate-alts",
+    lang: manifest.lang || "en",
+    title: "Alt text review",
+    meta: `Scanned ${reportTime(manifest.generatedAt)}`,
+    ledeHtml: `Review image descriptions from the <strong>${escapeHtml(meta.dataset)}</strong> dataset. Edit the wording or mark an image as decorative before approval.`,
+    figures: [[counts.usages, counts.usages === 1 ? "image use" : "image uses"], [counts.missing,"missing alt text"], [counts.hasAlt,"with alt text"], [counts.decorative,"decorative"]],
+    css: STYLE,
+    toolsHtml: `<div class="nav-group">Review</div>
+      <select id="filter" aria-label="Filter images">
+        <option value="proposals">With a proposal</option>
+        <option value="missing">Missing alt</option>
+        <option value="has-alt">Has alt</option>
+        <option value="decorative">Decorative</option>
+        <option value="approved">Approved</option>
+        <option value="all">All</option>
+      </select>
+      <input id="search" type="search" placeholder="Search" aria-label="Search images">
+      <button id="approve-visible">Approve visible</button>
+      <div class="nav-group">Export</div>
+      <output id="count" aria-live="polite"></output>
+      <button id="copy">Copy JSON</button>
+      <button id="download" class="primary">Download approved.json</button>`,
+    contentHtml: '<div id="results"></div>',
+    endHtml: `<script id="data" type="application/json">${embedJson({ meta, rows })}</script>
+      <script>${SCRIPT}</script>`,
+  });
 };

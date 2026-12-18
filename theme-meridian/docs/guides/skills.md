@@ -79,9 +79,13 @@ inspect/recover a partial write and rerun from a consistent installation.
 The installed `.agents/catalog.json` is the inventory and dependency graph.
 
 - Build: `project-setup`, `create-section`, `sanity-module-catalog`.
-- Maintenance: `link-fix`, `generate-alts`, `sanity-optimizations`.
+- Maintenance: `link-fix`, `generate-alts`, `sanity-optimizations`, `seo-audit`.
 - Delivery: `pr-writeup`, `work-humanizer`.
 - Product mock tooling, when present: `product-mock`.
+
+For an SEO audit, ask the agent to check a page, a site or a deployment against a previous run.
+The [skill](../../.agents/skills/seo-audit/SKILL.md) reads public URLs and optional published
+Sanity or Search Console exports. Reports stay in `.seo-audit/`.
 
 Each skill brings the agents it hands off to:
 

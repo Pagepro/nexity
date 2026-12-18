@@ -16,10 +16,14 @@ agent layer in `.agents/`. Each starter has its own `AGENTS.md`, `DESIGN.md` and
 - **Skills and reviewers live in `.agents/`**; `.claude/` holds only symlinks to it.
   `base/.agents/` and `theme-meridian/.agents/` are generated snapshots: edit the root
   source, then run `node .agents/export.mjs` and commit both snapshots.
-- **A change to a marketing skill needs a new plugin version**: bump `version` in
-  `plugins/nexity-marketing-skills/.claude-plugin/plugin.json` in the same pull request (patch
-  for a fix, minor for a new skill, major for a removed or renamed one). CI fails without it
-  (`node .agents/check-plugin-version.mjs`). See `CONTRIBUTING.md`.
+- **HTML reports follow Brand Kit.** Use the shared layout in `.agents/reports/`.
+- **Bump the marketing plugin once per release.** When a PR changes marketing skills, set
+  `version` in `plugins/nexity-marketing-skills/.claude-plugin/plugin.json` one increment
+  above the version on the PR's base branch. Use the highest bump required by the whole PR
+  (patch for fixes, minor for new skills or features, major for removals or renames).
+  Keep that version through follow-up commits and review fixes. If the required bump or
+  base version changes, recalculate from the base branch. CI runs
+  `node .agents/check-plugin-version.mjs`. See `CONTRIBUTING.md`.
 - **A marketer asking to set up the marketing skills** ("Help me setup these skills for
   marketers") gets `.agents/skills/marketing-setup/SKILL.md`, even when the agent does not list
   it (a ZIP can break the `.claude/skills` link). See `MARKETING-SKILLS-README.md`.

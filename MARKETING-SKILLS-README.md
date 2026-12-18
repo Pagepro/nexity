@@ -1,8 +1,8 @@
 # Nexity Marketing Skills: start here
 
-This repository has six skills for marketers. An AI agent (Claude) runs them for you: you
+This repository has seven skills for marketers. An AI agent (Claude) runs them for you: you
 write what you need in plain words and get back a report. Three more skills do the groundwork
-and come with them, nine in all: `marketing-setup` guides you through the setup,
+and come with them, ten in all: `marketing-setup` guides you through the setup,
 `source-review` checks the facts in a post, and `work-humanizer` makes proposed text read like a
 person wrote it (`blog-post-update` uses the last two).
 
@@ -10,12 +10,13 @@ person wrote it (`blog-post-update` uses the last two).
 |---|---|
 | `brand-kit` | A `BRAND.md` (voice, audiences, offer, facts with sources) and a report of what the site contradicts, from a company's website |
 | `blog-post-quality-review` | A critical review of a post or draft: a 0–10 score and the three fixes that matter most |
+| `seo-audit` | Review a page for technical issues, search intent and concrete copy edits, crawl a site or check what changed after a fix |
 | `site-contradictions` | Every place where the site says two different things about the same fact, with both quotes and a fix or a question for whoever owns the fact |
 | `internal-links` | The links between your own articles that are missing, as a list for the editor |
 | `blog-post-update` | Why a post lost traffic and what to change in it, as a change list for the editor |
 | `sanity-draft-edits` | For sites on Sanity: a new page built from the blocks you already have, or one change across many documents, saved as drafts for you to check and publish |
 
-The first five work on any website and any CMS. They read public pages and propose changes; nothing is
+The first six work on any website and any CMS. They read public pages and propose changes; nothing is
 published, a person makes the change. `sanity-draft-edits` needs a site on Sanity with the Sanity
 connector turned on in Claude. It saves every change as a draft, and a person publishes it in the Studio.
 
@@ -117,7 +118,7 @@ nexity-marketing-skills@nexity`, and start a new conversation.
 npx skills add Pagepro/nexity
 ```
 
-and pick all nine skills named at the top of this page from the list it shows. Then type "Help me setup these skills for marketers".
+and pick all ten skills named at the top of this page from the list it shows. Then type "Help me setup these skills for marketers".
 
 **Without installing anything into the agent:** on this repository's GitHub page, click the
 green **Code** button, then **Download ZIP**. Unzip it, open the unzipped folder (the top one,
