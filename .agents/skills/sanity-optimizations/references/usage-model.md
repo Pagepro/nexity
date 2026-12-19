@@ -72,7 +72,8 @@ Function, so each matched request is an invocation plus CPU time.
 - **Cached** = routes are static/ISR, every published fetch has `next.tags` + `revalidate`,
   the webhook purges tags. Sanity is read at build time, after a publish, and on the small
   share of views that miss (`1 - hitRatio`, default 1%: cold regions, evictions, routes
-  not prerendered).
+  not prerendered). `--cachedTarget=api` (default) when tag-cached reads use `useCdn: false`,
+  as they should with a webhook purge; `cdn` when they go to the API CDN.
 - **Uncached** = every page view renders on the server and every fetch reaches Sanity
   (dynamic route, `cache: "no-store"`, `revalidate: 0`, or fetches without explicit cache
   options on a dynamic route). `--uncachedTarget=cdn` when the client keeps
@@ -108,7 +109,8 @@ publish re-reads only the page query.
   more than CDN tuning there.
 - At high traffic, **only the uncached scenario breaks quotas**. With the defaults,
   5,000 visitors/day uncached is ~3.7M API CDN requests (369% of Free, ~$10 Growth
-  overage) and ~107 GB bandwidth. Cached, the same traffic is under 10% of Free.
+  overage) and ~107 GB bandwidth. Cached, the same traffic is ~85k live API requests, about a
+  third of the 250k Free quota.
 - If the uncached path hits the live API (`useCdn: false`), the Free/Growth API quota is
   250k: about 1,000 visitors/day × 3 pages × 8 queries uncached already uses it up.
 - Vercel limits on Hobby are usually hit by **edge requests and image cache reads**

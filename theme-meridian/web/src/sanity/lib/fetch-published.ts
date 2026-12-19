@@ -14,17 +14,15 @@ export async function fetchPublished<T = unknown>({
   params = {},
   tags,
   next,
-  useCdn = true,
 }: {
   query: string;
   params?: Partial<QueryParams>;
   tags?: string[];
   next?: QueryOptions["next"];
-  useCdn?: boolean;
 }): Promise<T> {
   return publishedClient.fetch<T>(query, params, {
     perspective: "published",
-    useCdn,
+    useCdn: false, // same rule as `fetchSanity`
     tag: requestTagFor(tags),
     next: {
       revalidate: PUBLISHED_REVALIDATE,

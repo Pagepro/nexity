@@ -88,7 +88,7 @@ node .agents/skills/sanity-optimizations/scripts/usage-estimate.mjs --help   # a
 | Input | From |
 |---|---|
 | `--fetchesPerPage` | query auditor: reads per cold render of a typical route, after dedupe |
-| `--routes`, `--purgeRoutes`, `--uncachedTarget`, `--proxyPerPage` | delivery auditor |
+| `--routes`, `--purgeRoutes`, `--cachedTarget`, `--uncachedTarget`, `--proxyPerPage` | delivery auditor |
 | `--imageMode`, `--imagesPerPage`, `--uniqueImages`, `--variantsPerImage`, `--originalKb` | image auditor |
 | `--responseKb` | Phase 1 measurement |
 | `--visitors`, `--publishes`, `--builds` | the user or analytics; otherwise the defaults, marked as guesses |

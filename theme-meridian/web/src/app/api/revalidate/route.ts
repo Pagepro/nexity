@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const { isValidSignature, body } = await parseBody<WebhookPayload>(
       req,
       process.env.SANITY_REVALIDATE_SECRET,
-      true, // delay revalidation so useCdn queries pick up the fresh data
+      true, // wait 3 s for Content Lake consistency before the purge
     );
 
     if (!isValidSignature) {

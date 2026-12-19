@@ -20,7 +20,7 @@ const client = createClient({
   dataset,
   apiVersion,
   requestTagPrefix: REQUEST_TAG_PREFIX,
-  useCdn: true,
+  useCdn: false, // same rule as `fetchSanity`
   token: readonlyToken,
   stega: false,
 });
@@ -85,7 +85,6 @@ export const fetchRedirectEntries = async (): Promise<RedirectEntry[]> => {
     {},
     {
       perspective: "published",
-      useCdn: true,
       tag: SANITY_TAGS.redirect,
       next: {
         revalidate,
@@ -107,7 +106,6 @@ export const fetchRewriteEntries = async (): Promise<RewriteEntry[]> => {
     {},
     {
       perspective: "published",
-      useCdn: true,
       tag: SANITY_TAGS.rewrite,
       next: {
         revalidate,
