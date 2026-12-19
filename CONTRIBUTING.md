@@ -91,6 +91,23 @@ installed the plugin. CI checks this on every pull request
 - For visible changes, add before/after screenshots under `.github/pr-assets/<branch>/` (`/` becomes `-`) in the same pull request. Link them by commit SHA, not by a relative path: relative image paths do not render in a PR body. The `pr-writeup` skill does this for you.
 - Never commit Sanity project ids, datasets, tokens or other secrets. Use env vars and `.env.example` placeholders.
 
+## Releases
+
+The whole repository ships under one version: both starters and the agent layer. The plugin
+`nexity-marketing-skills` keeps its own version (see "Skills").
+
+A project made from a starter is a copy, not a dependency, so a release does not update it. The
+version tells people which state of the starters they copied, and the release notes tell them
+what they could port.
+
+1. Pick the version: patch for fixes only, minor for new features, major for a new major of
+   Next.js or Sanity or a change that existing content cannot follow with a migration.
+2. Open a pull request that sets `version` in the six `package.json` files: the root, `studio/`
+   and `web/` of `base/` and `theme-meridian/`.
+3. After the merge, publish a GitHub Release from `main` with the tag `v<version>`. Start from
+   "Generate release notes", then group the changes by reader: both starters, Meridian only,
+   skills and agent layer, fixes. Name every content migration and every manual step.
+
 ## Reporting issues
 
 Use the issue templates. Security issues go through [SECURITY.md](SECURITY.md), not public issues.
