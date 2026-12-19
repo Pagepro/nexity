@@ -18,6 +18,8 @@ const DROPDOWN_ROW =
   "block rounded-md px-2 py-1.5 text-14 font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground";
 
 const DROPDOWN_HEADER = "px-2 pt-1.5 pb-1 text-12 text-muted-foreground";
+// `flex-auto`, not `flex-1`: equal columns squeeze the one with the longest label.
+const DROPDOWN_COLUMN = "flex min-w-0 flex-auto flex-col";
 
 const NavigationDropdown: FC<NavigationDropdownProps> = ({ items, title, activeNav }) => {
   const pathname = usePathname();
@@ -89,7 +91,7 @@ const NavigationDropdown: FC<NavigationDropdownProps> = ({ items, title, activeN
   };
 
   const renderColumn = (list: LinkList) => (
-    <div key={list._key} className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div key={list._key} className={clsx(DROPDOWN_COLUMN, "gap-0.5")}>
       {list.withTitle && list.title && (
         <span className={DROPDOWN_HEADER}>{list.title}</span>
       )}
@@ -182,7 +184,7 @@ const NavigationDropdown: FC<NavigationDropdownProps> = ({ items, title, activeN
                   column = renderColumn(item);
                 } else if (item._type === "link") {
                   column = (
-                    <div key={item._key} className="flex min-w-0 flex-1 flex-col">
+                    <div key={item._key} className={DROPDOWN_COLUMN}>
                       {renderLink(item)}
                     </div>
                   );
