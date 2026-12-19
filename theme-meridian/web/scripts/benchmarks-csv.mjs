@@ -105,6 +105,34 @@ export const parseBenchmarks = (
   return { records, errors };
 };
 
+const FIGURES = [
+  "quarter",
+  "companySize",
+  "region",
+  "winRate",
+  "cycleDays",
+  "dealValue",
+  "stakeholders",
+  "lossReason",
+  "sampleSize",
+];
+
+// The records that differ from what the dataset holds. Writing an unchanged record would still
+// send a revalidation request for it. `existing` items are the stored records under their `_id`.
+export const changedRecords = (existing, records) => {
+  const stored = new Map(existing.map((record) => [record._id, record]));
+
+  return records.filter((record) => {
+    const current = stored.get(record._id);
+
+    return (
+      !current ||
+      current.industry !== record.industries[0]._ref ||
+      FIGURES.some((field) => current[field] !== record[field])
+    );
+  });
+};
+
 const segmentOf = ({ industry, quarter, companySize, region }) =>
   [industry, quarter, companySize, region].join("|");
 

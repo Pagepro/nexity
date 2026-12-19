@@ -2,12 +2,15 @@
 // Checks a CSV of benchmark records and, with --write, publishes them. Nothing is written
 // unless every row is valid. A record's `_id` comes from its industry document, segment and
 // quarter, so importing a corrected file updates the same records instead of adding new ones.
-// A record an older import wrote for the same segment under another `_id` is deleted.
+// A record an older import wrote for the same segment under another `_id` is deleted, and a
+// record that already holds the same figures is left alone.
 //
 // Usage (from web/): pnpm benchmarks:import [file.csv] [--dataset=name] [--write]
 //
 // The industry column holds an Industry's slug. The site shows a new quarter only after
-// Benchmark edition points to it.
+// Benchmark edition points to it. New records do not refresh the site by themselves (see the
+// webhook filter in sanity.blueprint.ts): publish Benchmark edition after adding records to a
+// quarter the site already shows.
 //
 // Env (web/.env.local, then web/.env): NEXT_PUBLIC_SANITY_PROJECT_ID,
 // NEXT_PUBLIC_SANITY_DATASET, SANITY_API_WRITE_TOKEN (an Editor token).
@@ -25,7 +28,7 @@ import {
   QUARTER_PATTERN,
 } from "../../studio/src/consts/benchmarks.ts";
 
-import { parseBenchmarks, supersededIds } from "./benchmarks-csv.mjs";
+import { changedRecords, parseBenchmarks, supersededIds } from "./benchmarks-csv.mjs";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -90,14 +93,17 @@ console.log(
   `${records.length} valid records, ${quarters[0]} to ${quarters.at(-1)}, for ${projectId}/${dataset}.`,
 );
 
-const superseded = supersededIds(
-  await client.fetch(
-    `*[_type == "benchmark" && quarter in $quarters]{
-      _id, "industry": industries[0]._ref, quarter, companySize, region
-    }`,
-    { quarters },
-  ),
-  records,
+const existing = await client.fetch(
+  `*[_type == "benchmark" && quarter in $quarters]{
+    _id, "industry": industries[0]._ref, quarter, companySize, region,
+    winRate, cycleDays, dealValue, stakeholders, lossReason, sampleSize
+  }`,
+  { quarters },
+);
+const superseded = supersededIds(existing, records);
+const changed = changedRecords(existing, records);
+console.log(
+  `${changed.length} new or changed, ${records.length - changed.length} already up to date.`,
 );
 if (superseded.length) {
   console.log(
@@ -110,15 +116,15 @@ if (!shouldWrite) {
   process.exit(0);
 }
 
-for (let start = 0; start < records.length; start += BATCH_SIZE) {
+for (let start = 0; start < changed.length; start += BATCH_SIZE) {
   const transaction = client.transaction();
-  for (const record of records.slice(start, start + BATCH_SIZE)) {
+  for (const record of changed.slice(start, start + BATCH_SIZE)) {
     transaction.createOrReplace(record);
   }
   // oxlint-disable-next-line no-await-in-loop -- one batch at a time keeps under the rate limit
   await transaction.commit({ visibility: "async" });
   console.log(
-    `Published ${Math.min(start + BATCH_SIZE, records.length)}/${records.length}`,
+    `Published ${Math.min(start + BATCH_SIZE, changed.length)}/${changed.length}`,
   );
 }
 

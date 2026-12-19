@@ -49,7 +49,10 @@ files so the figures can be read and regenerated:
 
 To load your own figures later, run `pnpm benchmarks:import <file.csv>` in `web/`
 (a check only), then again with `--write`. The industry column holds an
-industry's slug, and the industries must already be published.
+industry's slug, and the industries must already be published. Records that
+already hold the same figures are skipped. New records do not refresh the site by
+themselves: publish Benchmark edition after adding records to a quarter the site
+already shows.
 
 ## Recreate the archive
 

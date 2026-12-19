@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseBenchmarks, supersededIds } from "./benchmarks-csv.mjs";
+import { changedRecords, parseBenchmarks, supersededIds } from "./benchmarks-csv.mjs";
 
 const HEADER =
   "industry,quarter,companySize,region,winRate,cycleDays,dealValue,stakeholders,lossReason,sampleSize";
@@ -57,6 +57,22 @@ test("a renamed slug keeps the record's id, and the slug-based record is replace
       records,
     ),
     ["benchmark-2026-q3-fintech-1-50-dach"],
+  );
+});
+
+test("only new and changed records are written", () => {
+  const { records } = parse(VALID, VALID.replace("2026-Q3", "2026-Q2"));
+  const [q3, q2] = records;
+  const stored = ({ industries, ...record }) => ({
+    ...record,
+    industry: industries[0]._ref,
+  });
+
+  assert.deepEqual(changedRecords([stored(q3), stored(q2)], records), []);
+  assert.deepEqual(changedRecords([stored(q3)], records), [q2]);
+  assert.deepEqual(
+    changedRecords([stored(q3), { ...stored(q2), winRate: 30 }], records),
+    [q2],
   );
 });
 
