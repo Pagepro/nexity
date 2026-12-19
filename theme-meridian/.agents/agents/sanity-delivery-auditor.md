@@ -42,9 +42,11 @@ Each finding needs a file and line.
 
 **Client, CDN, perspective**
 
-- **C1. `useCdn: true` for every published read** (client config and per-fetch options), so it
-  goes to `apicdn.sanity.io`. Find: `rg -n "useCdn" src`.
-- **C2. Live API only for drafts.** Draft reads use `useCdn: false` / `perspective: "drafts"`
+- **C1. The endpoint matches the cache.** A published read that a webhook purges by tag uses
+  `useCdn: false`: the API CDN can still hold the old value at the purge, and the rebuilt page
+  keeps it until the next publish (High when it uses the CDN). A published read that Next does
+  not cache uses `useCdn: true`, or every view bills the live API. Find: `rg -n "useCdn" src`.
+- **C2. Drafts only in draft mode.** Draft reads use `useCdn: false` / `perspective: "drafts"`
   and run only when `draftMode()` is enabled, never because `NODE_ENV === "development"`.
 - **C3. Tokens.** A server read token is fine (the API CDN caches per token); no token in a
   `NEXT_PUBLIC_*` variable or in a module a client component imports. On a public dataset the
@@ -76,7 +78,8 @@ Each finding needs a file and line.
 - **K4. Webhook scope.** Fires on published documents only, excludes system and plugin types
   (`media.tag`, `sanity.assist.*`; check the dataset's `array::unique(*[]._type)` when the caller
   can run the Sanity CLI), projects only `_type`, `_id` and slug, verifies the signature, and
-  waits for the API CDN before purging (`parseBody(req, secret, true)`).
+  waits for Content Lake before purging (`parseBody(req, secret, true)`, 3 s). The wait does not
+  make the API CDN safe to read from (C1).
 - **K5. Static vs dynamic.** A route renders per request when it or a layout above it reads
   `cookies()`, `headers()`, `searchParams`, `connection()`, sets `dynamic = "force-dynamic"`, or
   fetches with `no-store`. Reading `draftMode().isEnabled` does not make a route dynamic. One

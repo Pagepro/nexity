@@ -48,9 +48,11 @@ export async function fetchSanity<T = unknown>({
     });
   }
 
+  // Not the API CDN: it can still hold the old value when the webhook purges a tag, and the
+  // rebuilt page would keep it. The Next cache takes the traffic, so few reads get here.
   return client.fetch<T>(query, params, {
     perspective: "published",
-    useCdn: true,
+    useCdn: false,
     tag,
     next: {
       revalidate: PUBLISHED_REVALIDATE,

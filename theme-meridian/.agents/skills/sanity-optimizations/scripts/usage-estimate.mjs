@@ -59,6 +59,7 @@ const DEFAULTS = {
   builds: 20, // deploys per month (each prerenders every route)
   publishes: 100, // publishes per month
   purgeRoutes: 50, // routes one publish invalidates (the starter's `page` tag purges every page)
+  cachedTarget: "api", // "api" (tag-cached reads with useCdn: false) or "cdn"
   uncachedTarget: "cdn", // "cdn" (useCdn: true) or "api" (useCdn: false / drafts / token-only)
   imageMode: "vercel", // "vercel" (/_next/image) or "sanity" (custom loader to cdn.sanity.io)
   imagesPerPage: 6,
@@ -101,7 +102,7 @@ const estimate = (o, visitorsPerDay, scenario) => {
   const apiCalls = pageViews * o.apiCallsPerPage;
   const sanityQueries = renders * o.fetchesPerPage + (cached ? apiCalls * (1 - o.hitRatio) : apiCalls) * 2;
 
-  const toApi = !cached && o.uncachedTarget === "api";
+  const toApi = (cached ? o.cachedTarget : o.uncachedTarget) === "api";
   const cdnRequests = toApi ? 0 : sanityQueries;
   const apiRequests = toApi ? sanityQueries : 0;
   const queryGb = (sanityQueries * o.responseKb) / 1024 / 1024;
@@ -207,7 +208,7 @@ const main = () => {
 
   console.log(
     `Inputs: ${o.pagesPerVisit} pages/visit, ${o.days} days, ${o.fetchesPerPage} Sanity queries per cold render, ` +
-      `hit ratio ${o.hitRatio} (cached), ${o.responseKb} KB/response, uncached → ${o.uncachedTarget}, ` +
+      `hit ratio ${o.hitRatio} (cached), ${o.responseKb} KB/response, cached → ${o.cachedTarget}, uncached → ${o.uncachedTarget}, ` +
       `images via ${o.imageMode}, ${o.imagesPerPage} images/page, ${o.routes} routes, ${o.builds} builds, ` +
       `${o.publishes} publishes x ${o.purgeRoutes} purged routes.\n`,
   );

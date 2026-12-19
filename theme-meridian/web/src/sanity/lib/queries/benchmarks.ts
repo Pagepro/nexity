@@ -18,12 +18,9 @@ import type {
 // A missed webhook must not leave old figures up for the 30 days other content gets.
 const BENCHMARKS_REVALIDATE = 3600 * 24;
 
-// The Sanity CDN can return the old quarter for 10+ seconds after a publish, and a page rebuilt
-// in that window would keep it for a day. These few cached reads go to the API instead.
 const BENCHMARK_READ = {
   tags: [SANITY_TAGS.benchmark, SANITY_TAGS.industry],
   next: { revalidate: BENCHMARKS_REVALIDATE },
-  useCdn: false,
 };
 
 // The metadata title is optional. An industry without one still has a page and records, so it
