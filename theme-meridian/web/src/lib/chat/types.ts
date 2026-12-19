@@ -96,6 +96,27 @@ export interface IntegrationsOutput {
   sourcePath: string;
 }
 
+export interface BenchmarkIndustryCard {
+  name: string;
+  path: string;
+  cycle: string;
+  /** The cycle as a number, for the bars that compare industries. */
+  cycleDays: number;
+  winRate: string;
+  dealValue: string;
+  stakeholders: string;
+  deals: string;
+  /** "Longer +16%" against a year earlier, "" when that quarter has no figures. */
+  trend: string;
+}
+
+export interface BenchmarksOutput {
+  sourcePath: string;
+  edition: string;
+  industry: BenchmarkIndustryCard | null;
+  industries: BenchmarkIndustryCard[];
+}
+
 export interface VerifiedFactsOutput {
   facts: VerifiedFactItem[];
 }
@@ -143,6 +164,7 @@ export interface ChatToolOutputs {
   getPricingAndEstimate: PricingOutput;
   findCaseStudies: CaseStudiesOutput;
   checkIntegrations: IntegrationsOutput;
+  getIndustryBenchmarks: BenchmarksOutput;
   getVerifiedFacts: VerifiedFactsOutput;
   searchSiteKnowledge: SiteKnowledgeOutput;
   offerDemoHandoff: DemoHandoffOutput;

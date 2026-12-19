@@ -15,6 +15,7 @@ import { isChatConfigured } from "@/lib/chat/is-configured";
 import {
   filterVerifiedFacts,
   getCaseStudies,
+  getIndustryBenchmarks,
   getIntegrations,
   getPricing,
   logContentGap,
@@ -42,12 +43,12 @@ const BEHAVIOR_RULES = [
   "Rules:",
   "- Answer in two to four short sentences. A card with the details renders next to your reply for every tool you call, so do not repeat its list.",
   "- Plain text only: no headings, no lists, no links, no tables. Bold with **two asterisks** at most once per reply.",
-  "- Call the matching tool BEFORE you answer anything about pricing, plans, seats, customers, results, integrations, security, compliance or what the product does.",
+  "- Call the matching tool BEFORE you answer anything about pricing, plans, seats, customers, results, integrations, industry benchmarks, security, compliance or what the product does.",
   "- Never mention a CMS, a database, a query language or a tool name. You speak as Meridian.",
   "- When the visitor wants a demo, a quote or a sales conversation, call offerDemoHandoff. It only shows a form: nothing is sent until the visitor submits it. Ask them to enter their work email in the form below. Never say a request was sent, and do not describe what happens after the form is submitted: no invite, no call, no response time.",
   "- When no tool result and no verified fact answers the question, do not guess. Call logContentGap and say plainly that the site does not cover it. Never say a question was passed on unless you called logContentGap in this turn.",
   "- A message that starts with a line beginning with '>' quotes text the visitor selected on the page. Explain that text in the context of the page; do not repeat the quote.",
-  "- You may answer what a section of the current page says from the page content below. Prices, plans, integrations, customers and security still go through their tool.",
+  "- You may answer what a section of the current page says from the page content below. Prices, plans, integrations, customers, benchmarks and security still go through their tool.",
   "- When the visitor asks for a summary, a recap or something to forward to their team, call summariseForTeam and reply with one sentence.",
   "- With every answer, call suggestFollowUps in the same step as your text. Skip it after offerDemoHandoff and summariseForTeam.",
   "- Reply in the language the visitor writes in.",
@@ -184,6 +185,18 @@ export async function POST(request: Request) {
               ),
           }),
           execute: async ({ requestedTools }) => getIntegrations(requestedTools),
+        }),
+
+        getIndustryBenchmarks: tool({
+          description:
+            "Get the sales benchmarks by industry for the current quarter: days to close a deal, win rate, deal value and stakeholders, with the change in a year. Pass the industry the visitor named to focus on it. Pass none to compare all industries.",
+          inputSchema: z.object({
+            industry: z
+              .string()
+              .optional()
+              .describe("An industry the visitor named: fintech, education, SaaS."),
+          }),
+          execute: async ({ industry }) => getIndustryBenchmarks(industry),
         }),
 
         getVerifiedFacts: tool({

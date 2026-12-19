@@ -49,7 +49,7 @@ when it replaces `BRAND.md`.
 ## How it answers
 
 `POST /api/chat` (`web/src/app/api/chat/route.ts`) streams a reply from the model
-with nine tools. The model is told to call a tool before it states a fact, and
+with ten tools. The model is told to call a tool before it states a fact, and
 each tool reads published content only (`fetchPublished`, with the page's cache
 tags, so a publish updates the chat when it updates the page).
 
@@ -58,6 +58,7 @@ tags, so a publish updates the chat when it updates the page).
 | `getPricingAndEstimate` | the Pricing block on `/pricing`; picks the plan whose seat limit holds the team | insight: price, seats used, a year under monthly and annual billing; without a team size, the plans as bars |
 | `findCaseStudies` | case studies and their metrics | insight: the best match, its first metric large, a "47 → 32" metric as before and after bars |
 | `checkIntegrations` | the Integrations library | insight: "3 of 4" of the tools asked about, then found and not found |
+| `getIndustryBenchmarks` | the benchmark records of the active quarter, as the benchmark pages show them | insight: one industry's days to close, its change in a year, win rate, deal value, stakeholders and sample, with a link to its page; without an industry, every industry as bars |
 | `getVerifiedFacts` | the facts in the Studio document | fact and badges |
 | `searchSiteKnowledge` | every page through its Markdown version (`loadMarkdown`), plus blog posts and podcast episodes | source links |
 | `offerDemoHandoff` | nothing | the demo request form |

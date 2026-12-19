@@ -234,6 +234,51 @@ const IntegrationsCard = ({ data, onNavigate }: CardProps<"checkIntegrations">) 
   );
 };
 
+const BenchmarksCard = ({ data, onNavigate }: CardProps<"getIndustryBenchmarks">) => {
+  const { industry, industries } = data;
+  if (industries.length === 0) return null;
+
+  const source = `${data.edition} data`;
+  const longest = Math.max(...industries.map(({ cycleDays }) => cycleDays));
+
+  return (
+    <CardShell label="Benchmark" aside={source} isInsight>
+      {industry ? (
+        <>
+          <CardTitle>{industry.name}</CardTitle>
+          <BigStat
+            value={industry.cycle}
+            caption={["to close a deal", industry.trend && `${industry.trend} in a year`]
+              .filter(Boolean)
+              .join(" · ")}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <StatCell label="Win rate" value={industry.winRate} />
+            <StatCell label="Deal value" value={industry.dealValue} />
+            <StatCell label="Stakeholders" value={industry.stakeholders} />
+            <StatCell label="Deals in the sample" value={industry.deals} />
+          </div>
+        </>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <ChartLabel>Days to close a deal</ChartLabel>
+          {industries.map((item) => (
+            <BarRow
+              key={item.path}
+              label={item.name}
+              value={item.cycle}
+              share={longest > 0 ? item.cycleDays / longest : null}
+            />
+          ))}
+        </div>
+      )}
+      <CardLink href={data.sourcePath} onNavigate={onNavigate}>
+        {industry ? `See ${industry.name} benchmarks` : "See all benchmarks"}
+      </CardLink>
+    </CardShell>
+  );
+};
+
 const VerifiedFactCard = ({ data, onNavigate }: CardProps<"getVerifiedFacts">) => {
   const [fact] = data.facts;
   if (!fact) return null;
@@ -302,6 +347,7 @@ const CARDS: {
   getPricingAndEstimate: PricingCard,
   findCaseStudies: CaseStudyCard,
   checkIntegrations: IntegrationsCard,
+  getIndustryBenchmarks: BenchmarksCard,
   getVerifiedFacts: VerifiedFactCard,
   searchSiteKnowledge: SourcesCard,
   offerDemoHandoff: ({ data }) => <DemoHandoffCard data={data} />,
