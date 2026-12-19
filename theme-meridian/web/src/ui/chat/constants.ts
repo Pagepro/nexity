@@ -4,6 +4,7 @@ export const TOOL_LOADING_LABELS: Record<ChatToolName, string> = {
   getPricingAndEstimate: "Checking plans and prices",
   findCaseStudies: "Finding customer results",
   checkIntegrations: "Checking integrations",
+  getIndustryBenchmarks: "Checking the benchmarks",
   getVerifiedFacts: "Checking the details",
   searchSiteKnowledge: "Searching the site",
   offerDemoHandoff: "Preparing your request",

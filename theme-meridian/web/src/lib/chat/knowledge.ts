@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { loadMarkdown } from "@/lib/markdown/load-markdown";
 import { apiVersion, dataset, projectId } from "@/sanity/lib/env";
 import { fetchPublished } from "@/sanity/lib/fetch-published";
+import { loadBenchmarks } from "@/sanity/lib/queries/benchmarks";
 import {
   ChatCaseStudiesQuery,
   ChatIntegrationsQuery,
@@ -23,10 +24,12 @@ import type {
   ChatPricingQueryResult,
 } from "@/types/sanity.types";
 
+import { toBenchmarksOutput } from "./benchmarks";
 import { estimateFor, toPricingPlan } from "./pricing";
 import { redactPii } from "./redact-pii";
 import { chunkMarkdown, scoreChunk, searchTerms, snippet } from "./search-text";
 import type {
+  BenchmarksOutput,
   CaseStudyCard,
   ContentGapOutput,
   IntegrationsOutput,
@@ -107,6 +110,11 @@ export const getCaseStudies = async (query?: string): Promise<CaseStudyCard[]> =
     .slice(0, MAX_CASE_STUDIES)
     .map(({ card }) => card);
 };
+
+export const getIndustryBenchmarks = async (
+  industry?: string,
+): Promise<BenchmarksOutput> =>
+  toBenchmarksOutput(await loadBenchmarks(fetchPublished), industry);
 
 export const getIntegrations = async (
   requestedTools?: string[],

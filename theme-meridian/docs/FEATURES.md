@@ -142,7 +142,8 @@ Dark, the transparent header on top of it switches to light text automatically.
   pagination — all reflected in shareable, bookmarkable URLs
 - **Chat assistant** (optional, on once `AI_GATEWAY_API_KEY` is set) — a chat bar on every
   page that answers from the published site: plans and prices from the Pricing block, case
-  studies, integrations, the FAQ, blog and podcast, and facts an editor locks in the Studio.
+  studies, integrations, industry benchmarks, the FAQ, blog and podcast, and facts an editor
+  locks in the Studio.
   Answers come with insight cards (the plan that fits a team with a year's cost under each
   billing period, a customer result with before and after bars, how much of a visitor's
   stack connects), suggested next questions, a demo request form that emails the team a
