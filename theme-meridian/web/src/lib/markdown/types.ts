@@ -41,6 +41,6 @@ export interface MarkdownContext {
   ) => string | null;
   /** `_key` of the block already used as the `#` title (a hero's `heading-1`), so it isn't repeated. */
   skipBlockKey?: string | null;
-  /** Set only when the document shows benchmarks (`withBenchmarks` in `load-markdown.ts`). */
+  /** Set only when the document shows benchmarks (`contextFor` in `load-markdown.ts`). */
   benchmarks?: Benchmarks | null;
 }

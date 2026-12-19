@@ -58,7 +58,12 @@ export interface Benchmarks {
   industries: IndustryBenchmark[];
 }
 
-export type TrendPoint = { quarter: string } & BenchmarkFigures;
+export type TrendPoint = {
+  quarter: string;
+  /** The calendar quarter before this one, null when it has no records. */
+  previous: BenchmarkFigures | null;
+  yearAgo: BenchmarkFigures | null;
+} & BenchmarkFigures;
 
 export interface BenchmarkValueInput {
   industry?: string | null;

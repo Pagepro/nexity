@@ -18,3 +18,5 @@ export const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
   { key: "lossReason", label: "Top loss reason" },
   { key: "sampleSize", label: "Deals", numeric: true },
 ];
+
+export const EMPTY_MESSAGE = "No benchmark figures to show yet.";

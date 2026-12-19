@@ -26,6 +26,10 @@ const BENCHMARK_READ = {
   useCdn: false,
 };
 
+// The metadata title is optional. An industry without one still has a page and records, so it
+// goes by its slug instead of dropping out of the figures.
+const INDUSTRY_TITLE = `coalesce(metadata.title, metadata.slug.current)`;
+
 const RECORD_PROJECTION = `
   _id,
   "industry": industries[0]._ref,
@@ -42,10 +46,10 @@ const RECORD_PROJECTION = `
 
 export const BenchmarkEditionQuery = defineQuery(`{
   "edition": *[_type == 'benchmark-edition' && _id == 'benchmarkEdition'][0]{ activeQuarter, note },
-  "industries": *[_type == 'industry' && defined(metadata.slug.current) && defined(metadata.title)]
-    | order(metadata.title asc){
+  "industries": *[_type == 'industry' && defined(metadata.slug.current)]
+    | order(${INDUSTRY_TITLE} asc){
       _id,
-      "title": metadata.title,
+      "title": ${INDUSTRY_TITLE},
       "slug": metadata.slug.current,
       summary
     }
@@ -76,7 +80,7 @@ export const BenchmarksListingPageQuery = defineQuery(`
 export const IndustryDetailQuery = defineQuery(`
   *[_type == 'industry' && metadata.slug.current == $documentSlug][0]{
     _id,
-    "title": metadata.title,
+    "title": ${INDUSTRY_TITLE},
     "slug": metadata.slug.current,
     summary,
     body[] {

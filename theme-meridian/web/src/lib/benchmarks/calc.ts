@@ -18,6 +18,13 @@ export const yearEarlier = (quarter: string): string => {
   return `${Number(year) - 1}-${part}`;
 };
 
+export const previousQuarter = (quarter: string): string => {
+  const [year, part] = quarter.split("-");
+  const number = Number(part.slice(1));
+
+  return number > 1 ? `${year}-Q${number - 1}` : `${Number(year) - 1}-Q4`;
+};
+
 export const changeSince = (
   current: number,
   previous: number | null | undefined,
@@ -131,15 +138,24 @@ export const buildTrend = (
   records: TrendRecord[],
   activeQuarter: string,
   limit = 8,
-): TrendPoint[] =>
-  [...new Set(records.map((record) => record.quarter))]
-    .filter((quarter) => quarter <= activeQuarter)
+): TrendPoint[] => {
+  const byQuarter = new Map<string, BenchmarkFigures>();
+  for (const quarter of new Set(records.map((record) => record.quarter))) {
+    const figures =
+      quarter <= activeQuarter &&
+      averageFigures(records.filter((record) => record.quarter === quarter));
+    if (figures) byQuarter.set(quarter, figures);
+  }
+
+  // Compared by calendar quarter and before the cut, so a gap or a quarter left off the chart
+  // is never mistaken for the previous one.
+  return [...byQuarter.keys()]
     .sort()
     .slice(-limit)
-    .flatMap((quarter) => {
-      const figures = averageFigures(
-        records.filter((record) => record.quarter === quarter),
-      );
-
-      return figures ? [{ quarter, ...figures }] : [];
-    });
+    .map((quarter) => ({
+      quarter,
+      ...(byQuarter.get(quarter) as BenchmarkFigures),
+      previous: byQuarter.get(previousQuarter(quarter)) ?? null,
+      yearAgo: byQuarter.get(yearEarlier(quarter)) ?? null,
+    }));
+};

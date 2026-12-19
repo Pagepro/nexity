@@ -39,6 +39,13 @@ export default defineType({
       name: "metadata",
       type: "metadata",
       group: "metadata",
+      // A warning, not required(): the title stays optional in the generated types.
+      validation: (Rule) =>
+        Rule.custom((metadata: { title?: string } | undefined) =>
+          metadata?.title
+            ? true
+            : "Without a title the benchmarks show this industry under its slug.",
+        ).warning(),
     }),
     ...structuredDataFields,
   ],

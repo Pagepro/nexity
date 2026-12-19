@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { buildBenchmarks } from "../benchmarks/calc.ts";
+
 import {
   leadingHeading,
   portableTextToMarkdown,
@@ -226,4 +228,42 @@ test("leadingHeading and plain text", () => {
   );
   assert.equal(leadingHeading([block([span("Body")])], { anyLevel: true }), null);
   assert.equal(portableTextToPlainText(value), "Big title\nBody");
+});
+
+test("a promoted heading keeps a benchmark figure written inside it", () => {
+  const benchmarks = buildBenchmarks({
+    quarter: "2026-Q2",
+    note: null,
+    industries: [{ _id: "fintech", title: "Fintech", slug: "fintech", summary: null }],
+    records: [
+      {
+        _id: "record",
+        industry: "fintech",
+        quarter: "2026-Q2",
+        companySize: "1-50",
+        region: "dach",
+        winRate: 20,
+        cycleDays: 60,
+        dealValue: 40_000,
+        stakeholders: 5,
+        lossReason: "price",
+        sampleSize: 100,
+      },
+    ],
+  });
+  const figure = {
+    _type: "benchmarkValue",
+    _key: "figure",
+    industries: [{ _ref: "fintech" }],
+    metric: "cycleDays",
+  };
+  const value = [
+    { ...block([span("Close deals in ")], { _key: "h", style: "heading-1" }) },
+  ];
+  (value[0].children as unknown[]).push(figure);
+
+  assert.deepEqual(leadingHeading(value, { context: { ...testContext, benchmarks } }), {
+    key: "h",
+    text: "Close deals in 60 days",
+  });
 });

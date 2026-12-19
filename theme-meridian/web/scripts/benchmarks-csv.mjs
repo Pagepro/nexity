@@ -67,10 +67,14 @@ export const parseBenchmarks = (
     wholeNumber("dealValue");
     wholeNumber("sampleSize");
 
-    // No dots: a dot in an `_id` hides the document from anyone not signed in.
-    const id = ["benchmark", row.quarter, row.industry, row.companySize, row.region]
+    // From the industry's document id, not its slug: an editor can change the slug, and the
+    // next import must still land on the same records. No dots: a dot in an `_id` hides the
+    // document from anyone not signed in.
+    const industryId = industryIds.get(row.industry) ?? row.industry;
+    const id = ["benchmark", row.quarter, industryId, row.companySize, row.region]
       .join("-")
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "-");
     check(
       !firstLineOf.has(id),
       `same segment and quarter as line ${firstLineOf.get(id)}`,
@@ -84,9 +88,7 @@ export const parseBenchmarks = (
       {
         _id: id,
         _type: "benchmark",
-        industries: [
-          { _type: "reference", _key: "industry", _ref: industryIds.get(row.industry) },
-        ],
+        industries: [{ _type: "reference", _key: "industry", _ref: industryId }],
         quarter: row.quarter,
         companySize: row.companySize,
         region: row.region,
@@ -101,4 +103,25 @@ export const parseBenchmarks = (
   });
 
   return { records, errors };
+};
+
+const segmentOf = ({ industry, quarter, companySize, region }) =>
+  [industry, quarter, companySize, region].join("|");
+
+// Records already in the dataset for a segment the file holds, under another `_id`: the ones an
+// older import wrote from the industry's slug. `existing` items are
+// `{ _id, industry, quarter, companySize, region }`, `industry` being the referenced id.
+export const supersededIds = (existing, records) => {
+  const idOf = new Map(
+    records.map((record) => [
+      segmentOf({ ...record, industry: record.industries[0]._ref }),
+      record._id,
+    ]),
+  );
+
+  return existing.flatMap((record) => {
+    const id = idOf.get(segmentOf(record));
+
+    return id && id !== record._id ? [record._id] : [];
+  });
 };
