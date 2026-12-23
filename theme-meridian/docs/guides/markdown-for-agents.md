@@ -64,8 +64,8 @@ updated: 2026-10-05
 - **Published content only.** `fetchPublished` (`sanity/lib/fetch-published.ts`) never
   reads `draftMode()` and runs without stega, so an editor with preview on copies the
   live page, and no invisible stega characters reach the text.
-- **Live API, not the API CDN** (`useCdn: false`), the same rule as the pages: after a
-  publish the CDN can still answer with the old text, and the tagged cache would keep it.
+- **API CDN with `cacheMode: "noStale"`**, the same rule as the pages: without it the CDN
+  can still answer with the old text after a publish, and the tagged cache would keep it.
 
 Every HTML page announces its twin in the head, through `buildRobotsAndAlternates`
 (`lib/seo-robots.ts`): `<link rel="alternate" type="text/markdown" href="…/x.md">`. It is

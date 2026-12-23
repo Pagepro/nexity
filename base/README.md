@@ -85,7 +85,7 @@ first real deploy.
 2. **Set the remaining env vars** that `sanity init` can't create:
    `SANITY_REVALIDATE_SECRET` (`openssl rand -hex 32`). `pnpm --filter @nexity/web envs:validate`
    and the Next steps screen list what is still missing.
-3. **Link the Sanity blueprint** (CORS + revalidate webhook). First check the
+3. **Link the Sanity blueprint** (CORS + revalidate webhook and function). First check the
    two blueprint variables in `web/.env.local`, because the blueprint reads them
    and refuses anything that isn't a full origin:
    - `SANITY_BLUEPRINT_SITE_URL`: **your site's URL** with the protocol and no
@@ -227,7 +227,7 @@ CONTACT_FORM_FROM_EMAIL=noreply@example.com
 
 > **Note:** Only `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are required; `pnpm dev` and `pnpm build` won't start without them. A variable left empty (`KEY=`) counts as unset. The recommended ones are warnings, so a project fresh from `sanity init` or the Deploy button boots and tells you what is left. See `web/.env.example` for the full template.
 
-> **Note:** `SANITY_REVALIDATE_SECRET` signs the revalidate webhook (`/api/revalidate`, `/api/revalidate-all`). The webhook itself is declared in `sanity.blueprint.ts` and deployed with `pnpm blueprints:deploy`.
+> **Note:** `SANITY_REVALIDATE_SECRET` protects `/api/revalidate` (webhook), `/api/revalidate-tags` (Sanity Function) and `/api/revalidate-all`. The webhook and the function are declared in `sanity.blueprint.ts` and deployed with `pnpm blueprints:deploy`.
 
 #### `studio/.env`
 
@@ -332,8 +332,8 @@ Run `pnpm typecheck`, then `pnpm dev`, and confirm:
 
 **Expected locally, not a bug:** after you edit and publish a page that was already
 published, the site outside draft mode keeps showing the old version. Published reads
-are cached by tag, and only the Sanity webhook purges that cache, which can't reach
-localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the secret.
+are cached by tag, and only the Sanity webhook and function purge that cache, and they
+can't reach localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the secret.
 
 ## What's Built In
 
@@ -344,7 +344,7 @@ localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the sec
 ### Core Features
 
 - ✅ **Preview Mode** - Sanity visual editing with live preview (draft mode reads through the Live Content API)
-- ✅ **Tag-based revalidation** - Published reads are cached with Next cache tags and purged by the Sanity webhook (`/api/revalidate`). Locally the webhook can't reach you, so verify edits to already-published pages in draft mode (see [Troubleshooting](#troubleshooting))
+- ✅ **Tag-based revalidation** - Published reads are cached with Next cache tags and purged by a Sanity Function and a webhook. Locally they can't reach you, so verify edits to already-published pages in draft mode (see [Troubleshooting](#troubleshooting))
 - ✅ **Page Builder** - Flexible section-based page building system
 - ✅ **Section color theme** - Per-section Light / Dark / unset. Unset keeps the section's own design surface, and a stored theme always wins over it (`section-themed` + `bg-section-surface`). A transparent header over a dark first section switches to the dark palette when that section opts in with `data-header-overlay` (Hero does)
 - ✅ **Shared & Global Sections** - Reusable section bundles (shared) and path-matched before/after sections (global)
@@ -695,7 +695,7 @@ pnpm --filter @nexity/web ts:generate
 | `pnpm check:client` | Client-boundary check: heavy server-side modules (`RichText`, `Image`, `ButtonLink`, `cn()`, …) stay out of `"use client"` code ([web/AGENTS.md](web/AGENTS.md)) |
 | `pnpm format` / `pnpm format:check` | Format with Oxfmt / check formatting |
 | `pnpm typecheck` | Run TypeScript type checking in all packages |
-| `pnpm blueprints:plan` | Preview the diff of `sanity.blueprint.ts` (CORS origins + revalidate webhook) against the live Sanity project. Read-only |
+| `pnpm blueprints:plan` | Preview the diff of `sanity.blueprint.ts` (CORS origins + revalidate webhook and function) against the live Sanity project. Read-only |
 | `pnpm blueprints:deploy` | Apply that diff (run `plan` first) |
 | `pnpm blueprints:info` | Show what is deployed on the linked stack |
 | `pnpm dev:web:next` | Run `next dev` in `web/` without the `predev` env check and typegen |
@@ -724,7 +724,8 @@ pnpm --filter @nexity/web ts:generate
 .
 ├── package.json              # Root workspace scripts
 ├── pnpm-workspace.yaml       # Workspace package definitions
-├── sanity.blueprint.ts       # CORS origins + revalidate webhook (pnpm blueprints:*)
+├── functions/                # Sanity Functions (revalidate-tags), deployed by the blueprint
+├── sanity.blueprint.ts       # CORS origins + revalidate webhook and function (pnpm blueprints:*)
 ├── LICENSE                   # MIT
 ├── AGENTS.md                 # Project rules for every coding agent (short; links docs/agents/)
 ├── CLAUDE.md                 # `@AGENTS.md`: loads AGENTS.md into Claude Code
@@ -818,7 +819,7 @@ Walk through [`docs/guides/before-release.md`](docs/guides/before-release.md) be
 - Check that the document has a valid slug
 
 **Published an edit, but localhost still shows the old page / `<head>`**
-- Published reads are tag-cached and only the webhook purges them, and it can't reach localhost. Check the change in draft mode (Studio → *Open In Visual Editor*, then open the page in the same browser; `/api/draft-mode/disable` afterwards), or `POST /api/revalidate-all` with the secret
+- Published reads are tag-cached and only the webhook and the function purge them, and they can't reach localhost. Check the change in draft mode (Studio → *Open In Visual Editor*, then open the page in the same browser; `/api/draft-mode/disable` afterwards), or `POST /api/revalidate-all` with the secret
 
 **No JSON-LD / everything is `noindex` locally**
 - Expected unless `IS_INDEXABLE="true"`. The page's own `noIndex` also suppresses JSON-LD and drops it from the sitemap

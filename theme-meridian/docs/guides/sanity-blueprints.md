@@ -1,6 +1,6 @@
-# Sanity Blueprints: CORS and the revalidate webhook as code
+# Sanity Blueprints: CORS, the revalidate webhook and function as code
 
-The project's CORS origins and the revalidate webhook are declared in
+The project's CORS origins, the revalidate webhook and the `revalidate-tags` function are declared in
 [`sanity.blueprint.ts`](../../sanity.blueprint.ts) and applied with the
 Sanity CLI, instead of being clicked together in sanity.io/manage. `plan` shows
 the diff against the live project, `deploy` applies it.
@@ -17,6 +17,15 @@ creates a new one.
 | CORS `SANITY_BLUEPRINT_SITE_URL` | once the domain is known | With credentials, the embedded Studio lives at `$SITE/admin` |
 | CORS for each `SANITY_BLUEPRINT_EXTRA_ORIGINS` entry | optional | The `www` variant, a preview wildcard, another local port (`http://localhost:3001`). One entry per port, because the Blueprints API rejects `http://localhost:*` (subdomain wildcards are accepted) |
 | Webhook `revalidate` → `$SITE/api/revalidate` | once the domain is known | Create/update/delete; filter excludes only `sanity.*` and `system.*` types (assets, releases, Presentation's preview secrets), so new document types need no change; `contentOnly` (`delta::changedOnly`) lets a body-only edit purge one route; signed with `SANITY_REVALIDATE_SECRET` |
+| Function `revalidate-tags` → `$SITE/api/revalidate-tags` | once the domain is known | Sync Tag Invalidate Function ([`functions/revalidate-tags`](../../functions/revalidate-tags/index.ts)): runs once a publish is ready to read and sends its sync tags, with `SANITY_REVALIDATE_SECRET` as a Bearer token; retries twice |
+
+**The function and the webhook do the same job.** The function purges only the reads that
+depend on the published document, referenced documents included; the webhook works from
+`_type` and slug. Both run, so a failure of one leaves no stale page.
+
+**One function of this type per dataset.** A second stack on the same dataset fails to
+deploy it (`a sync tag invalidation subscription already exists`), so two sites on one
+dataset need one function that posts to both.
 
 Without `SANITY_BLUEPRINT_SITE_URL` and extra origins the blueprint declares
 nothing, and `plan` shows an empty stack. That is expected on day one.
@@ -57,9 +66,9 @@ inline.
 | Variable | Required | Meaning |
 |---|---|---|
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | yes | Project and dataset the webhook watches |
-| `SANITY_BLUEPRINT_SITE_URL` | no | **Your site's URL**: `https://example.com` or `https://<project>.vercel.app`, with the protocol, no trailing slash. Empty → no site CORS, no webhook (fine until the domain is known) |
+| `SANITY_BLUEPRINT_SITE_URL` | no | **Your site's URL**: `https://example.com` or `https://<project>.vercel.app`, with the protocol, no trailing slash. Empty → no site CORS, no webhook, no function (fine until the domain is known) |
 | `SANITY_BLUEPRINT_EXTRA_ORIGINS` | no | Comma-separated extra origins, each with the protocol, or empty. Another local port goes here (`http://localhost:3001`), and `http://localhost:3000` or `:3333` when the project lacks it |
-| `SANITY_REVALIDATE_SECRET` | with the site URL | Must equal the value on the **production** deploy (Vercel), or `/api/revalidate` answers 401 |
+| `SANITY_REVALIDATE_SECRET` | with the site URL | Must equal the value on the **production** deploy (Vercel), or `/api/revalidate` and `/api/revalidate-tags` answer 401 |
 
 > **`[blueprint] "…" is not an origin (protocol://host[:port], no path or trailing slash)`**
 > stops `init`, `plan` and `deploy` when one of the two holds a bare host
@@ -87,6 +96,7 @@ A project allows 3 stacks.
 pnpm blueprints:plan     # read-only diff against the live stack
 pnpm blueprints:deploy   # apply (it shows no preview of its own, so plan first)
 pnpm blueprints:info     # what is live on the stack
+pnpm exec sanity functions logs revalidate-tags   # failed calls to the site
 ```
 
 With production values:

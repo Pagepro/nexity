@@ -403,9 +403,12 @@ live: `pnpm --filter @meridian/studio exec sanity cors list`.
   The webhook must target the real domain, not a preview URL. It is deployed
   from `sanity.blueprint.ts` (repo root) (6.1). Delete any hand-made copy in
   sanity.io/manage → API → Webhooks, or every publish revalidates twice.
+  The same deploy creates the `revalidate-tags` function, which posts to
+  `$SITE/api/revalidate-tags`.
 - **Command:**
   ```bash
   curl -s -o /dev/null -w '%{http_code}\n' -X POST $SITE/api/revalidate-all          # 401 without the secret
+  curl -s -o /dev/null -w '%{http_code}\n' -X POST $SITE/api/revalidate-tags         # 401 without the secret
   curl -s -X POST -H "x-vercel-webhook-secret: $SANITY_REVALIDATE_SECRET" $SITE/api/revalidate-all
   ```
 - **Good:** 401 without the header, 200 with it. Edit and publish a page title,

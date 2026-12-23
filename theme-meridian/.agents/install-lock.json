@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "version": "1.4.0",
-    "digest": "3a458b7651713c65c0bfc4c084653ada98c8390113068ecac4790627fa1c5371"
+    "digest": "22d5f995fdc04359ff282039769fcdae95e2e10e9ecc722a23516fd8db7ac58a"
   },
   "selected": [
     "create-section",
@@ -25,7 +25,7 @@
     ".agents/agents/content-model-architect.md": "b85326c84438eaae4997774e363de0775165fa3d28d01b3497f35f11f85afe53",
     ".agents/agents/groq-parity-reviewer.md": "bb4589da3aaa6cc1b31315c05431df340000db4d0ef7d0df82ab524994d5c65a",
     ".agents/agents/link-reviewer.md": "30a650bf255855c01128a925d902df5d047bb5f4e53ca61417f68b56cd17bf63",
-    ".agents/agents/sanity-delivery-auditor.md": "e7a10a5e64b4b34aac84b4f39262e5534faee667f430ab5fb65eb0669847bea7",
+    ".agents/agents/sanity-delivery-auditor.md": "51c13c06a2812d24241b70b646b9fe36c664101ea432256ed3a1695572abc04d",
     ".agents/agents/sanity-image-auditor.md": "edcfd77df1725ab4ee440a72b5bb5ef18aad4adaf09a38a0bae75cf7763e6182",
     ".agents/agents/sanity-query-auditor.md": "ab30dc9f1e44437851f2020f562485bc59fabd1bc040c5add965cb27c48ea71d",
     ".agents/agents/sanity-schema-reviewer.md": "9ce9280283efe1faffe9160625766ca9c47d4fdd024ec7bad9b8fda604f2de15",
@@ -59,8 +59,8 @@
     ".agents/skills/sanity-module-catalog/scripts/nexity-fonts.css": "c9802e7c0cff03aa0a45eb3859d7a4f27bae8d5cb1a0d2ea431698e511f0442c",
     ".agents/skills/sanity-module-catalog/scripts/nexity-report.mjs": "07146b0f2d4e158bc2814c2df550183953223bed4a2d3c709ae3fcaa9973b05f",
     ".agents/skills/sanity-optimizations/SKILL.md": "deb79971a72c90c91a28893ddb2696f0d1da3068e0dffa7854e51110537c138c",
-    ".agents/skills/sanity-optimizations/references/starter-baseline.md": "d3302aba62b7d61ed62d6630db27f01044f3ba3b7610de311fd4545c847fcb43",
-    ".agents/skills/sanity-optimizations/references/usage-model.md": "15235634e1c37fe589ea157ac1a1dd428fc82f25d5bfd387188c1812016f12f0",
+    ".agents/skills/sanity-optimizations/references/starter-baseline.md": "9aa1be7aee9eb1c2a6aa8e35357811659b8e1b3471f5974997ab3d0873562653",
+    ".agents/skills/sanity-optimizations/references/usage-model.md": "dfeb4a663f48237127b6790b8e87949e0c8cc85564e9d66ec9b002391c7da71b",
     ".agents/skills/sanity-optimizations/scripts/usage-estimate.mjs": "b331beffedaa000096234e329838e1fdbfb3b45cb65dde650982dce045bd51f8",
     ".agents/skills/seo-audit/SKILL.md": "b936f9e17e1c350853a9a40f087f1220c27fcbfff471237fff3e4e9a61904717",
     ".agents/skills/seo-audit/references/checks.md": "34f0ffe813d7f1b2e7f4de904beb7d2c41fea6c04db8cf87bb00d570be96fa07",

@@ -1,6 +1,10 @@
 // On every published fetch; the webhook purges it for referenced-only and unknown types.
 export const GLOBAL_TAG = "sanity";
 
+// Sanity's own tag for the documents a query depends on (`s1:abc`), as a Next cache tag.
+// The `revalidate-tags` function sends the same tags once a publish is ready to read.
+export const syncCacheTag = (syncTag: string) => `sanity:${syncTag}`;
+
 // The sitemap's `lastModified` is `_updatedAt`, so even a content-only edit purges it.
 export const SITEMAP_TAG = "sitemap";
 

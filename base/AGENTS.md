@@ -11,7 +11,7 @@ Project-level instructions for any AI coding agent (Codex, Claude Code, Cursor a
 | [`docs/agents/`](docs/agents/) | The full checklists and rules this file and `web/AGENTS.md` summarise: new section, new document type and listing pages, content patterns, template setup, dependency constraints, styling, RichText, images and links, client code. Each summary below links its file; open it before doing that task |
 | [`docs/README.md`](docs/README.md) | What this starter is, how to get it running, and an index of the guides below |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Editor/marketer-facing feature inventory: content types, page-builder sections, SEO, integrations |
-| [`docs/guides/sanity-blueprints.md`](docs/guides/sanity-blueprints.md) | CORS origins + revalidate webhook as code (root `sanity.blueprint.ts`): env, first run, plan/deploy, moving off hand-made resources |
+| [`docs/guides/sanity-blueprints.md`](docs/guides/sanity-blueprints.md) | CORS origins + revalidate webhook and function as code (root `sanity.blueprint.ts`): env, first run, plan/deploy, moving off hand-made resources |
 | [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md) | Markdown for AI agents: `/x.md` and `Accept: text/markdown` → `proxy.ts` → `/api/markdown`, the per-section serializers (`SECTION_MARKDOWN_SERIALIZERS`), the Portable Text serializer, `llms.txt`, headers and caching, how to test with curl |
 | [`docs/guides/before-release.md`](docs/guides/before-release.md) | Pre-launch checklist — brand assets, llms.txt, sitemap/robots, `IS_INDEXABLE`, SEO field query, JSON-LD validation, placeholder sweep, nav active state, Sanity CORS, consent, GTM, stale CSS, PageSpeed/Lighthouse |
 | [`CONCEPTS.md`](CONCEPTS.md) | Shared domain vocabulary (entities, named processes, status concepts) — read when orienting to the codebase or discussing domain concepts |
@@ -68,7 +68,7 @@ pnpm typecheck        # TypeScript type check in all packages
 pnpm agent:install    # Repair client links; --source <checkout> to install skills
 pnpm agent:update     # Update with --source <checkout>; preserves local edits
 pnpm agent:doctor     # Read-only setup diagnostics; --json for agents
-pnpm blueprints:plan  # Diff sanity.blueprint.ts (CORS + revalidate webhook) against the live project
+pnpm blueprints:plan  # Diff sanity.blueprint.ts (CORS + revalidate webhook and function) against the live project
 pnpm blueprints:deploy # Apply it (plan first). Setup: docs/guides/sanity-blueprints.md
 
 # Web-specific (run from repo root or web/)
@@ -106,7 +106,7 @@ needs one, and `## Test plan`.
 
 - `(frontend)/` — Public-facing Next.js routes; catchall `[[...slug]]/page.tsx` handles all CMS-driven pages
 - `(studio)/admin/` — Embedded Sanity Studio at `/admin` (via `next-sanity/studio`)
-- `api/` — API routes: `draft-mode/enable|disable`, `revalidate`, `revalidate-all`, `og`, `redirects`, `markdown` (the `/x.md` twins, see `docs/guides/markdown-for-agents.md`)
+- `api/` — API routes: `draft-mode/enable|disable`, `revalidate`, `revalidate-tags`, `revalidate-all`, `og`, `redirects`, `markdown` (the `/x.md` twins, see `docs/guides/markdown-for-agents.md`)
 
 ### Type System (`web/src/types/`)
 

@@ -11,7 +11,7 @@ Project-level instructions for any AI coding agent (Codex, Claude Code, Cursor a
 | [`docs/agents/`](docs/agents/) | The full checklists and rules this file and `web/AGENTS.md` summarise: new section, new document type and listing pages, content patterns, template setup, dependency constraints, styling, RichText, images and links, client code. Each summary below links its file; open it before doing that task |
 | [`docs/README.md`](docs/README.md) | What this starter is, how to get it running, and an index of the guides below |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | Editor/marketer-facing feature inventory: content types, page-builder sections, SEO, integrations |
-| [`docs/guides/sanity-blueprints.md`](docs/guides/sanity-blueprints.md) | CORS origins + revalidate webhook as code (root `sanity.blueprint.ts`): env, first run, plan/deploy, moving off hand-made resources |
+| [`docs/guides/sanity-blueprints.md`](docs/guides/sanity-blueprints.md) | CORS origins + revalidate webhook and function as code (root `sanity.blueprint.ts`): env, first run, plan/deploy, moving off hand-made resources |
 | [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md) | Markdown for AI agents: `/x.md` and `Accept: text/markdown` → `proxy.ts` → `/api/markdown`, the per-section serializers (`SECTION_MARKDOWN_SERIALIZERS`), the Portable Text serializer, `llms.txt`, the "Copy as Markdown" button, headers and caching, how to test with curl |
 | [`docs/guides/chat-assistant.md`](docs/guides/chat-assistant.md) | Chat assistant: `AI_GATEWAY_API_KEY` switches it on, the Studio document and its defaults, the tools and what each reads, adding a tool, bot check and rate limit, what is stored where |
 | [`docs/guides/product-mocks.md`](docs/guides/product-mocks.md) | Product mocks — the HTML-rendered "app screenshots" in the hero, split sections and CTA: `tools/product-mocks/` generator, `pnpm mocks:build`, product tokens vs. panel tokens, the no-baked-border rule, sizes and left/right variants |
@@ -71,7 +71,7 @@ pnpm typecheck        # TypeScript type check in all packages
 pnpm agent:install    # Repair client links; --source <checkout> to install skills
 pnpm agent:update     # Update with --source <checkout>; preserves local edits
 pnpm agent:doctor     # Read-only setup diagnostics; --json for agents
-pnpm blueprints:plan  # Diff sanity.blueprint.ts (CORS + revalidate webhook) against the live project
+pnpm blueprints:plan  # Diff sanity.blueprint.ts (CORS + revalidate webhook and function) against the live project
 pnpm blueprints:deploy # Apply it (plan first). Setup: docs/guides/sanity-blueprints.md
 
 # Web-specific (run from repo root or web/)
@@ -109,7 +109,7 @@ needs one, and `## Test plan`.
 
 - `(frontend)/` — Public-facing Next.js routes; catchall `[[...slug]]/page.tsx` handles all CMS-driven pages
 - `(studio)/admin/` — Embedded Sanity Studio at `/admin` (via `next-sanity/studio`)
-- `api/` — API routes: `draft-mode/enable|disable`, `revalidate`, `revalidate-all`, `og`, `redirects`, `markdown` (the `/x.md` twins, see `docs/guides/markdown-for-agents.md`), `chat` and `chat/lead` (the chat assistant, see `docs/guides/chat-assistant.md`), `search-index` (page titles and paths for the header search's "Jump to" list)
+- `api/` — API routes: `draft-mode/enable|disable`, `revalidate`, `revalidate-tags`, `revalidate-all`, `og`, `redirects`, `markdown` (the `/x.md` twins, see `docs/guides/markdown-for-agents.md`), `chat` and `chat/lead` (the chat assistant, see `docs/guides/chat-assistant.md`), `search-index` (page titles and paths for the header search's "Jump to" list)
 
 ### Type System (`web/src/types/`)
 

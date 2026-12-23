@@ -2,7 +2,7 @@
 // sanity.io/manage. Stays at the repo root: the CLI detects the package manager from the lockfile beside it.
 //
 // Env (web/.env.local, web/.env, or inline for production values):
-//   SANITY_BLUEPRINT_SITE_URL      — production origin; unset skips the site CORS origin and the webhook
+//   SANITY_BLUEPRINT_SITE_URL      — production origin; unset skips the site CORS origin, the webhook and the function
 //   SANITY_BLUEPRINT_EXTRA_ORIGINS — comma-separated credentialed origins (www variant,
 //                                    https://*-my-team.vercel.app, http://localhost:3001)
 //   SANITY_REVALIDATE_SECRET       — must equal the value set on the production deploy
@@ -10,6 +10,7 @@ import {
   defineBlueprint,
   defineCorsOrigin,
   defineDocumentWebhook,
+  defineSyncTagInvalidateFunction,
 } from "@sanity/blueprints";
 import { config as loadEnv } from "dotenv";
 import path from "node:path";
@@ -122,6 +123,23 @@ const revalidateWebhook = siteUrl
     ]
   : [];
 
+// Runs once a publish is ready to read and purges exactly the reads that depend on it. A dataset
+// takes one function of this type: a second stack on the same dataset fails to deploy.
+const revalidateTagsFunction = siteUrl
+  ? [
+      defineSyncTagInvalidateFunction({
+        name: "revalidate-tags",
+        displayName: "Revalidate Next.js sync tags",
+        timeout: 30,
+        event: { resource: { type: "dataset", id: `${projectId}.${dataset}` } },
+        env: {
+          REVALIDATE_URL: `${siteUrl}/api/revalidate-tags`,
+          SANITY_REVALIDATE_SECRET: requireEnv("SANITY_REVALIDATE_SECRET"),
+        },
+      }),
+    ]
+  : [];
+
 export default defineBlueprint({
-  resources: [...corsOrigins, ...revalidateWebhook],
+  resources: [...corsOrigins, ...revalidateWebhook, ...revalidateTagsFunction],
 });

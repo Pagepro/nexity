@@ -9,7 +9,8 @@ import {
 import resolveUrl from "@/lib/resolveUrl";
 import { REQUEST_TAG_PREFIX } from "@/sanity/lib/client";
 import { projectId, dataset, apiVersion, readonlyToken } from "@/sanity/lib/env";
-import { GLOBAL_TAG, SANITY_TAGS } from "@/sanity/lib/tags";
+import { readPublished } from "@/sanity/lib/read-published";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { RedirectQueryResult, RewriteQueryResult } from "@/types/sanity.types";
 import { internalPathHref } from "@/ui/components/Link/BaseLink/utils";
 
@@ -20,7 +21,7 @@ const client = createClient({
   dataset,
   apiVersion,
   requestTagPrefix: REQUEST_TAG_PREFIX,
-  useCdn: false, // same rule as `fetchSanity`
+  useCdn: true,
   token: readonlyToken,
   stega: false,
 });
@@ -80,18 +81,11 @@ export const resolveRedirectDestination = (
 const revalidate = process.env.NODE_ENV === "production" ? REDIRECT_TTL_SECONDS : 0;
 
 export const fetchRedirectEntries = async (): Promise<RedirectEntry[]> => {
-  const documents = await client.fetch(
-    RedirectQuery,
-    {},
-    {
-      perspective: "published",
-      tag: SANITY_TAGS.redirect,
-      next: {
-        revalidate,
-        tags: [GLOBAL_TAG, SANITY_TAGS.redirect],
-      },
-    },
-  );
+  const documents = await readPublished<RedirectQueryResult>(client, {
+    query: RedirectQuery,
+    tags: [SANITY_TAGS.redirect],
+    next: { revalidate },
+  });
 
   return documents.map((document) => ({
     source: document.source,
@@ -101,18 +95,11 @@ export const fetchRedirectEntries = async (): Promise<RedirectEntry[]> => {
 };
 
 export const fetchRewriteEntries = async (): Promise<RewriteEntry[]> => {
-  const documents = await client.fetch(
-    RewriteQuery,
-    {},
-    {
-      perspective: "published",
-      tag: SANITY_TAGS.rewrite,
-      next: {
-        revalidate,
-        tags: [GLOBAL_TAG, SANITY_TAGS.rewrite],
-      },
-    },
-  );
+  const documents = await readPublished<RewriteQueryResult>(client, {
+    query: RewriteQuery,
+    tags: [SANITY_TAGS.rewrite],
+    next: { revalidate },
+  });
 
   return documents.map((document) => ({
     source: document.source,

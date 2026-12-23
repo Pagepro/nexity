@@ -53,9 +53,9 @@ export async function POST(req: NextRequest) {
       contentOnly: body.contentOnly === true,
     });
 
-    // revalidateTag needs a cache profile; "max" keeps the classic on-demand purge.
+    // `expire: 0`, not "max": with "max" the first visitor after a publish still gets the old page.
     for (const tag of tags) {
-      revalidateTag(tag, "max");
+      revalidateTag(tag, { expire: 0 });
     }
 
     // oxlint-disable-next-line no-console

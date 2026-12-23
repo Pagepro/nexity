@@ -21,7 +21,8 @@ findings with the query and image auditors and applies fixes.
   `defineLive`), `fetch-published.ts`, `token.ts`, `preview-token.ts`, `web/src/lib/redirects.ts`
   (own client)
 - tags and purge: `web/src/sanity/lib/tags.ts` (`tagsForDocumentType`),
-  `web/src/app/api/revalidate/route.ts`, `web/src/app/api/revalidate-all/route.ts`,
+  `web/src/app/api/revalidate/route.ts`, `web/src/app/api/revalidate-tags/route.ts`,
+  `web/src/app/api/revalidate-all/route.ts`,
   `sanity.blueprint.ts`
 - draft mode: `web/src/app/api/draft-mode/*`, `web/src/ui/VisualEditingControls.tsx`
 - routes: `web/src/app/(frontend)/layout.tsx` and every `page.tsx` under it,
@@ -42,10 +43,11 @@ Each finding needs a file and line.
 
 **Client, CDN, perspective**
 
-- **C1. The endpoint matches the cache.** A published read that a webhook purges by tag uses
-  `useCdn: false`: the API CDN can still hold the old value at the purge, and the rebuilt page
-  keeps it until the next publish (High when it uses the CDN). A published read that Next does
-  not cache uses `useCdn: true`, or every view bills the live API. Find: `rg -n "useCdn" src`.
+- **C1. The endpoint matches the cache.** A published read that Next caches by tag must not store
+  an old answer after a purge: `useCdn: true` with `cacheMode: "noStale"`, or `useCdn: false`.
+  High when it uses the CDN without `noStale`: a plain CDN read can stay old for about a minute
+  after a publish, and the page keeps it until the next one. A published read that Next does
+  not cache uses `useCdn: true`, or every view bills the live API. Find: `rg -n "useCdn|cacheMode" src`.
 - **C2. Drafts only in draft mode.** Draft reads use `useCdn: false` / `perspective: "drafts"`
   and run only when `draftMode()` is enabled, never because `NODE_ENV === "development"`.
 - **C3. Tokens.** A server read token is fine (the API CDN caches per token); no token in a

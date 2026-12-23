@@ -84,12 +84,13 @@ const site = await fetchSanity<SiteQueryResult>({ query: SiteQuery, tags: [SANIT
 ```
 
 - **Preview is driven ONLY by draft mode** (`(await draftMode()).isEnabled`) — **never** by `dev`/`NODE_ENV`. Gating preview on `dev` makes every local render hit the uncached API and burns quota.
-- **Published reads: cache tags, a long `revalidate`, `useCdn: false`** (pages, Markdown, redirects alike). The API CDN can still answer with the old value after a publish, and the rebuilt page would keep it.
+- **Published reads go through `readPublished`** (`@/sanity/lib/read-published`: pages, Markdown, redirects alike): cache tags, a long `revalidate`, and the API CDN with `cacheMode: "noStale"`. Never drop `noStale`: a plain CDN read can return the old value for about a minute after a publish, and the rebuilt page would keep it. It makes two requests, the first only for the sync tags.
 - **The Live Content API (`<SanityLive />` from `defineLive`) is editor-only.** It bills against `api.sanity.io` and opens a browser SSE stream. `<SanityLive />` must mount **only in draft mode** — `VisualEditingControls` returns `null` outside draft mode so public traffic never touches it. Never mount `<SanityLive />` for regular visitors (even "deferred").
 - **Cache-tag taxonomy lives in `@/sanity/lib/tags.ts`** — the single source of truth shared by fetch call sites and the revalidate webhook. Every published fetch carries `GLOBAL_TAG` (`"sanity"`) plus the caller's `tags`. Tag each read with its document-type tag(s): `SANITY_TAGS.<type>`, plus the slug-scoped tag for routed docs (`pageTag(slug)`, `postTag(slug)`).
 - **Global sections are their own read**, tagged `SANITY_TAGS["global-section"]` inside `fetchGlobalSections`; the page query doesn't carry that tag.
 - **Revalidation webhook** — `/api/revalidate` invalidates by `_type` (+ slug) via `tagsForDocumentType`; the **Sanity webhook must project `_type` and the slug** (`metadata.slug.current` for catchall pages, top-level `slug.current` for routed detail docs). A body-only edit (the webhook's `contentOnly`) purges just that route, so never add a field a listing, card or link reads to its selector. `/api/revalidate-all` purges `GLOBAL_TAG`. Both require the `SANITY_REVALIDATE_SECRET` env var (add new entities' tags to `tags.ts`, not ad-hoc strings). The webhook itself is declared in the root `sanity.blueprint.ts` and fires for every non-system type, so a new type needs no webhook change (`docs/guides/sanity-blueprints.md`).
-- **Next 16:** use the two-arg `revalidateTag(tag, "max")` (cache-profile form) — the single-arg form is deprecated.
+- **Sync tags** — the `revalidate-tags` Sanity Function (`functions/revalidate-tags`, declared in `sanity.blueprint.ts`) posts the tags of each publish to `/api/revalidate-tags`, which purges the reads that depend on it, referenced documents included. New types and queries need nothing.
+- **Next 16:** after a publish use `revalidateTag(tag, { expire: 0 })`. With `"max"` the first visitor still gets the old page; the single-arg form is deprecated.
 
 ## CTA Rendering
 
