@@ -49,8 +49,8 @@ Per starter: root `package.json`, `web/package.json`, `pnpm-workspace.yaml`, `pn
 
 ### Phase 2: theme-meridian/
 
-- [ ] 2.1 Update theme-meridian parents, overrides and lockfile
-- [ ] 2.2 Run theme-meridian gate and Q1 check
+- [x] 2.1 Update theme-meridian parents, overrides and lockfile — 3011879
+- [x] 2.2 Run theme-meridian gate and Q1 check — 3011879
 
 ### Phase 3: Final audit
 
