@@ -54,15 +54,15 @@ This repository holds the starter, a demo site built on it (`theme-meridian/`) a
 
 | | Version |
 |---|---|
-| Next.js | 16.4 (App Router, Turbopack) |
+| Next.js | 16.5 (App Router, Turbopack) |
 | React | 19.3 |
-| Sanity Studio | 6.20 (`next-sanity` 13.3, `@sanity/client` 8.11) |
+| Sanity Studio | 6.28 (`next-sanity` 13.5, `@sanity/client` 8.18) |
 | Tailwind CSS | 4.3, with shadcn/ui |
-| TypeScript | 7.0 |
+| TypeScript | 7.1 |
 | Zod | 4.6 |
-| Oxlint / Oxfmt | 1.89 / 0.74 |
-| c15t (cookie consent) | 3.1 (`@c15t/nextjs`) |
-| Resend | 6.34 |
+| Oxlint / Oxfmt | 1.98 / 0.83 |
+| c15t (cookie consent) | 3.3 (`@c15t/nextjs`) |
+| Resend | 6.48 |
 | Node.js | 22.12 or newer |
 | pnpm | 12.15 |
 
