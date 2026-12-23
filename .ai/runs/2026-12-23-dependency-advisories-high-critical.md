@@ -35,10 +35,15 @@ Per starter: root `package.json`, `web/package.json`, `pnpm-workspace.yaml`, `pn
 
 ## Risks
 
+- pnpm 12's default 24 h `minimumReleaseAge` rejects `@sanity/cli@8.43.1` and three CLI packages (published 2026-12-22 21:1x UTC). Decided: exact-version `minimumReleaseAgeExclude` entries in both workspaces (the spec requires `^8.43.1`); a frozen install verifies the lock against the policy, so the lock cannot pass without them until the versions age.
+- `pnpm blueprints:plan` needs a Sanity login; not run here.
+
 - `domutils@4` is ESM-only; relies on Node >= 22.12 `require(esm)` (the starters' floor). Rollback: drop the one override line in both starters.
 - Sanity CLI 8.34 → 8.43 drift; commands needing Sanity credentials cannot run here.
 
 ## Progress
+
+PR: #99
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
 
@@ -54,4 +59,4 @@ Per starter: root `package.json`, `web/package.json`, `pnpm-workspace.yaml`, `pn
 
 ### Phase 3: Final audit
 
-- [ ] 3.1 Record final audit in both starters
+- [x] 3.1 Record final audit in both starters — 3011879
