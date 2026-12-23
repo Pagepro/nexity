@@ -44,8 +44,8 @@ Per starter: root `package.json`, `web/package.json`, `pnpm-workspace.yaml`, `pn
 
 ### Phase 1: base/
 
-- [ ] 1.1 Update base parents, overrides and lockfile
-- [ ] 1.2 Run base gate and Q1 check
+- [x] 1.1 Update base parents, overrides and lockfile — 7dcd0f1
+- [x] 1.2 Run base gate and Q1 check — 7dcd0f1
 
 ### Phase 2: theme-meridian/
 
