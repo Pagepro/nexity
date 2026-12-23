@@ -60,3 +60,7 @@ PR: #99
 ### Phase 3: Final audit
 
 - [x] 3.1 Record final audit in both starters — 3011879
+
+### Phase 4: Review feedback — remaining Dependabot advisories
+
+- [x] 4.1 Clear the moderate/low advisories in both starters (`minimatch@10` → 11, `css-what@6` → 8, `fast-uri`, `semver` 5/6, `postcss-selector-parser` 7); `pnpm audit` reports none, SVG loader output identical — 7fb017a
