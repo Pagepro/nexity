@@ -54,5 +54,7 @@ export default {
     inlineCss: true,
     globalNotFound: true,
     turbopackFileSystemCacheForDev: true,
+    // Otherwise `next dev` writes upgrade instructions for coding agents into AGENTS.md.
+    agentUpgrade: false,
   },
 } satisfies NextConfig;
