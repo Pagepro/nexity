@@ -19,7 +19,9 @@ export const SectionsGallery = ({ usage }: { usage: UsageByType }) => {
     <main className="section py-10 font-sans">
       <header className="pb-6">
         <div className="font-mono text-12 text-muted-foreground/70">/sections</div>
-        <h1 className="mt-1 text-30 font-medium tracking-tight">Sections Gallery</h1>
+        <h1 className="mt-1 font-heading text-30 font-medium tracking-tight">
+          Sections Gallery
+        </h1>
         <p className="mt-2 max-w-2xl text-14 text-muted-foreground">
           Every CMS section type, rendered live from sample content. Browse what a section
           looks like and where it&apos;s already used before inserting it.

@@ -1,30 +1,18 @@
 import { flattenSharedSections } from "@/lib/schema-org/build-graph";
 import type {
   CaseStudyDetailQueryResult,
-  PodcastEpisodeDetailQueryResult,
   PostDetailQueryResult,
 } from "@/types/sanity.types";
 import { postListItem } from "@/ui/sections/BlogListingSection/markdown";
 import type { BlogPost } from "@/ui/sections/BlogListingSection/types";
 import { caseStudyListItem } from "@/ui/sections/CaseStudiesListingSection/markdown";
 import type { CaseStudy } from "@/ui/sections/CaseStudiesListingSection/types";
-import { PLATFORM_LABELS } from "@/ui/sections/PodcastListingSection/constants";
-import {
-  episodeListItem,
-  personLine,
-} from "@/ui/sections/PodcastListingSection/markdown";
-import type { Episode, PlatformLink } from "@/ui/sections/PodcastListingSection/types";
-import {
-  formatDuration,
-  formatEpisodeMeta,
-} from "@/ui/sections/PodcastListingSection/utils";
 
 import {
   blockquote,
   bulletList,
   heading,
   imageHint,
-  inlineLink,
   joinBlocks,
   labelLine,
   paragraph,
@@ -227,68 +215,6 @@ export const caseStudyToMarkdown = ({
     sectionsToMarkdown(globals.after, context),
   ]);
 
-const platformLine = (links: PlatformLink[] | null | undefined) => {
-  const items = (links ?? [])
-    .map((link) => {
-      const url = cleanText(link?.url);
-      const platform = cleanText(link?.platform);
-      if (!url) return "";
-
-      return inlineLink(
-        markdownText(PLATFORM_LABELS[platform] ?? platform) || "Listen",
-        url,
-      );
-    })
-    .filter(Boolean);
-
-  return items.length ? `Listen on: ${items.join(", ")}` : "";
-};
-
-const chapterList = (
-  chapters: { timestamp?: string | null; title?: string | null }[] | null | undefined,
-) =>
-  bulletList(
-    (chapters ?? []).map((chapter) =>
-      [markdownText(chapter?.timestamp), markdownText(chapter?.title)]
-        .filter(Boolean)
-        .join(" "),
-    ),
-  );
-
-export const episodeToMarkdown = ({
-  meta,
-  document: episode,
-  globals,
-  context,
-}: DetailMarkdownInput<PodcastEpisodeDetailQueryResult>): string => {
-  const guest = personLine(episode.guest);
-  const host = personLine(episode.show?.host);
-  const chapters = chapterList(episode.chapters);
-  const links = episode.platformLinks?.length
-    ? episode.platformLinks
-    : episode.show?.platformLinks;
-  const transcript = portableTextToMarkdown(episode.transcript, context);
-
-  return markdownDocument(meta, cleanText(episode.title) || meta.title, [
-    metaLine([
-      episode.show?.title,
-      formatEpisodeMeta(episode.episodeNumber, episode.publishedAt),
-      formatDuration(episode.durationMinutes),
-    ]),
-    paragraph(episode.summary),
-    bulletList([
-      guest && `Guest: ${markdownText(guest)}`,
-      host && `Hosted by: ${markdownText(host)}`,
-    ]),
-    platformLine(links),
-    sectionsToMarkdown(globals.before, context),
-    chapters && joinBlocks([heading(2, "Chapters"), chapters]),
-    portableTextToMarkdown(episode.showNotes, context),
-    transcript && joinBlocks([heading(2, "Transcript"), transcript]),
-    sectionsToMarkdown(globals.after, context),
-  ]);
-};
-
 export interface ListingMarkdownInput<TItem, TFeatured = TItem> {
   meta: MarkdownFrontmatter;
   page: { title?: string | null; content?: unknown };
@@ -329,47 +255,3 @@ export const blogListingPageToMarkdown = (input: ListingMarkdownInput<BlogPost>)
 export const caseStudiesListingPageToMarkdown = (
   input: ListingMarkdownInput<CaseStudy>,
 ) => listingDocument(input, caseStudyListItem);
-
-export interface PodcastListingMarkdownInput extends ListingMarkdownInput<Episode> {
-  page: ListingMarkdownInput<Episode>["page"] & {
-    pretitle?: string | null;
-    host?: Parameters<typeof personLine>[0];
-    platformLinks?: PlatformLink[] | null;
-  };
-}
-
-const latestEpisodeItem = (episode: Episode, context: MarkdownContext) => {
-  const chapters = episode.coverArt?.image?.asset ? "" : chapterList(episode.chapters);
-
-  return [
-    episodeListItem(episode, context),
-    platformLine(episode.platformLinks),
-    chapters && `Chapters:\n${chapters}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-};
-
-export const podcastListingPageToMarkdown = ({
-  meta,
-  page,
-  featured,
-  sections,
-  context,
-}: PodcastListingMarkdownInput): string => {
-  const host = personLine(page.host);
-
-  return markdownDocument(meta, cleanText(page.title) || meta.title, [
-    labelLine(page.pretitle),
-    portableTextToMarkdown(page.content, context),
-    host && `Hosted by ${markdownText(host)}`,
-    platformLine(page.platformLinks),
-    featured
-      ? joinBlocks([
-          heading(2, "Latest episode"),
-          bulletList([latestEpisodeItem(featured, context)]),
-        ])
-      : "",
-    sectionsToMarkdown(sections, context),
-  ]);
-};

@@ -1,7 +1,14 @@
 import { PageQuery } from "@/app/(frontend)/[[...slug]]/query";
+import { buildTrend } from "@/lib/benchmarks/calc";
 import resolveUrl from "@/lib/resolveUrl";
 import { resolveSeoTitle } from "@/lib/seo-title";
 import { fetchPublished } from "@/sanity/lib/fetch-published";
+import {
+  BenchmarksListingPageQuery,
+  IndustryDetailQuery,
+  loadBenchmarks,
+  loadIndustryRecords,
+} from "@/sanity/lib/queries/benchmarks";
 import {
   BlogListingPageQuery,
   PostDetailQuery,
@@ -21,16 +28,19 @@ import {
 import {
   SANITY_TAGS,
   caseStudyTag,
+  industryTag,
   pageTag,
   podcastEpisodeTag,
   postTag,
 } from "@/sanity/lib/tags";
 import type {
+  BenchmarksListingPageQueryResult,
   BlogListingPageQueryResult,
   BlogPostsPageQueryResult,
   CaseStudiesListingPageQueryResult,
   CaseStudiesPageQueryResult,
   CaseStudyDetailQueryResult,
+  IndustryDetailQueryResult,
   PageQueryResult,
   PodcastEpisodeDetailQueryResult,
   PodcastEpisodesPageQueryResult,
@@ -39,16 +49,19 @@ import type {
 } from "@/types/sanity.types";
 
 import {
+  benchmarksListingPageToMarkdown,
   blogListingPageToMarkdown,
   caseStudiesListingPageToMarkdown,
   caseStudyToMarkdown,
   episodeToMarkdown,
+  industryToMarkdown,
   pageToMarkdown,
   podcastListingPageToMarkdown,
   postToMarkdown,
   type MarkdownFrontmatter,
 } from "./documents";
 import { markdownContext } from "./server-context";
+import type { MarkdownContext } from "./types";
 
 // Keep the queries, params and cache tags the same as the HTML routes, so an edit purges both.
 
@@ -95,6 +108,12 @@ const result = (markdown: string, meta: MarkdownFrontmatter): MarkdownResult => 
 
 const globalsFor = (slug: string) => fetchGlobalSections(slug, fetchPublished);
 
+// The benchmark table and inline figures can sit in any document, at any depth.
+const contextFor = async (...content: unknown[]): Promise<MarkdownContext> =>
+  /"_type":"benchmark(-table|Value)"/.test(JSON.stringify(content))
+    ? { ...markdownContext, benchmarks: await loadBenchmarks(fetchPublished) }
+    : markdownContext;
+
 const loadPage = async (slug: string): Promise<MarkdownResult | null> => {
   const page = await fetchPublished<PageQueryResult>({
     query: PageQuery,
@@ -115,7 +134,7 @@ const loadPage = async (slug: string): Promise<MarkdownResult | null> => {
         ...(page.sections ?? []),
         ...globals.after,
       ] as SectionsInput,
-      context: markdownContext,
+      context: await contextFor(page, globals),
     }),
     meta,
   );
@@ -145,7 +164,7 @@ const loadPost = async (slug: string): Promise<MarkdownResult | null> => {
       meta,
       document: post,
       globals: globals as Parameters<typeof postToMarkdown>[0]["globals"],
-      context: markdownContext,
+      context: await contextFor(post, globals),
     }),
     meta,
   );
@@ -175,7 +194,7 @@ const loadCaseStudy = async (slug: string): Promise<MarkdownResult | null> => {
       meta,
       document: caseStudy,
       globals: globals as Parameters<typeof caseStudyToMarkdown>[0]["globals"],
-      context: markdownContext,
+      context: await contextFor(caseStudy, globals),
     }),
     meta,
   );
@@ -205,7 +224,7 @@ const loadEpisode = async (slug: string): Promise<MarkdownResult | null> => {
       meta,
       document: episode,
       globals: globals as Parameters<typeof episodeToMarkdown>[0]["globals"],
-      context: markdownContext,
+      context: await contextFor(episode, globals),
     }),
     meta,
   );
@@ -253,7 +272,7 @@ const loadBlogListing = async (): Promise<MarkdownResult | null> => {
         ...withListingItems(page.sections, "blog-listing", { posts: posts?.posts ?? [] }),
         ...globals.after,
       ] as SectionsInput,
-      context: markdownContext,
+      context: await contextFor(page, globals),
     }),
     meta,
   );
@@ -292,7 +311,7 @@ const loadCaseStudiesListing = async (): Promise<MarkdownResult | null> => {
         }),
         ...globals.after,
       ] as SectionsInput,
-      context: markdownContext,
+      context: await contextFor(page, globals),
     }),
     meta,
   );
@@ -336,7 +355,77 @@ const loadPodcastListing = async (): Promise<MarkdownResult | null> => {
         }),
         ...globals.after,
       ] as SectionsInput,
-      context: markdownContext,
+      context: await contextFor(page, globals),
+    }),
+    meta,
+  );
+};
+
+const loadBenchmarksListing = async (): Promise<MarkdownResult | null> => {
+  const page = await fetchPublished<BenchmarksListingPageQueryResult>({
+    query: BenchmarksListingPageQuery,
+    params: { slug: "benchmarks" },
+    tags: [SANITY_TAGS["benchmarks-listing-page"]],
+  });
+  if (!page) return null;
+
+  const [benchmarks, globals] = await Promise.all([
+    loadBenchmarks(fetchPublished),
+    globalsFor("benchmarks"),
+  ]);
+  const meta = frontmatterOf(page, resolveUrl({ _type: "benchmarks-listing-page" }), {
+    title: page.title,
+  });
+
+  return result(
+    benchmarksListingPageToMarkdown({
+      meta,
+      page,
+      sections: [
+        ...globals.before,
+        ...(page.sections ?? []),
+        ...globals.after,
+      ] as SectionsInput,
+      context: { ...markdownContext, benchmarks },
+    }),
+    meta,
+  );
+};
+
+const loadIndustry = async (slug: string): Promise<MarkdownResult | null> => {
+  const industry = await fetchPublished<IndustryDetailQueryResult>({
+    query: IndustryDetailQuery,
+    params: { documentSlug: slug },
+    tags: [SANITY_TAGS.industry, industryTag(slug)],
+  });
+  if (!industry) return null;
+
+  const [benchmarks, globals] = await Promise.all([
+    loadBenchmarks(fetchPublished),
+    globalsFor(`benchmarks/${slug}`),
+  ]);
+  const trend = benchmarks
+    ? buildTrend(
+        await loadIndustryRecords(industry._id, benchmarks.quarter, fetchPublished),
+        benchmarks.quarter,
+      )
+    : [];
+  const url = resolveUrl({
+    _type: "industry",
+    metadata: { slug: { _type: "slug", current: slug } },
+  });
+  const meta = frontmatterOf(industry, url, {
+    title: `${industry.title ?? "Industry"} sales benchmarks`,
+    excerpt: industry.summary,
+  });
+
+  return result(
+    industryToMarkdown({
+      meta,
+      document: industry,
+      globals: globals as Parameters<typeof industryToMarkdown>[0]["globals"],
+      trend,
+      context: { ...markdownContext, benchmarks },
     }),
     meta,
   );
@@ -353,6 +442,7 @@ const ROUTED_LOADERS: Record<
   blog: { listing: loadBlogListing, detail: loadPost },
   "case-studies": { listing: loadCaseStudiesListing, detail: loadCaseStudy },
   podcast: { listing: loadPodcastListing, detail: loadEpisode },
+  benchmarks: { listing: loadBenchmarksListing, detail: loadIndustry },
 };
 
 /** `contentPath` must already be normalised (`/`, `/pricing`, `/blog/my-post`). */

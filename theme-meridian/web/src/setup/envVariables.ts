@@ -49,6 +49,16 @@ const envSchema = z.object({
   CONTACT_FORM_RECIPIENT_EMAIL: z.string().email().optional(),
   CONTACT_FORM_FROM_EMAIL: z.string().email().optional(),
 
+  // The chat assistant shows only when the key is set (`lib/chat/is-configured.ts`).
+  AI_GATEWAY_API_KEY: z.string().min(1).optional(),
+  // "provider/model" on Vercel AI Gateway. Overrides the model picked in the Studio.
+  // Demo sites only: the chat's demo form shows its confirmation without sending anything.
+  CHAT_DEMO_FORM: z.enum(["true", "false"]).optional(),
+  AI_CHAT_MODEL: z
+    .string()
+    .regex(/^[\w.-]+\/[\w.-]+$/, "Must be in format 'provider/model'")
+    .optional(),
+
   // Lets `proxy.ts` read `/api/redirects` on a protected Vercel preview (set by
   // Vercel when "Protection Bypass for Automation" is enabled).
   VERCEL_AUTOMATION_BYPASS_SECRET: z.string().min(1).optional(),

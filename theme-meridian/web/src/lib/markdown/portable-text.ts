@@ -1,3 +1,5 @@
+import { formatBenchmarkValue } from "@/lib/benchmarks/format";
+
 import { blockquote, heading, imageHint, inlineLink, joinBlocks, table } from "./blocks";
 import { cleanInline, cleanText, escapeMarkdown, markdownText } from "./escape";
 import { ctaLink, linkHref } from "./links";
@@ -69,23 +71,35 @@ const asBlocks = (value: unknown): PortableTextBlock[] =>
 const isTextBlock = (block: PortableTextBlock) =>
   (block._type ?? "block") === "block" && Array.isArray(block.children);
 
-export const blockPlainText = (block: PortableTextBlock): string =>
-  cleanText((block.children ?? []).map((span) => span?.text ?? "").join(""));
+// With a context, a benchmark figure inside the text reads as its value; without one it is left out.
+export const blockPlainText = (
+  block: PortableTextBlock,
+  context?: MarkdownContext,
+): string =>
+  cleanText(
+    (block.children ?? [])
+      .map((child) => (context ? resolveInlineObject(child, context) : child)?.text ?? "")
+      .join(""),
+  );
 
 export const portableTextToPlainText = (value: unknown): string =>
-  asBlocks(value).filter(isTextBlock).map(blockPlainText).filter(Boolean).join("\n");
+  asBlocks(value)
+    .filter(isTextBlock)
+    .map((block) => blockPlainText(block))
+    .filter(Boolean)
+    .join("\n");
 
 // By default only a `heading-1` qualifies; `anyLevel` accepts any heading style.
 export const leadingHeading = (
   value: unknown,
-  { anyLevel = false }: { anyLevel?: boolean } = {},
+  { anyLevel = false, context }: { anyLevel?: boolean; context?: MarkdownContext } = {},
 ): { key: string | null; text: string } | null => {
   const first = asBlocks(value)[0];
   const style = first && isTextBlock(first) ? cleanText(first.style) : "";
   const qualifies = anyLevel ? Boolean(HEADING_LEVELS[style]) : style === "heading-1";
   if (!first || !qualifies) return null;
 
-  const text = blockPlainText(first);
+  const text = blockPlainText(first, context);
 
   return text ? { key: first._key ?? null, text } : null;
 };
@@ -143,6 +157,27 @@ const renderDecoratedSpans = (spans: PortableTextSpan[]): string => {
   return output + closeFrom(0) + pendingWhitespace;
 };
 
+interface InlineBenchmarkValue extends PortableTextSpan {
+  industries?: { _ref?: string | null }[] | null;
+  metric?: string | null;
+}
+
+const resolveInlineObject = (
+  child: PortableTextSpan | null,
+  context: MarkdownContext,
+): PortableTextSpan | null => {
+  if (cleanText(child?._type) !== "benchmarkValue") return child;
+
+  const { industries, metric } = child as InlineBenchmarkValue;
+
+  return {
+    text: formatBenchmarkValue(context.benchmarks, {
+      industry: industries?.[0]?._ref,
+      metric: cleanText(metric),
+    }),
+  };
+};
+
 const renderInline = (block: PortableTextBlock, context: MarkdownContext): string => {
   const linkDefs = new Map(
     (block.markDefs ?? [])
@@ -156,7 +191,8 @@ const renderInline = (block: PortableTextBlock, context: MarkdownContext): strin
     (span.marks ?? []).find((mark) => mark && linkDefs.has(mark)) ?? null;
 
   const runs: { linkKey: string | null; spans: PortableTextSpan[] }[] = [];
-  for (const span of block.children ?? []) {
+  for (const child of block.children ?? []) {
+    const span = resolveInlineObject(child, context);
     if (!span || typeof span.text !== "string") continue;
 
     const linkKey = linkKeyOf(span);

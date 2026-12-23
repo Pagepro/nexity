@@ -96,8 +96,6 @@ export const primaryImageId = (pageUrl: string) => `${pageUrl}#primaryimage`;
 export const articleId = (pageUrl: string) => `${pageUrl}#article`;
 export const faqQuestionId = (pageUrl: string, itemKey: string) =>
   `${pageUrl}#faq-${itemKey}`;
-export const podcastSeriesId = (seriesUrl: string) => `${seriesUrl}#podcast`;
-export const podcastEpisodeId = (pageUrl: string) => `${pageUrl}#episode`;
 
 export const resolvePageType = (
   override: string | null | undefined,
@@ -153,8 +151,6 @@ export interface RawSiteSchema {
       caseStudy?: string | null;
       blogListingPage?: string | null;
       caseStudiesListingPage?: string | null;
-      podcastListingPage?: string | null;
-      podcastEpisode?: string | null;
     } | null;
   } | null;
 }
@@ -203,8 +199,6 @@ export const normalizeSiteSchema = (raw: RawSiteSchema): SiteSchemaData => {
       "case-study": defaults?.caseStudy ?? null,
       "blog-listing-page": defaults?.blogListingPage ?? null,
       "case-studies-listing-page": defaults?.caseStudiesListingPage ?? null,
-      "podcast-listing-page": defaults?.podcastListingPage ?? null,
-      "podcast-episode": defaults?.podcastEpisode ?? null,
     },
   };
 };
@@ -445,77 +439,6 @@ export const buildArticleNode = (
   });
 };
 
-const PODCAST_DOCUMENT_TYPES: readonly RoutedType[] = [
-  "podcast-listing-page",
-  "podcast-episode",
-];
-
-export const isoDuration = (minutes: number | null | undefined): string | null =>
-  typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0
-    ? `PT${Math.round(minutes)}M`
-    : null;
-
-// `/podcast` and every episode page must emit the same series `@id`.
-export const buildPodcastSeriesNode = (
-  baseUrl: string,
-  document: GraphDocument,
-  options: { organization: SchemaNode | null; host: SchemaNode | null },
-): SchemaNode | null => {
-  const podcast = document.podcast;
-  const name = cleanText(podcast?.seriesName);
-  const seriesUrl = cleanText(podcast?.seriesUrl);
-  if (!podcast || !name || !seriesUrl) return null;
-  const imageUrl = cleanText(podcast.seriesImageUrl);
-
-  return compact({
-    "@type": "PodcastSeries",
-    "@id": podcastSeriesId(seriesUrl),
-    name,
-    url: seriesUrl,
-    description: cleanText(podcast.seriesDescription),
-    image: imageUrl
-      ? { "@type": "ImageObject", url: imageUrl, contentUrl: imageUrl }
-      : null,
-    author: options.host ? reference(options.host["@id"]) : null,
-    publisher: options.organization ? reference(options.organization["@id"]) : null,
-    inLanguage: IN_LANGUAGE,
-  });
-};
-
-export const buildPodcastEpisodeNode = (
-  document: GraphDocument,
-  options: {
-    webPage: SchemaNode;
-    series: SchemaNode | null;
-    image: SchemaNode | null;
-    guest: SchemaNode | null;
-  },
-): SchemaNode | null => {
-  const podcast = document.podcast;
-  const name = cleanText(document.title);
-  if (!podcast || !name) return null;
-
-  return compact({
-    "@type": "PodcastEpisode",
-    "@id": podcastEpisodeId(document.url),
-    url: document.url,
-    mainEntityOfPage: reference(options.webPage["@id"]),
-    name,
-    description: cleanText(document.description),
-    datePublished: cleanText(document.publishedAt) ?? cleanText(document.createdAt),
-    episodeNumber: podcast.episodeNumber ?? null,
-    partOfSeason:
-      typeof podcast.season === "number"
-        ? { "@type": "PodcastSeason", seasonNumber: podcast.season }
-        : null,
-    timeRequired: isoDuration(podcast.durationMinutes),
-    partOfSeries: options.series ? reference(options.series["@id"]) : null,
-    image: options.image ? reference(options.image["@id"]) : null,
-    actor: options.guest ? reference(options.guest["@id"]) : null,
-    inLanguage: IN_LANGUAGE,
-  });
-};
-
 export const faqAnswerText = (answer: unknown): string | null => {
   const clean = cleanText(answer);
   if (!clean) return null;
@@ -576,11 +499,8 @@ export const SECTION_SCHEMA_CONTRIBUTORS = {
   "feature-grid": null,
   form: null,
   hero: null,
-  "impact-calculator": null,
-  "integrations-grid": null,
   "logos-carousel": null,
   newsletter: null,
-  "podcast-listing": null, // the podcast page's reducer owns the PodcastSeries node; episodes have their own graph
   pricing: null, // Product/Offer would need real prices, currency and availability; out of scope
   "split-sections": null,
   stats: null,
@@ -692,20 +612,6 @@ export const buildGraph = (input: BuildGraphInput): SchemaGraph | null => {
       })
     : null;
 
-  const isPodcast = PODCAST_DOCUMENT_TYPES.includes(document.type);
-  const host = isPodcast ? buildPersonNode(baseUrl, document.podcast?.host) : null;
-  const series = isPodcast
-    ? buildPodcastSeriesNode(baseUrl, document, { organization, host })
-    : null;
-  const guest =
-    document.type === "podcast-episode"
-      ? buildPersonNode(baseUrl, document.podcast?.guest)
-      : null;
-  const episode =
-    document.type === "podcast-episode"
-      ? buildPodcastEpisodeNode(document, { webPage, series, image, guest })
-      : null;
-
   return {
     "@context": "https://schema.org",
     "@graph": dedupeById([
@@ -717,10 +623,6 @@ export const buildGraph = (input: BuildGraphInput): SchemaGraph | null => {
       image,
       article,
       person,
-      series,
-      episode,
-      host,
-      guest,
       ...sectionNodes,
     ]),
   };

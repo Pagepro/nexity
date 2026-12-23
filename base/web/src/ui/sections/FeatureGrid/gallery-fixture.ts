@@ -4,6 +4,7 @@ import { mockImage } from "@/ui/styleguide/sections-gallery/mock-image";
 export const featureGridFixture = {
   _type: "feature-grid",
   _key: "gallery-fixture-feature-grid",
+  layout: "grid",
   pretitle: "Features",
   content: [
     {

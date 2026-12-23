@@ -64,9 +64,8 @@ with [Next steps after init](#next-steps-after-init).
 
 ### Option B: Deploy with Vercel
 
-Push the project to your own GitHub repository (Option A or C), then
-[Deploy to Vercel](#deploy-to-vercel). The deployed site shows the same Next steps
-screen until you add content.
+Use [Deploy to Vercel](#deploy-to-vercel) to create a Vercel project from Nexity.
+The deployed site shows the same Next steps screen until you add content.
 
 ### Option C: clone by hand
 
@@ -132,10 +131,10 @@ first real deploy.
 
 ### Deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity&root-directory=base%2Fweb&project-name=nexity-base&repository-name=nexity-base&env=NEXT_PUBLIC_SANITY_PROJECT_ID%2CNEXT_PUBLIC_SANITY_DATASET%2CSANITY_API_READ_TOKEN%2CSANITY_REVALIDATE_SECRET&envDescription=Enter%20your%20Sanity%20project%20ID%20and%20dataset%2C%20a%20Viewer%20token%20for%20private%20reads%20and%20visual%20editing%2C%20and%20a%20secret%20for%20revalidation.&envLink=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity%2Ftree%2Fmain%2Fbase%23deploy-to-vercel)
 
-The button opens Vercel's import screen. Pick your project's repository, set
-**Root Directory** to `web` and add these four variables before you deploy:
+The button creates a project from Nexity, sets **Root Directory** to
+`base/web`, and asks for these four variables before the first deployment:
 
 | Variable | Value |
 |---|---|
@@ -143,6 +142,10 @@ The button opens Vercel's import screen. Pick your project's repository, set
 | `NEXT_PUBLIC_SANITY_DATASET` | Usually `production` |
 | `SANITY_API_READ_TOKEN` | A **Viewer** token (API → Tokens) |
 | `SANITY_REVALIDATE_SECRET` | `openssl rand -hex 32`; the same value goes into the blueprint |
+
+To deploy a project you already have in your own repository, import it at
+[vercel.com/new](https://vercel.com/new) with **Root Directory** `web` and the
+same four variables.
 
 `NEXT_PUBLIC_BASE_URL` is optional on Vercel: without it the site uses the
 production domain (`VERCEL_PROJECT_PRODUCTION_URL`) on production and the
@@ -267,6 +270,8 @@ When running `pnpm dev:web` the following will be available:
 > http://localhost:3333 (`pnpm dev:studio`). It reloads faster because it doesn't go
 > through the Next.js compiler. Production has only the embedded Studio at `/admin`;
 > the standalone Studio is a local tool and is never deployed.
+>
+> **Note:** Because `next.config.ts` sets `X-Frame-Options: SAMEORIGIN`, the Studio's Editor and Styleguide tabs work only in the embedded Studio at `/admin` and stay blank in the standalone Studio on `:3333`.
 
 Running on another port (e.g. `pnpm dev:web -- --port 6134`)? Set `NEXT_PUBLIC_BASE_URL`
 to that origin — the Studio's Editor and Preview tabs read it to find the site in dev.
@@ -303,9 +308,8 @@ remove before launch.
 
 The starter ships no sample content. Create the four documents in the Studio
 at `/admin` (each singleton opens an empty form; Publish creates it), then the
-listing pages you need: Blog Listing Page, Case Studies Listing Page and Podcast
-Page. Their routes (`/blog`, `/case-studies`, `/podcast`) answer 404 until the
-listing page is published.
+listing pages you need: Blog Listing Page and Case Studies Listing Page. Their
+routes (`/blog`, `/case-studies`) answer 404 until the listing page is published.
 
 ### Required Documents
 
@@ -350,7 +354,7 @@ localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the sec
 - ✅ **Links** - `internal` (document reference), `internal path` (typed site-relative path such as `/contact#form` for pages that aren't documents), `external` and `download`. External `http(s)` links always open in a new tab with `rel="noopener noreferrer"`, while `mailto:`/`tel:` don't
 - ✅ **SEO** - Per-document `metadata`: title, **SEO title**, description, share image, **canonical URL**, **noIndex / noFollow** and **hreflang** alternates. There is a live **Search appearance** (Google result) preview in Studio. Title precedence lives in ONE pure module (`@nexity/studio/seo-title`) shared by every web metadata builder and the Studio preview, so they can't disagree. Auto-generated `sitemap.xml` (excludes noIndex and canonical-override docs), `robots.txt`, `llms.txt`, and an `IS_INDEXABLE` switch
 - ✅ **Structured data (JSON-LD)** - `@graph` with Organization, WebSite, WebPage, BreadcrumbList, Article + Person on posts and case studies, and FAQPage + Question from FAQ sections (`web/src/lib/schema-org/`). Organization details and default page types live in Site settings → Structured Data, with a per-document override
-- ✅ **Markdown for AI agents** - Every page also answers as Markdown at `/x.md` (the homepage is `/index.md`) or with `Accept: text/markdown`, built from the CMS data by a serializer per section (`web/src/lib/markdown/`). Pages announce it with `<link rel="alternate">`, `llms.txt` links to it, and posts, case studies and episodes get a "Copy as Markdown" button. See [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md)
+- ✅ **Markdown for AI agents** - Every page also answers as Markdown at `/x.md` (the homepage is `/index.md`) or with `Accept: text/markdown`, built from the CMS data by a serializer per section (`web/src/lib/markdown/`). Pages announce it with `<link rel="alternate">` and `llms.txt` links to it. See [`docs/guides/markdown-for-agents.md`](docs/guides/markdown-for-agents.md)
 - ✅ **Embedded Studio** - Sanity Studio available at the `/admin` route
 - ✅ **HTTP Basic Auth** - Optional password protection for dev/staging environments
 - ✅ **404 Handler** - Custom 404 error page support
@@ -389,11 +393,8 @@ Pre-built schemas (defined in `studio/src/sanity/schemaTypes/`):
 - `post` - Blog post detail document
 - `case-studies-listing-page` - Case studies listing page (singleton)
 - `case-study` - Case study detail document
-- `podcast-listing-page` - Podcast listing page (singleton)
-- `podcast-episode` - Podcast episode detail document
-- `author` - Author of posts, case studies and episodes
+- `author` - Author of posts and case studies
 - `testimonial` - Reusable testimonial
-- `integration` - Reusable integration entry
 - `redirect` - URL redirects
 - `rewrite` - URL rewrites (serve one path under another)
 - `internal.typeSource` - Hidden document used to generate fragment types for type safety (`__type-source.ts`)

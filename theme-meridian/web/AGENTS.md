@@ -83,7 +83,8 @@ All Sanity reads go through `fetchSanity` (`@/sanity/lib/fetch`). It returns the
 const site = await fetchSanity<SiteQueryResult>({ query: SiteQuery, tags: [SANITY_TAGS.site] });
 ```
 
-- **Preview is driven ONLY by draft mode** (`(await draftMode()).isEnabled`) — **never** by `dev`/`NODE_ENV`. Gating preview on `dev` makes every local `pnpm dev` render hit the billed, non-cached Live Content API and burns Sanity quota. Published reads use the CDN with cache tags + a long `revalidate` safety net.
+- **Preview is driven ONLY by draft mode** (`(await draftMode()).isEnabled`) — **never** by `dev`/`NODE_ENV`. Gating preview on `dev` makes every local render hit the uncached API and burns quota.
+- **Published reads: cache tags, a long `revalidate`, `useCdn: false`** (pages, Markdown, redirects alike). The API CDN can still answer with the old value after a publish, and the rebuilt page would keep it.
 - **The Live Content API (`<SanityLive />` from `defineLive`) is editor-only.** It bills against `api.sanity.io` and opens a browser SSE stream. `<SanityLive />` must mount **only in draft mode** — `VisualEditingControls` returns `null` outside draft mode so public traffic never touches it. Never mount `<SanityLive />` for regular visitors (even "deferred").
 - **Cache-tag taxonomy lives in `@/sanity/lib/tags.ts`** — the single source of truth shared by fetch call sites and the revalidate webhook. Every published fetch carries `GLOBAL_TAG` (`"sanity"`) plus the caller's `tags`. Tag each read with its document-type tag(s): `SANITY_TAGS.<type>`, plus the slug-scoped tag for routed docs (`pageTag(slug)`, `postTag(slug)`).
 - **Global sections are their own read**, tagged `SANITY_TAGS["global-section"]` inside `fetchGlobalSections`; the page query doesn't carry that tag.

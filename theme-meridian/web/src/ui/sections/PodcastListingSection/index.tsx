@@ -10,7 +10,7 @@ import { PodcastListingSectionProps } from "./types";
 const ListingHeading = () => (
   <div className="flex max-w-xl flex-col gap-4 text-balance">
     <p className="pretitle">{LISTING_HEADING.pretitle}</p>
-    <h2 className="text-30 leading-tight font-medium tracking-tight text-foreground md:text-36">
+    <h2 className="font-heading text-30 leading-tight font-medium tracking-tight text-foreground md:text-36">
       {LISTING_HEADING.title}
     </h2>
     <p className="max-w-xl text-16 text-muted-foreground">{LISTING_HEADING.intro}</p>

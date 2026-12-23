@@ -94,6 +94,9 @@ const corsOrigins = credentialedOrigins.map((origin) =>
 // `contentOnly` may list only fields no listing, card or link reads (`tagsForDocumentType`).
 // `sanity.*`/`system.*` documents (assets, releases, preview secrets) are never rendered and
 // would fall through to the purge of every page.
+// A new or deleted `benchmark` sends nothing: an import writes hundreds at once, one request
+// each, and that many stall the queue for every other publish. A new quarter reaches the site
+// when Benchmark edition is published; a corrected record still sends its own request.
 const revalidateWebhook = siteUrl
   ? [
       defineDocumentWebhook({
@@ -104,7 +107,7 @@ const revalidateWebhook = siteUrl
         apiVersion: "v2026-01-01",
         url: `${siteUrl}/api/revalidate`,
         on: ["create", "update", "delete"],
-        filter: `!string::startsWith(_type, "sanity.") && !string::startsWith(_type, "system.")`,
+        filter: `!string::startsWith(_type, "sanity.") && !string::startsWith(_type, "system.") && !(_type == "benchmark" && delta::operation() != "update")`,
         projection: `{
           _type,
           _id,

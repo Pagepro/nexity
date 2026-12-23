@@ -247,6 +247,14 @@ fine either way.
 700, loaded through `next/font/local` as `--font-mona-sans`).
 **Mono:** the system monospace stack, used only for numbers that must line up.
 
+**Heading font:** every heading carries the `font-heading` class, which reads
+`--font-heading` in `web/src/styles/app.css` (today the same family as
+`--font-sans`). Point that one token at another family and all headings follow,
+while body copy stays on `font-sans`. A family loaded through `next/font` also
+needs its `.variable` class wherever the current one is set (the layouts,
+`global-error`, `global-not-found`). The Studio editor does not read the token:
+set the same family in `studio/src/sanity/schemaTypes/objects/richText/editor.css`.
+
 **Character:** one family at one width does all the work. Headings are medium,
 never bold, with negative tracking; body is regular with loose leading. The
 extended width gives the page its calm, technical feel, so nothing else needs to.
@@ -384,8 +392,8 @@ Three heights: `sm` 32px with 12px sides (header), `md` 36px with 16px sides
 - **Link / Arrow link:** text only. The arrow link is a 14px bold label plus a
   24px ink disc with a 14px paper arrow; hover fades to 70% and nudges the disc
   2px right. It is the standard "Explore …" link under split rows.
-- **Header CTA:** glassy white-40% pill while over the hero, solid `primary`
-  once scrolled or when the mobile menu opens.
+- **Header CTA:** a solid `primary` pill at every scroll position, 32px tall. It is
+  the site's primary call to action, so it never fades into the bar.
 - **Hero CTA icon:** the trailing arrow in a hero button is 10px at 60%
   opacity, not the 16px section icon.
 
@@ -426,8 +434,10 @@ with the filled part in ink and an 18px white thumb carrying the card hairline.
 ### Navigation
 
 Nav items are ghost pills (32px, 10px sides, 14px medium); the active item and
-hover share the `button-ghost-hover` wash. Right side: Search pill, a 24px
-vertical `border` rule, Login ghost, the primary CTA. Mobile: a 32px circular
+hover share the `button-ghost-hover` wash. Right side: a Search icon button (32px
+circle, 16px ink search icon, the same wash on hover, shown at every width), a 24px
+vertical `border` rule, Login ghost, the primary CTA. Mobile: the primary CTA stays
+in the bar from 360px up (it is the only dark filled pill on the screen), then a 32px circular
 outlined toggle opens a drawer that animates `grid-template-rows` from 0 to 1fr
 with the links as a bordered list and full-width CTAs.
 
@@ -442,7 +452,9 @@ split rows and the footer subscribe band.
 Eyebrow (6px marker + 10px uppercase muted label), optional badge, `heading-3`
 title, body copy, a check list (16px ink lucide checks, 12px gaps), optional
 insight callout, an arrow link. Image column is a 4:3 frame with the single
-hairline; the image already contains its tinted backdrop and callouts.
+hairline; the image already contains its tinted backdrop and callouts. A row
+with a before/after comparison goes without an image: beside one, the two cards
+are too narrow to read.
 
 ### Stats band
 
@@ -454,7 +466,41 @@ tabular value. No markers on the top rule.
 
 Centred figure, `max-w-2xl`: optional 32px mark, 20px medium quote with 36px
 leading, then a 56px `rounded-xl` avatar (or initials on `muted`), 16px medium
-name, 16px muted role.
+name, 16px muted role. The mark slot is square: use the customer's glyph, not
+the full wordmark, and a light version on a dark section.
+
+### Hero
+
+The default is the product hero: centred pretitle, `heading-1` headline, `body-1`
+lead, one or two buttons, then a framed 16:9 product screenshot, with an optional
+background (see "Hero backgrounds").
+
+- The screenshot shows the capability the headline promises, not a generic
+  dashboard and not a mood photo on its own. Crop it to 16:9 in the Studio.
+- The background stays light, so the ink headline and the header nav read on it.
+- The full-bleed background hero needs the section's dark colour theme; on a
+  light image its headline and nav disappear.
+- No screenshot appears twice on one page. If the hero takes it, the section
+  that used it gets another image or none.
+
+### Campaign landing page
+
+Copy rules: `BRAND.md` → "Paid campaign landing pages". A page built only from
+existing sections, in this order: product hero → one split row with a before/after
+comparison → proof (text block with the case study link, stats band, quote) → FAQ
+with the CTA → form.
+
+- At least one dark section as a break (the quote), and never more than two
+  sections in a row with the same layout.
+- The form section carries the anchor the buttons scroll to.
+- Check before handing over: phone and desktop width, and that the hero button
+  scrolls to the form.
+
+### Customer logos
+
+One style for the logo row and the case study pages: glyph plus wordmark in
+stone-500 (`#78716c`), 24px high, about 5:1, transparent, SVG where possible.
+A case study uses the same file as the logo row, never a grey text placeholder.
 
 ### Product imagery
 
@@ -463,6 +509,17 @@ orange `#e58849`, emerald deltas), placed on a dune photograph tinted peach, sag
 or rose with `hard-light`, with dark pins for callouts. The PNG carries the tint
 and the pins; the component draws the frame. Sizes: 1360×1020 for split rows,
 2880×1605 for hero and CTA. Generator and rules: `docs/guides/product-mocks.md`.
+
+### Hero backgrounds
+
+The background behind a product hero is a pale-sky landscape: blue-to-white sky in
+the top two thirds (dark headline and nav sit on it), peach-to-terracotta land in
+the bottom third, no people, text or UI. Pick one from the Sanity media library
+before generating a new one: search for the title "Hero background" or the
+filename `hero-bg-` (mesa, shoreline, soft dunes, salt flats, dune ridge, dune
+field), plus the original `pipeline-background.png`. Use a different one per
+landing page. A new image keeps the same palette and composition, about 2.8:1,
+at least 2464px wide, square corners, and gets a "Hero background: …" title.
 
 ### Icons
 

@@ -1,6 +1,9 @@
 import {
   VscBook,
+  VscCalendar,
+  VscCommentDiscussion,
   VscFileSubmodule,
+  VscGraphLine,
   VscMenu,
   VscServerProcess,
   VscUnmute,
@@ -8,6 +11,13 @@ import {
 import { defineSingleton } from "sanity";
 
 export const SINGLETON_BLOCKED_ACTIONS: string[] = ["delete", "unpublish"];
+
+export const CHAT_GAP_BLOCKED_ACTIONS: string[] = [
+  "publish",
+  "unpublish",
+  "schedule",
+  "duplicate",
+];
 
 // Each `documentId` is the `_id` the web app queries by: changing one orphans the live document.
 export const SINGLETONS = [
@@ -30,6 +40,18 @@ export const SINGLETONS = [
     icon: VscUnmute,
   }),
   defineSingleton({
+    documentId: "benchmarksListingPage",
+    schemaType: "benchmarks-listing-page",
+    title: "Benchmarks Page",
+    icon: VscGraphLine,
+  }),
+  defineSingleton({
+    documentId: "benchmarkEdition",
+    schemaType: "benchmark-edition",
+    title: "Benchmark edition",
+    icon: VscCalendar,
+  }),
+  defineSingleton({
     documentId: "header",
     schemaType: "header",
     title: "Header",
@@ -46,5 +68,11 @@ export const SINGLETONS = [
     schemaType: "site",
     title: "Settings",
     icon: VscServerProcess,
+  }),
+  defineSingleton({
+    documentId: "chatAssistant",
+    schemaType: "chat-assistant",
+    title: "Chat assistant",
+    icon: VscCommentDiscussion,
   }),
 ];

@@ -13,7 +13,7 @@ export const OtherArticles = ({ items }: OtherArticlesProps) => {
   return (
     <section className="section py-12 md:py-24">
       <div className="flex flex-col items-center gap-12">
-        <h2 className="max-w-xl text-center text-30 leading-tight font-medium tracking-tight text-balance md:text-36">
+        <h2 className="max-w-xl text-center font-heading text-30 leading-tight font-medium tracking-tight text-balance md:text-36">
           Other articles
         </h2>
 

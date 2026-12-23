@@ -82,6 +82,10 @@ test("fixtures: the text a visitor sees is in the Markdown", () => {
     form: ["[Contact form; fields: Full name"],
     "blog-listing": ["## Latest articles", "[All articles](https://example.com/blog)"],
     "podcast-listing": ["## Every conversation, by topic."],
+    "benchmark-table": [
+      "## Find the deals that look like yours",
+      "No benchmark figures to show yet.",
+    ],
     "shared-section-ref": ["## One bundle, every page"],
   };
 

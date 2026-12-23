@@ -17,6 +17,22 @@ export default defineType({
       group: "options",
     }),
     defineField({
+      name: "layout",
+      title: "Layout",
+      description:
+        "Grid = cards side by side, up to 3 per row. Rows = one item per row, text beside its image, for longer lists.",
+      type: "string",
+      group: "options",
+      options: {
+        layout: "radio",
+        list: [
+          { title: "Grid", value: "grid" },
+          { title: "Rows", value: "rows" },
+        ],
+      },
+      initialValue: "grid",
+    }),
+    defineField({
       name: "pretitle",
       title: "Tagline",
       description: "Small uppercase label above the heading (e.g. “Features”).",

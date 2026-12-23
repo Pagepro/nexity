@@ -38,6 +38,22 @@ write token once the content is in.
 `--replace` overwrites documents with the same `_id`. Documents you created
 yourself under other ids are left alone.
 
+After the archive, the same run imports the benchmarks, which are kept as text
+files so the figures can be read and regenerated:
+
+- `benchmarks-content.ndjson`: the Benchmarks page, the 12 industries and the
+  Benchmark edition (the quarter the site shows).
+- `benchmarks.csv`: 1,920 invented records, written by
+  `node scripts/generate-benchmarks.mjs` in `web/`. Each becomes a `benchmark`
+  document whose `_id` comes from its industry document, segment and quarter.
+
+To load your own figures later, run `pnpm benchmarks:import <file.csv>` in `web/`
+(a check only), then again with `--write`. The industry column holds an
+industry's slug, and the industries must already be published. Records that
+already hold the same figures are skipped. New records do not refresh the site by
+themselves: publish Benchmark edition after adding records to a quarter the site
+already shows.
+
 ## Recreate the archive
 
 The export takes every asset in the dataset, used or not, as uploaded. Clean the

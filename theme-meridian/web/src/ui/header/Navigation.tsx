@@ -20,7 +20,7 @@ const Navigation: React.FC<MenuProps> = ({ menu }) => {
   const activeNav = getActiveNav(menu, pathname || "");
 
   return (
-    <nav className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex">
+    <nav className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 xl:flex">
       {menu.map((item) => {
         if (item._type === "headerLink") {
           const current = linkCurrent(item, activeNav);

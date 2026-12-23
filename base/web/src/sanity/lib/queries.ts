@@ -53,17 +53,11 @@ export const RICHTEXT_QUERY = `
 	${MARKDEFS_QUERY}
 `;
 
-const INTEGRATION_PROJECTION = `
-	_id,
-	name,
-	category,
-	logo { ${IMAGE_FRAGMENT} }
-`;
-
 // No `shared-section-ref` branch here: shared sections cannot be nested.
 const SECTION_BRANCHES_QUERY = `
 	_type == 'hero' => {
 		layout,
+		pretitle,
 		content[] {
 			${RICHTEXT_QUERY}
 		},
@@ -110,6 +104,7 @@ const SECTION_BRANCHES_QUERY = `
     }
   },
   _type == 'feature-grid' => {
+    layout,
     pretitle,
     content[] {
       ${RICHTEXT_QUERY}
@@ -167,27 +162,6 @@ const SECTION_BRANCHES_QUERY = `
       link { ${LINK_FRAGMENT} }
     }
   },
-  _type == 'integrations-grid' => {
-    pretitle,
-    content[] {
-      ${RICHTEXT_QUERY}
-    },
-    allLabel,
-    searchPlaceholder,
-    emptyMessage,
-    source,
-    // "all" lists every Integration document A–Z; otherwise (incl. sections saved
-    // before the source field existed) the hand-picked references, in their order.
-    "integrations": select(
-      source == "all" => *[_type == "integration" && defined(name)] | order(lower(name) asc){ ${INTEGRATION_PROJECTION} },
-      integrations[]->{ ${INTEGRATION_PROJECTION} }
-    ),
-    ctas[] {
-      variant,
-      buttonIcon,
-      link { ${LINK_FRAGMENT} }
-    }
-  },
   // Only the reference: the resource's copy and files reach the browser from submitForm after a submit.
   _type == 'form' => {
     formType,
@@ -204,26 +178,6 @@ const SECTION_BRANCHES_QUERY = `
     messageField { label, placeholder },
     submitLabel,
     successMessage
-  },
-  _type == 'impact-calculator' => {
-    pretitle,
-    content[] {
-      ${RICHTEXT_QUERY}
-    },
-    inputsTitle,
-    teamSizeLabel,
-    dealSizeLabel,
-    cycleLengthLabel,
-    resultsTitle,
-    cycleReductionLabel,
-    pipelineLabel,
-    paybackLabel,
-    cta {
-      variant,
-      buttonIcon,
-      link { ${LINK_FRAGMENT} }
-    },
-    note
   },
   _type == 'trust-badges' => {
     badges[] {
@@ -284,6 +238,7 @@ const SECTION_BRANCHES_QUERY = `
     }
   },
   _type == 'cta-banner' => {
+    layout,
     content[] {
       ${RICHTEXT_QUERY}
     },
@@ -385,6 +340,7 @@ const SECTION_BRANCHES_QUERY = `
     footnote
   },
   _type == 'faq' => {
+    layout,
     pretitle,
     content[] {
       ${RICHTEXT_QUERY}
@@ -436,9 +392,6 @@ const SECTION_BRANCHES_QUERY = `
   },
   _type == 'case-studies-listing' => {
     "perPage": coalesce(perPage, 6)
-  },
-  _type == 'podcast-listing' => {
-    "perPage": coalesce(perPage, 8)
   }
 `;
 

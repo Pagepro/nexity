@@ -2,13 +2,19 @@ import { type SchemaTypeDefinition } from "sanity";
 
 import typeSource from "./documents/__type-source";
 import author from "./documents/author";
+import benchmark from "./documents/benchmark";
+import benchmarkEdition from "./documents/benchmark-edition";
+import benchmarksListingPage from "./documents/benchmarks-listing-page";
 import blogListingPage from "./documents/blog-listing-page";
 import caseStudiesListingPage from "./documents/case-studies-listing-page";
 import caseStudy from "./documents/case-study";
+import chatAssistant from "./documents/chat-assistant";
+import chatGap from "./documents/chat-gap";
 import footer from "./documents/footer";
 import gatedResource from "./documents/gated-resource";
 import globalSection from "./documents/global-section";
 import header from "./documents/header";
+import industry from "./documents/industry";
 import integration from "./documents/integration";
 import page from "./documents/page";
 import podcastEpisode from "./documents/podcast-episode";
@@ -31,6 +37,7 @@ import linkList from "./objects/link.list";
 import metadata from "./objects/metadata";
 import platformLink from "./objects/platformLink";
 import richText from "./objects/richText";
+import benchmarkValue from "./objects/richText/blocks/benchmark-value";
 import callout from "./objects/richText/blocks/callout";
 import checklist from "./objects/richText/blocks/checklist";
 import pullquote from "./objects/richText/blocks/pullquote";
@@ -39,6 +46,7 @@ import pageRichText from "./objects/richText/pageRichText";
 import simpleRichText from "./objects/richText/simpleRichText";
 import sectionOptions from "./objects/section-options";
 import simpleLink from "./objects/simpleLink";
+import benchmarkTable from "./sections/benchmark-table";
 import bentoGrid from "./sections/bento-grid";
 import blogListing from "./sections/blog-listing";
 import caseStudiesListing from "./sections/case-studies-listing";
@@ -69,9 +77,15 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   caseStudiesListingPage,
   podcastEpisode,
   podcastListingPage,
+  benchmark,
+  benchmarkEdition,
+  benchmarksListingPage,
+  industry,
   site,
   header,
   footer,
+  chatAssistant,
+  chatGap,
   page,
   globalSection,
   sharedSection,
@@ -99,12 +113,14 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   callout,
   videoEmbed,
   checklist,
+  benchmarkValue,
   headerLink,
   headerLinkList,
   headerCta,
   icon,
   buttonIcon,
 
+  benchmarkTable,
   bentoGrid,
   blogListing,
   caseStudiesListing,

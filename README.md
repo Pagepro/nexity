@@ -2,6 +2,10 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/Pagepro/nexity?style=social)](https://github.com/Pagepro/nexity)
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity&root-directory=theme-meridian%2Fweb&project-name=nexity-meridian&repository-name=nexity-meridian&env=NEXT_PUBLIC_SANITY_PROJECT_ID%2CNEXT_PUBLIC_SANITY_DATASET%2CSANITY_API_READ_TOKEN%2CSANITY_REVALIDATE_SECRET&envDescription=Enter%20your%20Sanity%20project%20ID%20and%20dataset%2C%20a%20Viewer%20token%20for%20private%20reads%20and%20visual%20editing%2C%20and%20a%20secret%20for%20revalidation.&envLink=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity%2Ftree%2Fmain%2Ftheme-meridian%23deploy-to-vercel)
+
+Deploy the Meridian demo site on Next.js and Sanity. You need a free Sanity project.
+
 Nexity is an open source system for starting and growing AI-native websites on Next.js + Sanity.
 
 It is for teams where every website change lands on a developer. Nexity gives coding agents (Claude Code, Codex, Cursor) the design system, the blocks and the Sanity schema, so marketing can build new sections with AI and a developer reviews the result before it goes live.
@@ -68,8 +72,8 @@ Versions are the minimums in each starter's `package.json`; both starters use th
 
 | Entry | What you get | How to start |
 |---|---|---|
-| [`base/`](base/) | Unbranded foundation. Same features as Meridian, neutral look (default Tailwind palette, Inter). Starts on an empty dataset and shows a **Next steps** screen until you add the first content. | `npm create sanity@latest -- --template Pagepro/nexity/base` |
-| [`theme-meridian/`](theme-meridian/) | Demo site for Meridian, a fictional B2B brand: full design, product mocks and seed content. | `npm create sanity@latest -- --template Pagepro/nexity/theme-meridian`, then `pnpm seed` |
+| [`base/`](base/) | Unbranded foundation: the parts most projects use, in a neutral look (default Tailwind palette, Inter). Starts on an empty dataset and shows a **Next steps** screen until you add the first content. | `npm create sanity@latest -- --template Pagepro/nexity/base` |
+| [`theme-meridian/`](theme-meridian/) | Demo site for Meridian, a fictional B2B brand: everything in base plus a podcast, an integrations library, an impact calculator, sales benchmarks and a "Copy as Markdown" button, with full design, product mocks and seed content. | `npm create sanity@latest -- --template Pagepro/nexity/theme-meridian`, then `pnpm seed` |
 | [`.agents/`](.agents/) | The agent layer: skills and read-only agents for setting up a project, creating sections, fixing links, writing alt texts and auditing Sanity use. | Already in every project made from a starter; `pnpm agent:doctor` checks it (see [Agent layer](#agent-layer)) |
 | Marketing skills | Audits and content skills for any site and any CMS, read-only by default. | `/plugin marketplace add Pagepro/nexity`, then `/plugin install nexity-marketing-skills@nexity`. Start from [`MARKETING-SKILLS-README.md`](MARKETING-SKILLS-README.md) |
 
@@ -91,14 +95,14 @@ Each starter has its own `README.md` and `docs/` with setup details, environment
 
 ## Features
 
-Both starters have the same features. They differ only in look and seed content. The full list for editors and marketers is in each starter's `docs/FEATURES.md`.
+Both starters share the features below. Meridian adds its own look, seed content and a few extras (marked *Meridian only*). The full list for editors and marketers is in each starter's `docs/FEATURES.md`.
 
 - **Page builder**: about two dozen ready-made blocks (hero, feature grids, bento grid, split sections, stats, pricing, comparison table, testimonials, FAQ, contact form, CTA, listings and more). Each block has shared options: visibility, light/dark theme, dividers and an anchor ID.
-- **Content types**: pages, blog, case studies, podcast episodes, reusable libraries (authors, testimonials, integrations), shared sections, global sections injected across URL areas, header, footer and site settings.
+- **Content types**: pages, blog, case studies, reusable libraries (authors, testimonials), shared sections, global sections injected across URL areas, header, footer and site settings. *Meridian only*: podcast episodes and an integrations library.
 - **Editing**: Studio at `/admin` on the same domain, click-to-edit visual preview, live draft preview, tag-based revalidation on publish (no rebuilds), and a Sections Gallery with sample content for every block.
 - **Redirects and rewrites** managed in the CMS, live about two minutes after publishing, with patterns, query-string passthrough and loop protection.
 - **SEO**: per-page title, description, share image, noindex/nofollow, canonical and hreflang; generated share images; XML sitemap; `robots.txt` with a single `IS_INDEXABLE` launch switch; schema.org JSON-LD; pre-launch GROQ checks for missing or out-of-range titles and descriptions (`docs/guides/before-release.md`).
-- **Content for AI agents**: `llms.txt`, and every page as Markdown (add `.md` to any URL).
+- **Content for AI agents**: `llms.txt`, and every page as Markdown (add `.md` to any URL). *Meridian only*: a "Copy as Markdown" button on posts, case studies and episodes.
 - **Site basics**: GDPR cookie consent (c15t), Google Tag Manager by env var, a contact form sent through Resend, image optimization through the Sanity CDN, a PWA manifest.
 - **Infrastructure as code**: `sanity.blueprint.ts` sets up CORS origins and the revalidation webhook from env vars.
 - **Tooling**: TypeScript, Sanity TypeGen, Zod-validated env vars, Oxlint and Oxfmt.
@@ -110,13 +114,14 @@ Every coding agent working on a Nexity project reads the same files. Nothing in 
 
 | File | Role | Read by |
 |---|---|---|
-| `AGENTS.md` (root, `web/`, `studio/`) | How to build: architecture, commands, conventions, the step-by-step checklists | Codex, Cursor and most agents natively; Claude Code through `CLAUDE.md`, a one-line `@AGENTS.md` import |
+| `AGENTS.md` (root, `web/`, `studio/`) | How to build: architecture, commands, conventions, the step-by-step checklists | Codex, Cursor, fx and most agents natively; Claude Code through `CLAUDE.md`, a one-line `@AGENTS.md` import |
 | `DESIGN.md` | How it looks: tokens in the frontmatter, then section anatomy and do's and don'ts | Every skill that touches what a visitor sees, and `styling-fidelity-reviewer` |
 | `BRAND.md` | What it says (a filled-in example in Meridian, a template in `base`): audience, voice, messaging, the invented world of names and numbers | `create-section`, `project-setup`, `generate-alts`, `product-mock` |
 | `.agents/skills/<name>/SKILL.md` | Repeatable workflows (set up a project, create a section, fix links, write alts, audit Sanity use) in the open Agent Skills format | Codex from `.agents/skills/`; Claude Code from `.claude/skills/`, a symlink to it |
 | `.agents/agents/<name>.md` | Read-only reviewers and auditors with a fixed checklist and output format | Claude Code as subagents (`.claude/agents/` symlink); any other agent reads the file and walks the checklist |
+| `.fx.json` | Shared fx limits and instruction loading | fx when it runs from the repository root |
 
-Each starter has its agent layer inside, and `sanity init --template` downloads it with the rest of the folder: `.agents/skills/`, `.agents/agents/`, the installer in `.agents/tooling/` and the `.claude/` symlinks. A new project has the skills and agents from the start; there is nothing to copy. This repository has the same symlinks, so Claude Code and Codex pick up the skills when you open it.
+Each starter has its agent layer inside, and `sanity init --template` downloads it with the rest of the folder: `.agents/skills/`, `.agents/agents/`, the installer in `.agents/tooling/` and the `.claude/` symlinks. A new project has the skills and agents from the start; there is nothing to copy. This repository has the same symlinks, so Claude Code, Codex and fx pick up the skills when you open it.
 
 From the project root:
 
@@ -125,6 +130,12 @@ pnpm agent:doctor                                  # check Node, pnpm, env files
 pnpm agent:install                                 # repair missing .claude/ links
 pnpm agent:install --clients claude,codex,cursor   # also link .cursor/skills
 ```
+
+### Use fx
+
+[fx](https://fx.sh) is an optional coding-agent harness. Install it, open the
+repository root and run `fx`. It reads the root and nested `AGENTS.md` files,
+uses the shared limits in `.fx.json`, and discovers the skills in `.agents/`.
 
 To take a newer version of the skills, or a skill added later, clone this repository at the version you want and pass it as the source. The installer only reads files from that checkout: it downloads nothing and runs no code from it.
 
@@ -167,7 +178,8 @@ A project made from a starter already has these folders and links, so skip this 
 What the agent layer holds:
 
 - Building a site: `project-setup`, `create-section`, `sanity-module-catalog`, `pr-writeup`, `work-humanizer`, `product-mock`. `product-mock` works only in `theme-meridian`. `pr-writeup` needs `work-humanizer` next to it.
-- Maintaining a site: `link-fix`, `generate-alts`, `sanity-optimizations`.
+- Maintaining a site: `link-fix`, `generate-alts`, `sanity-optimizations`, `seo-audit`.
+- [SEO audit](.agents/skills/seo-audit/SKILL.md) also ships in the marketing plugin. Ask for a page review with technical checks, search intent and suggested copy, a site crawl or verification after a deployment. Published Sanity and Search Console data are optional.
 - For marketers, in this repository only (any site and any CMS, read-only by default, not in the starters): `brand-kit`, `site-contradictions`, `blog-post-quality-review`, `internal-links`, `blog-post-update` (needs `blog-post-quality-review`, `source-review` and `work-humanizer` next to it). One more is for Sanity sites only: `sanity-draft-edits` builds a page from existing blocks or changes many documents at once through the Sanity MCP server, and saves everything as drafts. They install as the Claude Code plugin `nexity-marketing-skills` (`/plugin marketplace add Pagepro/nexity`, then `/plugin install nexity-marketing-skills@nexity`) or with `npx skills add Pagepro/nexity`; `marketing-setup` then walks a marketer through the rest. Start from [`MARKETING-SKILLS-README.md`](MARKETING-SKILLS-README.md).
 - Agents in `.agents/agents/`: the reviewers `content-model-architect`, `styling-fidelity-reviewer`, `sanity-schema-reviewer` and `groq-parity-reviewer` (run by `create-section`) and `link-reviewer` (run by `link-fix` and `create-section`); the auditors `sanity-query-auditor`, `sanity-image-auditor` and `sanity-delivery-auditor` (run by `sanity-optimizations`); and `alt-text-writer` (run by `generate-alts`).
 - `work-humanizer` comes from [phuryn/work-humanizer](https://github.com/phuryn/work-humanizer) (MIT, license file kept in the skill folder).

@@ -12,10 +12,10 @@ test("a content-only edit purges the document's own route and the sitemap", () =
     "post:hello",
     SITEMAP_TAG,
   ]);
-  assert.deepEqual(
-    tagsForDocumentType("podcast-episode", "ep-1", { contentOnly: true }),
-    ["podcast-episode:ep-1", SITEMAP_TAG],
-  );
+  assert.deepEqual(tagsForDocumentType("case-study", "acme", { contentOnly: true }), [
+    "case-study:acme",
+    SITEMAP_TAG,
+  ]);
 });
 
 test("any other edit keeps the type-wide purge other documents rely on", () => {

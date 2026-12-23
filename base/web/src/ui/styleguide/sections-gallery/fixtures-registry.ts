@@ -15,11 +15,8 @@ import { featureBlockFixture } from "@/ui/sections/FeatureBlockSection/gallery-f
 import { featureGridFixture } from "@/ui/sections/FeatureGrid/gallery-fixture";
 import { formFixture } from "@/ui/sections/FormSection/gallery-fixture";
 import { heroFixture } from "@/ui/sections/HeroSection/gallery-fixture";
-import { impactCalculatorFixture } from "@/ui/sections/ImpactCalculator/gallery-fixture";
-import { integrationsGridFixture } from "@/ui/sections/IntegrationsGrid/gallery-fixture";
 import { logosCarouselFixture } from "@/ui/sections/LogosCarousel/gallery-fixture";
 import { newsletterFixture } from "@/ui/sections/NewsletterSection/gallery-fixture";
-import { podcastListingFixture } from "@/ui/sections/PodcastListingSection/gallery-fixture";
 import { pricingFixture } from "@/ui/sections/Pricing/gallery-fixture";
 import { sharedSectionRefFixture } from "@/ui/sections/SharedSection/gallery-fixture";
 import { splitSectionsFixture } from "@/ui/sections/SplitSections/gallery-fixture";
@@ -43,8 +40,6 @@ export const SECTION_TYPES = [
   "testimonials",
   "trust-badges",
   "logos-carousel",
-  "integrations-grid",
-  "impact-calculator",
   "form",
   "cta-banner",
   "newsletter",
@@ -52,7 +47,6 @@ export const SECTION_TYPES = [
   "comparison-table",
   "blog-listing",
   "case-studies-listing",
-  "podcast-listing",
   "shared-section-ref",
 ] as const satisfies readonly SectionType[];
 
@@ -72,8 +66,6 @@ export const SECTION_FIXTURES: SectionFixtures = {
   "feature-grid": featureGridFixture,
   "bento-grid": bentoGridFixture,
   "trust-badges": trustBadgesFixture,
-  "integrations-grid": integrationsGridFixture,
-  "impact-calculator": impactCalculatorFixture,
   form: formFixture,
   "split-sections": splitSectionsFixture,
   stats: statsFixture,
@@ -86,7 +78,6 @@ export const SECTION_FIXTURES: SectionFixtures = {
   pricing: pricingFixture,
   "comparison-table": comparisonTableFixture,
   "blog-listing": blogListingFixture,
-  "podcast-listing": podcastListingFixture,
   "case-studies-listing": caseStudiesListingFixture,
   "shared-section-ref": sharedSectionRefFixture,
 };

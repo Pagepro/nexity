@@ -3,10 +3,8 @@ import test from "node:test";
 
 import {
   blogListingPageToMarkdown,
-  episodeToMarkdown,
   frontmatter,
   pageToMarkdown,
-  podcastListingPageToMarkdown,
   postToMarkdown,
 } from "./documents.ts";
 import { testContext } from "./test-context.ts";
@@ -24,7 +22,6 @@ const META = {
   description: "A page.",
   url: "https://example.com/about",
 };
-const NO_GLOBALS = { before: [], after: [] };
 
 type PageSections = Parameters<typeof pageToMarkdown>[0]["sections"];
 
@@ -146,43 +143,6 @@ test("post: meta line, excerpt, body, global sections around the body", () => {
   );
 });
 
-test("episode: people, platforms, chapters and transcript", () => {
-  const episode = {
-    title: "Ep",
-    episodeNumber: 3,
-    publishedAt: "2026-10-07T08:00:00Z",
-    durationMinutes: 38,
-    summary: "Summary.",
-    guest: { firstName: "Dana", lastName: "W", position: "CRO", company: "Finmo" },
-    chapters: [{ _key: "1", timestamp: "00:00", title: "Intro" }],
-    platformLinks: [
-      { _key: "s", platform: "spotify", url: "https://open.spotify.com/x" },
-    ],
-    showNotes: [block("Notes")],
-    transcript: [block("Words")],
-    show: {
-      title: "The Show",
-      host: { firstName: "Mark", lastName: "R", position: null, company: null },
-      platformLinks: [],
-    },
-  };
-  const markdown = episodeToMarkdown({
-    meta: META,
-    document: episode as never,
-    globals: NO_GLOBALS,
-    context: testContext,
-  });
-  for (const snippet of [
-    "*The Show · Ep. 3 · Oct 7, 2026 · 38 min*",
-    "- Guest: Dana W (CRO, Finmo)\n- Hosted by: Mark R",
-    "Listen on: [Spotify](https://open.spotify.com/x)",
-    "## Chapters\n\n- 00:00 Intro",
-    "Notes\n\n## Transcript\n\nWords",
-  ]) {
-    assert.ok(markdown.includes(snippet), `missing ${snippet}\n${markdown}`);
-  }
-});
-
 test("blog listing: intro headline is the title, featured item, then every post", () => {
   const markdown = blogListingPageToMarkdown({
     meta: META,
@@ -227,52 +187,4 @@ test("blog listing: intro headline is the title, featured item, then every post"
     ),
     markdown,
   );
-});
-
-test("podcast listing: the latest episode's own platforms, and its chapters only without artwork", () => {
-  const featured = {
-    _id: "e",
-    title: "Latest",
-    slug: "latest",
-    episodeNumber: 14,
-    publishedAt: null,
-    durationMinutes: null,
-    topic: null,
-    summary: null,
-    guest: null,
-    chapters: [{ _key: "1", timestamp: "04:15", title: "The signal" }],
-    platformLinks: [
-      { _key: "s", platform: "spotify", url: "https://open.spotify.com/latest" },
-    ],
-    coverArt: null as unknown,
-  };
-  const render = (episode: typeof featured) =>
-    podcastListingPageToMarkdown({
-      meta: META,
-      page: {
-        title: "The Show",
-        platformLinks: [
-          { _key: "a", platform: "apple", url: "https://apple.example/show" },
-        ],
-      },
-      featured: episode as never,
-      sections: [],
-      context: testContext,
-    });
-
-  const withoutArtwork = render(featured);
-  assert.ok(
-    withoutArtwork.includes(
-      "## Latest episode\n\n- [Latest](https://example.com/podcast-episode/latest)\n  Ep. 14\n  Listen on: [Spotify](https://open.spotify.com/latest)\n  Chapters:\n  - 04:15 The signal",
-    ),
-    withoutArtwork,
-  );
-  const withArtwork = render({
-    ...featured,
-    coverArt: { image: { asset: { _id: "img" } } },
-  });
-  assert.ok(!withArtwork.includes("The signal"), withArtwork);
-  // Without links of its own, the show's line above is enough.
-  const showLinksOnly = render({ ...featured, platformLinks: [] });
-  assert.equal(showLinksOnly.match(/Listen on:/g)?.length, 1, showLinksOnly);
 });

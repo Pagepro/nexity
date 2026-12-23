@@ -11,8 +11,6 @@ import type {
   CaseStudiesListingPageQueryResult,
   CaseStudyDetailQueryResult,
   PageQueryResult,
-  PodcastEpisodeDetailQueryResult,
-  PodcastListingPageQueryResult,
   PostDetailQueryResult,
 } from "@/types/sanity.types";
 
@@ -30,7 +28,6 @@ import type {
 const HOME_CRUMB_NAME = "Home";
 const BLOG_CRUMB_NAME = "Blog";
 const CASE_STUDIES_CRUMB_NAME = "Case studies";
-const PODCAST_CRUMB_NAME = "Podcast";
 
 const absolute = (path: string): string => `${BASE_URL}${path}`;
 
@@ -251,95 +248,5 @@ export const caseStudyGraphDocument = (
     ],
     category: caseStudy.category,
     author: graphAuthor(caseStudy.author),
-  };
-};
-
-const PODCAST_URL = "/podcast";
-
-export const podcastListingGraphDocument = (
-  page: NonNullable<PodcastListingPageQueryResult>,
-  site: SiteSchemaData | null,
-): GraphDocument => {
-  const url = resolveUrl(page);
-  const title = page.metadata?.title || page.title || PODCAST_CRUMB_NAME;
-  const titleSite = siteTitleSource(site);
-  const description = buildSeoDescription({
-    metadataDescription: page.metadata?.description,
-    site: titleSite,
-  });
-  return {
-    type: page._type,
-    url,
-    title,
-    pageName: buildSeoTitle({
-      metadata: page.metadata,
-      documentTitle: page.title,
-      site: titleSite,
-    }),
-    description,
-    noIndex: resolveNoIndex(page.metadata),
-    schemaPageType: page.schemaPageType,
-    createdAt: page._createdAt,
-    updatedAt: page._updatedAt,
-    image: graphImage(page.metadata?.image) ?? graphImage(page.coverArt),
-    breadcrumb: [homeCrumb(), { name: title, url }],
-    podcast: {
-      seriesUrl: absolute(PODCAST_URL),
-      seriesName: page.title ?? null,
-      seriesDescription: description,
-      seriesImageUrl: page.coverArt?.image?.asset?.url ?? null,
-      host: graphAuthor(page.host),
-    },
-  };
-};
-
-export const podcastEpisodeGraphDocument = (
-  episode: NonNullable<PodcastEpisodeDetailQueryResult>,
-  site: SiteSchemaData | null,
-): GraphDocument => {
-  const url = resolveUrl({
-    _type: "podcast-episode",
-    metadata: { slug: { _type: "slug", current: episode.slug ?? "" } },
-  });
-  const title = episode.title || null;
-  const titleSite = siteTitleSource(site);
-  return {
-    type: "podcast-episode",
-    url,
-    title,
-    pageName: buildSeoTitle({
-      metadata: episode.metadata,
-      documentTitle: title,
-      site: titleSite,
-    }),
-    description: buildSeoDescription({
-      metadataDescription: episode.metadata?.description,
-      excerpt: episode.summary,
-      site: titleSite,
-    }),
-    noIndex: resolveNoIndex(episode.metadata),
-    schemaPageType: episode.schemaPageType,
-    createdAt: episode._createdAt,
-    updatedAt: episode._updatedAt,
-    publishedAt: episode.publishedAt,
-    image:
-      graphImage(episode.metadata?.image) ??
-      graphImage(episode.coverArt) ??
-      graphImage(episode.show?.coverArt),
-    breadcrumb: [
-      homeCrumb(),
-      { name: PODCAST_CRUMB_NAME, url: absolute(PODCAST_URL) },
-      ...(title ? [{ name: title, url }] : []),
-    ],
-    podcast: {
-      seriesUrl: absolute(PODCAST_URL),
-      seriesName: episode.show?.title ?? null,
-      seriesImageUrl: episode.show?.coverArt?.image?.asset?.url ?? null,
-      host: graphAuthor(episode.show?.host),
-      episodeNumber: episode.episodeNumber,
-      season: episode.season,
-      durationMinutes: episode.durationMinutes,
-      guest: graphAuthor(episode.guest),
-    },
   };
 };

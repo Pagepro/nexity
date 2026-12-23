@@ -15,7 +15,7 @@ export const ErrorState = ({ code, title, description, actions }: ErrorStateProp
   <div className="section flex flex-col gap-8 py-16 md:py-24">
     <header className="flex max-w-2xl flex-col gap-4">
       <p className="pretitle">{code}</p>
-      <h1 className="text-36 leading-tight font-medium tracking-tight text-foreground md:text-44">
+      <h1 className="font-heading text-36 leading-tight font-medium tracking-tight text-foreground md:text-44">
         {title}
       </h1>
       <p className="text-16 text-muted-foreground md:text-18">{description}</p>

@@ -27,10 +27,6 @@ export const presentation = presentationTool({
         filter: groq`_type == 'case-studies-listing-page' && _id == 'caseStudiesListingPage'`,
       },
       {
-        route: "/podcast",
-        filter: groq`_type == 'podcast-listing-page' && _id == 'podcastListingPage'`,
-      },
-      {
         route: "/:slug",
         filter: groq`_type == 'page' && metadata.slug.current == $slug`,
       },
@@ -41,10 +37,6 @@ export const presentation = presentationTool({
       {
         route: "/case-studies/:slug",
         filter: groq`_type == 'case-study' && metadata.slug.current == $slug`,
-      },
-      {
-        route: "/podcast/:slug",
-        filter: groq`_type == 'podcast-episode' && metadata.slug.current == $slug`,
       },
     ]),
     locations: {
@@ -116,33 +108,6 @@ export const presentation = presentationTool({
             {
               title: "All case studies",
               href: "/case-studies",
-            },
-          ],
-        }),
-      }),
-      "podcast-listing-page": defineLocations({
-        message: "Podcast page",
-        locations: [
-          {
-            title: "Podcast",
-            href: "/podcast",
-          },
-        ],
-      }),
-      "podcast-episode": defineLocations({
-        select: {
-          title: "metadata.title",
-          slug: "metadata.slug.current",
-        },
-        resolve: (doc) => ({
-          locations: [
-            {
-              title: doc?.title || "Untitled",
-              href: doc?.slug ? `/podcast/${doc.slug}` : "#",
-            },
-            {
-              title: "All episodes",
-              href: "/podcast",
             },
           ],
         }),

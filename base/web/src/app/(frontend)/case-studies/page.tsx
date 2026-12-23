@@ -20,8 +20,10 @@ import {
 import { PageSections } from "@/types/sections";
 import { StructuredData } from "@/ui/components/structured-data";
 import RichText from "@/ui/RichText";
+import { isHeadingBlock, markPageHeading } from "@/ui/RichText/heading-blocks";
 import Sections from "@/ui/sections";
 import FeaturedCaseStudy from "@/ui/sections/CaseStudiesListingSection/featured-case-study";
+import { hasPageHeadingSection } from "@/ui/sections/page-heading";
 
 const SLUG = "case-studies";
 const DEFAULT_PER_PAGE = 6;
@@ -79,6 +81,8 @@ const CaseStudiesPage = async () => {
     ...sections,
     ...globals.after,
   ] as PageSections;
+  const contentHasHeading = page.content?.some(isHeadingBlock) ?? false;
+  const hasPageHeading = contentHasHeading || hasPageHeadingSection(mergedSections);
   const graph = buildRouteGraph({
     document: caseStudiesListingGraphDocument(page, siteSchema),
     site: siteSchema,
@@ -88,9 +92,15 @@ const CaseStudiesPage = async () => {
   return (
     <>
       <StructuredData graph={graph} />
+      {!hasPageHeading && (
+        <h1 className="sr-only">{page.metadata?.title || "Case studies"}</h1>
+      )}
       {page.content && (
         <section className="section py-8 md:py-12">
-          <RichText value={page.content} className="mx-auto max-w-xl text-center" />
+          <RichText
+            value={markPageHeading(page.content)}
+            className="mx-auto max-w-xl text-center"
+          />
         </section>
       )}
       {featured && (
@@ -98,7 +108,11 @@ const CaseStudiesPage = async () => {
           <FeaturedCaseStudy caseStudy={featured} />
         </section>
       )}
-      <Sections sections={mergedSections} page={page} />
+      <Sections
+        sections={mergedSections}
+        page={page}
+        promotePageHeading={!contentHasHeading}
+      />
     </>
   );
 };

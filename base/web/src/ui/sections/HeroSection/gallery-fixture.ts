@@ -5,6 +5,7 @@ export const heroFixture = {
   _type: "hero",
   _key: "gallery-fixture-hero",
   layout: "product-hero",
+  pretitle: null,
   logosTitle: null,
   logos: null,
   content: [

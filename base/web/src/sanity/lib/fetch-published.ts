@@ -22,7 +22,7 @@ export async function fetchPublished<T = unknown>({
 }): Promise<T> {
   return publishedClient.fetch<T>(query, params, {
     perspective: "published",
-    useCdn: true,
+    useCdn: false, // same rule as `fetchSanity`
     tag: requestTagFor(tags),
     next: {
       revalidate: PUBLISHED_REVALIDATE,

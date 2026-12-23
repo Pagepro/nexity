@@ -1,11 +1,10 @@
 "use server";
 
-import { checkBotId } from "botid/server";
 import type { ReactNode } from "react";
 import { Resend } from "resend";
 import { z } from "zod";
 
-import { IS_BOT_PROTECTED } from "@/lib/bot-protection";
+import { isBotRequest } from "@/lib/bot-check";
 import { FORM_LIMITS } from "@/lib/form-limits";
 import { fetchSanity } from "@/sanity/lib/fetch";
 import { GATED_RESOURCE_QUERY } from "@/sanity/lib/queries/gated-resource";
@@ -74,18 +73,6 @@ const sendLeadEmail = async (lead: Lead, subject: string): Promise<boolean> => {
   }
 };
 
-// Fails open: a BotID outage, or OIDC turned off in the Vercel project, must not cost a lead.
-const isBotSubmission = async (): Promise<boolean> => {
-  if (!IS_BOT_PROTECTED) return false;
-
-  try {
-    return (await checkBotId()).isBot;
-  } catch (error) {
-    console.error("BotID check failed:", error);
-    return false;
-  }
-};
-
 // Rate limiting is a Vercel WAF rule, not code: docs/guides/before-release.md → 8.5.
 export async function submitForm(input: FormSubmission): Promise<FormSubmitResult> {
   // Honeypot and BotID: succeed silently so bots don't learn about the trap.
@@ -99,7 +86,7 @@ export async function submitForm(input: FormSubmission): Promise<FormSubmitResul
     return { success: false, error: "Please check your name, work email and company." };
   }
 
-  if (await isBotSubmission()) {
+  if (await isBotRequest()) {
     return { success: true };
   }
 

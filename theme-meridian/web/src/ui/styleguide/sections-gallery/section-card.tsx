@@ -55,7 +55,11 @@ export const SectionCard = ({
       {fixture ? (
         <PreviewErrorBoundary fallback={<PreviewError />}>
           <ScaledPreview>
-            <Sections sections={[fixture]} withDataFirstAttribute={false} />
+            <Sections
+              sections={[fixture]}
+              withDataFirstAttribute={false}
+              promotePageHeading={false}
+            />
           </ScaledPreview>
         </PreviewErrorBoundary>
       ) : (

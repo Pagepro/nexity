@@ -295,12 +295,19 @@ export const linkTargetValidator = <TRule extends RuleDef<TRule>>(
   );
 
 const VALID_SCHEMES = ["http", "https", "mailto", "tel"];
+const PLACEHOLDER_HREF = "#";
 
 export const externalLinkValidator = (value: unknown, validSchemes?: string[]) => {
   const message = `Url must start with ${(!!validSchemes?.length ? validSchemes : VALID_SCHEMES).join("|")} to be valid`;
 
   try {
     if (!value || typeof value !== "string") {
+      return true;
+    }
+
+    // A bare "#" is the placeholder for a link whose destination does not exist
+    // yet (demo content: Documentation, Changelog). It stays on the page.
+    if (value.trim() === PLACEHOLDER_HREF) {
       return true;
     }
 

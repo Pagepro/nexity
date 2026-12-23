@@ -24,7 +24,7 @@ const FeaturedCaseStudy = ({ caseStudy }: { caseStudy: CaseStudy }) => {
                 {meta}
               </p>
             )}
-            <h2 className="text-30 leading-tight font-medium text-balance text-foreground md:text-36">
+            <h2 className="font-heading text-30 leading-tight font-medium text-balance text-foreground md:text-36">
               <Link href={href} className="transition-colors hover:text-foreground/70">
                 {caseStudy.title}
               </Link>

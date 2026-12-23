@@ -64,6 +64,8 @@ updated: 2026-10-05
 - **Published content only.** `fetchPublished` (`sanity/lib/fetch-published.ts`) never
   reads `draftMode()` and runs without stega, so an editor with preview on copies the
   live page, and no invisible stega characters reach the text.
+- **Live API, not the API CDN** (`useCdn: false`), the same rule as the pages: after a
+  publish the CDN can still answer with the old text, and the tagged cache would keep it.
 
 Every HTML page announces its twin in the head, through `buildRobotsAndAlternates`
 (`lib/seo-robots.ts`): `<link rel="alternate" type="text/markdown" href="…/x.md">`. It is
@@ -91,7 +93,7 @@ toggle, a tab or a carousel, and nothing the page hides. In practice:
 - Header, footer and the "related items" rails are left out.
 
 Each document type has a template in `lib/markdown/documents.ts`: the catchall page,
-post, case study, podcast episode, and the three listing pages.
+post, case study, and the two listing pages.
 
 ## Adding or changing a section
 
@@ -154,19 +156,11 @@ against a stubbed redirect table: `.md` and `Accept` rewrites, redirects (`/old.
 a small resolve hook (`web/scripts/test/register-resolve.mjs`).
 
 To check a page by hand, compare `document.querySelector("main").innerText` in a browser with
-its `.md`. Expected differences: breadcrumbs, the copy button, related items, pagination and
+its `.md`. Expected differences: breadcrumbs, related items, pagination and
 filter tabs are missing; listings carry every item with its excerpt; text behind a toggle (a
 transcript, the yearly price) is present; images, logos and icons appear as their alt text.
 Anything else is a serializer bug. Run the result through a CommonMark parser too: two
 adjacent lists must stay two lists (`joinBlocks` switches the second one's bullet).
-
-## The "Copy as Markdown" button
-
-`ui/components/copy-markdown-button/` is on post, case-study and episode pages. It fetches
-the page's `.md` on click (the Markdown is never in the HTML) and writes it to the
-clipboard. A `ClipboardItem` built from the fetch promise keeps Safari's user-gesture
-requirement; other browsers fall back to `writeText`. It adds about 1.2 KB gz to those
-pages and nothing elsewhere.
 
 ## Later
 

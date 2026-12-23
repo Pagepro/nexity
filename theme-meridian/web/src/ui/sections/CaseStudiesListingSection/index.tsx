@@ -8,7 +8,7 @@ import { CASE_STUDIES_PER_PAGE, LISTING_HEADING } from "./constants";
 import { CaseStudiesListingSectionProps } from "./types";
 
 const ListingHeading = () => (
-  <h2 className="text-30 leading-tight font-medium tracking-tight text-foreground md:text-36">
+  <h2 className="font-heading text-30 leading-tight font-medium tracking-tight text-foreground md:text-36">
     {LISTING_HEADING}
   </h2>
 );

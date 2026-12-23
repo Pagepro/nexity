@@ -9,11 +9,8 @@ import FeatureBlockSection from "./FeatureBlockSection";
 import FeatureGrid from "./FeatureGrid";
 import FormSection from "./FormSection";
 import HeroSection from "./HeroSection";
-import ImpactCalculator from "./ImpactCalculator";
-import IntegrationsGrid from "./IntegrationsGrid";
 import LogosCarousel from "./LogosCarousel";
 import NewsletterSection from "./NewsletterSection";
-import PodcastListingSection from "./PodcastListingSection";
 import Pricing from "./Pricing";
 import SplitSections from "./SplitSections";
 import Stats from "./Stats";
@@ -26,7 +23,6 @@ import TrustBadges from "./TrustBadges";
 export const INNER_SECTION_MAP = {
   "bento-grid": BentoGrid,
   "blog-listing": BlogListingSection,
-  "podcast-listing": PodcastListingSection,
   "case-studies-listing": CaseStudiesListingSection,
   "comparison-table": ComparisonTable,
   content: ContentSection,
@@ -36,8 +32,6 @@ export const INNER_SECTION_MAP = {
   "feature-grid": FeatureGrid,
   form: FormSection,
   hero: HeroSection,
-  "impact-calculator": ImpactCalculator,
-  "integrations-grid": IntegrationsGrid,
   "logos-carousel": LogosCarousel,
   newsletter: NewsletterSection,
   pricing: Pricing,

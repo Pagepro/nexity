@@ -8,6 +8,29 @@ import { hash, readJson, skillClosure, stat, walk } from "./tooling/files.mjs";
 const check = process.argv.includes("--check");
 const source = resolve(import.meta.dirname, "..");
 const catalog = await readJson(resolve(source, ".agents/catalog.json"));
+
+// People can install a single skill without the rest of the repository.
+const reportSkills = [
+  "blog-post-update",
+  "generate-alts",
+  "internal-links",
+  "sanity-module-catalog",
+  "seo-audit",
+];
+for (const file of ["nexity-report.mjs", "nexity-fonts.css"]) {
+  const shared = await readFile(join(source, ".agents/reports", file));
+  for (const skill of reportSkills) {
+    const target = join(source, ".agents/skills", skill, "scripts", file);
+    if ((await stat(target)) && shared.equals(await readFile(target))) continue;
+    if (check) {
+      console.error(`${skill}/scripts/${file} is stale. Run node .agents/export.mjs.`);
+      process.exitCode = 1;
+    } else {
+      await writeFile(target, shared);
+    }
+  }
+}
+
 for (const starter of ["base", "theme-meridian"]) {
   const project = resolve(source, starter);
   const skills = [];

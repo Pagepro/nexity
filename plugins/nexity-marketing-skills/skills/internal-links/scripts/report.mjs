@@ -1,21 +1,17 @@
+import { reportPage, reportTime } from "./nexity-report.mjs";
 const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 const embedJson = (value) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, " ");
 
 const STYLE = `
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#1b1b1f;background:#f4f4f6}
-header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ddd;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-header h1{font-size:16px;margin:0 12px 0 0}.meta{color:#666;font-size:12px}
-button,input[type=search]{font:inherit;padding:5px 9px;border:1px solid #bbb;border-radius:6px;background:#fff}
-button.primary{background:#1b1b1f;color:#fff;border-color:#1b1b1f}
-main{padding:16px 20px;display:grid;gap:18px}
-section h2{font-size:15px;margin:0 0 6px}section h2 a{color:inherit}
-.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px;margin-top:8px}
-.card.approved{border-color:#2f7d4f;box-shadow:inset 4px 0 0 #2f7d4f}
-.sentence{font-size:15px}.sentence mark{background:#ffe58a;padding:0 2px;border-radius:3px}
-.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:6px;font-size:12px;color:#555}
-.tag{font-size:11px;padding:1px 7px;border-radius:99px;background:#eceef2;color:#444}
-.rejected{font-size:12px;color:#9a5b00;margin-top:6px}
+#results section{padding:40px 0}
+#results section:first-child{border-top:0}
+#results h2{font-size:clamp(23px,3vw,30px);margin-bottom:8px}
+#results h2 a{text-decoration:none}
+#results h2 a:hover{text-decoration:underline}
+.sentence mark{background:var(--fg);color:var(--bg);padding:0 3px;border-radius:4px}
+.rejected{font-size:13px;color:var(--muted);margin-top:16px}
+.row label{margin-left:auto}
 `;
 
 const SCRIPT = `
@@ -52,17 +48,18 @@ const card = (item) => {
 };
 const render = () => {
   const query = document.getElementById("search").value.toLowerCase();
-  const main = document.querySelector("main");
+  const main = document.getElementById("results");
   main.replaceChildren(...data.sources.map((source) => {
     const items = data.items.filter((item) => item.sourceId === source.id && (!query || JSON.stringify(item).toLowerCase().includes(query)));
     const rejected = data.rejected.filter((entry) => entry.sourceId === source.id);
     if (query && !items.length) return null;
     return el("section", null,
-      el("h2", null, el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title || source.path), " ",
-        el("span", { class: "meta" }, source.path, " · ", items.length + " proposed")),
+      el("h2", null, el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title || source.path)),
+        el("span", { class: "meta" }, source.path, " · ", items.length + " proposed"),
       items.length ? items.map(card) : el("div", { class: "meta" }, source.note || "No link proposed."),
       rejected.length ? el("details", { class: "rejected" }, el("summary", null, rejected.length + " rejected by the checks"), rejected.map((entry) => el("div", null, '"' + (entry.anchor || "") + '" → ' + (entry.target || "") + ": " + entry.reason))) : null);
   }).filter(Boolean));
+  if (!main.childElementCount) main.append(el("p", {class: "muted"}, "No articles match this search."));
   count();
 };
 const count = () => { document.getElementById("count").textContent = Object.values(state).filter(Boolean).length + " approved of " + data.items.length; };
@@ -78,27 +75,29 @@ document.getElementById("copy").addEventListener("click", async (event) => { awa
 render();
 `;
 
-export const buildReport = ({ meta, sources, items, rejected }) => `<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Internal links review: ${escapeHtml(meta.site)}</title>
-<style>${STYLE}</style>
-</head>
-<body>
-<header>
-<h1>Internal links review</h1>
-<span class="meta">${escapeHtml(meta.site)} · ${escapeHtml(meta.generatedAt)} · ${sources.length} articles · ${items.length} proposals</span>
-<input id="search" type="search" placeholder="Search">
-<button id="approve-all">Approve all</button>
-<span id="count" class="meta"></span>
-<button id="copy">Copy JSON</button>
-<button id="download" class="primary">Download approved.json</button>
-</header>
-<main></main>
-<script id="data" type="application/json">${embedJson({ meta, sources, items, rejected })}</script>
-<script>${SCRIPT}</script>
-</body>
-</html>
-`;
+export const buildReport = ({ meta, sources, items, rejected }) => {
+  const destinations = new Set(items.map((item) => item.targetUrl)).size;
+  return reportPage({
+    skill: "internal-links",
+    title: "Internal links review",
+    meta: `Generated ${reportTime(meta.generatedAt)}`,
+    ledeHtml: `Review the proposed links for <strong>${escapeHtml(meta.site)}</strong>. Each highlighted phrase shows where the link would go.`,
+    figures: [
+      [sources.length, sources.length === 1 ? "article" : "articles"],
+      [items.length, items.length === 1 ? "proposed link" : "proposed links"],
+      [destinations, destinations === 1 ? "destination" : "destinations"],
+      [rejected.length, "rejected by checks"],
+    ],
+    css: STYLE,
+    toolsHtml: `<div class="nav-group">Review</div>
+      <input id="search" type="search" placeholder="Search" aria-label="Search proposals">
+      <button id="approve-all">Approve all</button>
+      <div class="nav-group">Export</div>
+      <output id="count" aria-live="polite"></output>
+      <button id="copy">Copy JSON</button>
+      <button id="download" class="primary">Download approved.json</button>`,
+    contentHtml: '<div id="results"></div>',
+    endHtml: `<script id="data" type="application/json">${embedJson({ meta, sources, items, rejected })}</script>
+      <script>${SCRIPT}</script>`,
+  });
+};

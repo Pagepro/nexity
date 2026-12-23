@@ -2,8 +2,8 @@
 
 This folder documents the starter: a Next.js 16 site with an embedded Sanity Studio
 (`web/`) and a standalone Studio (`studio/`), in one pnpm workspace. It comes with a
-page builder of ready-made sections, listing and detail pages (blog, case studies,
-podcast), visual editing, tag-based revalidation, request-time redirects, SEO and
+page builder of ready-made sections, listing and detail pages (blog, case studies),
+visual editing, tag-based revalidation, request-time redirects, SEO and
 JSON-LD, `llms.txt` and a Markdown version of every page.
 
 ## Getting started

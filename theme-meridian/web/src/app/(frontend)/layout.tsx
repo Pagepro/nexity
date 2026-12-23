@@ -15,9 +15,9 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
     Next reads `data-scroll-behavior`, not the computed style, to pause smooth
     scrolling during a route change; without it each navigation animates twice.
   */
-  <html lang="en" data-scroll-behavior="smooth">
+  <html lang="en" className={monaSans.variable} data-scroll-behavior="smooth">
     {/* No preconnect to cdn.sanity.io: images go through /_next/image and /cdn-sanity. */}
-    <body className={`antialiased ${monaSans.variable}`}>
+    <body className="antialiased">
       <SiteFrame>{children}</SiteFrame>
     </body>
   </html>

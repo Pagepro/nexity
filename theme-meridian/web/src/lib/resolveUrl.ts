@@ -33,6 +33,12 @@ export default function resolveUrl(
     path = page?.metadata?.slug?.current
       ? `/podcast/${page.metadata.slug.current}`
       : undefined;
+  } else if (type === "industry") {
+    path = page?.metadata?.slug?.current
+      ? `/benchmarks/${page.metadata.slug.current}`
+      : undefined;
+  } else if (type === "benchmarks-listing-page") {
+    path = "/benchmarks";
   } else if (type === "blog-listing-page") {
     path = "/blog";
   } else if (type === "podcast-listing-page") {

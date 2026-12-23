@@ -17,6 +17,22 @@ export default defineType({
       group: "options",
     }),
     defineField({
+      name: "layout",
+      title: "Layout",
+      description:
+        "List = every answer visible, question and answer side by side. Accordion = questions only, one answer open at a time.",
+      type: "string",
+      group: "options",
+      options: {
+        layout: "radio",
+        list: [
+          { title: "List", value: "list" },
+          { title: "Accordion", value: "accordion" },
+        ],
+      },
+      initialValue: "list",
+    }),
+    defineField({
       name: "pretitle",
       title: "Tagline",
       description: "Short uppercase label above the heading, e.g. “FAQ”.",

@@ -21,8 +21,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const GlobalNotFound = () => (
-  <html lang="en" data-scroll-behavior="smooth">
-    <body className={`antialiased ${monaSans.variable}`}>
+  <html lang="en" className={monaSans.variable} data-scroll-behavior="smooth">
+    <body className="antialiased">
       <SiteFrame>
         <ErrorState
           code="404"

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://fx.sh/schemas/fx.json",
+  "context": true,
+  "max_agent_steps": 80,
+  "max_tool_result_bytes": 65536
+}

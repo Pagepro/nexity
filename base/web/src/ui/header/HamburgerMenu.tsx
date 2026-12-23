@@ -232,7 +232,7 @@ const HamburgerMenu: FC<HamburgerMenuProps> = ({ menu, ctaSlot }) => {
   };
 
   return (
-    <div ref={wrapperRef} className="lg:hidden">
+    <div ref={wrapperRef} className="xl:hidden">
       <Toggle onClose={() => setExpanded({ pathname, sections: {} })} />
 
       <button

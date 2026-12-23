@@ -63,9 +63,8 @@ Reload the site and continue with [Next steps after init](#next-steps-after-init
 
 ### Option B: Deploy with Vercel
 
-Push the project to your own GitHub repository (Option A or C), then
-[Deploy to Vercel](#deploy-to-vercel). The deployed site shows the same Next steps
-screen until you add content.
+Use [Deploy to Vercel](#deploy-to-vercel) to create a Vercel project from Nexity.
+The deployed site shows the same Next steps screen until you add content.
 
 ### Option C: clone by hand
 
@@ -133,10 +132,10 @@ first real deploy.
 
 ### Deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity&root-directory=theme-meridian%2Fweb&project-name=nexity-meridian&repository-name=nexity-meridian&env=NEXT_PUBLIC_SANITY_PROJECT_ID%2CNEXT_PUBLIC_SANITY_DATASET%2CSANITY_API_READ_TOKEN%2CSANITY_REVALIDATE_SECRET&envDescription=Enter%20your%20Sanity%20project%20ID%20and%20dataset%2C%20a%20Viewer%20token%20for%20private%20reads%20and%20visual%20editing%2C%20and%20a%20secret%20for%20revalidation.&envLink=https%3A%2F%2Fgithub.com%2FPagepro%2Fnexity%2Ftree%2Fmain%2Ftheme-meridian%23deploy-to-vercel)
 
-The button opens Vercel's import screen. Pick your project's repository, set
-**Root Directory** to `web` and add these four variables before you deploy:
+The button creates a project from Nexity, sets **Root Directory** to
+`theme-meridian/web`, and asks for these four variables before the first deployment:
 
 | Variable | Value |
 |---|---|
@@ -144,6 +143,10 @@ The button opens Vercel's import screen. Pick your project's repository, set
 | `NEXT_PUBLIC_SANITY_DATASET` | Usually `production` |
 | `SANITY_API_READ_TOKEN` | A **Viewer** token (API → Tokens) |
 | `SANITY_REVALIDATE_SECRET` | `openssl rand -hex 32`; the same value goes into the blueprint |
+
+To deploy a project you already have in your own repository, import it at
+[vercel.com/new](https://vercel.com/new) with **Root Directory** `web` and the
+same four variables.
 
 `NEXT_PUBLIC_BASE_URL` is optional on Vercel: without it the site uses the
 production domain (`VERCEL_PROJECT_PRODUCTION_URL`) on production and the
@@ -223,6 +226,10 @@ VERCEL_AUTOMATION_BYPASS_SECRET=              # Vercel "Protection Bypass for Au
 RESEND_API_KEY=your-resend-key
 CONTACT_FORM_RECIPIENT_EMAIL=inbox@example.com
 CONTACT_FORM_FROM_EMAIL=noreply@example.com
+
+# Optional - Chat assistant (Vercel AI Gateway, see docs/guides/chat-assistant.md)
+AI_GATEWAY_API_KEY=your-ai-gateway-key        # Without it the chat bar is not rendered
+AI_CHAT_MODEL=google/gemini-2.5-flash         # Overrides the model picked in the Studio
 ```
 
 > **Note:** Only `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are required; `pnpm dev` and `pnpm build` won't start without them. A variable left empty (`KEY=`) counts as unset. The recommended ones are warnings, so a project fresh from `sanity init` or the Deploy button boots and tells you what is left. See `web/.env.example` for the full template.
@@ -270,6 +277,8 @@ When running `pnpm dev:web` the following will be available:
 > http://localhost:3333 (`pnpm dev:studio`). It reloads faster because it doesn't go
 > through the Next.js compiler. Production has only the embedded Studio at `/admin`;
 > the standalone Studio is a local tool and is never deployed.
+>
+> **Note:** Because `next.config.ts` sets `X-Frame-Options: SAMEORIGIN`, the Studio's Editor and Styleguide tabs work only in the embedded Studio at `/admin` and stay blank in the standalone Studio on `:3333`.
 
 Running on another port (e.g. `pnpm dev:web -- --port 6134`)? Set `NEXT_PUBLIC_BASE_URL`
 to that origin — the Studio's Editor and Preview tabs read it to find the site in dev.
@@ -309,7 +318,9 @@ Meridian demo dataset, `seed/meridian.tar.gz` (pages, posts, case studies, podca
 episodes, authors, testimonials, integrations, the listing pages, header,
 footer, Site settings and their images), with `sanity dataset import --replace`:
 demo documents with the same `_id` are overwritten, your own documents stay. It
-uses `SANITY_API_WRITE_TOKEN` or your `sanity login` session. See
+uses `SANITY_API_WRITE_TOKEN` or your `sanity login` session. The same run then
+imports the benchmark pages (`seed/benchmarks-content.ndjson`) and the 1,920
+example records of `seed/benchmarks.csv`. See
 [`seed/README.md`](seed/README.md). Or create them in the Studio at `/admin`:
 
 ### Required Documents
@@ -396,6 +407,10 @@ Pre-built schemas (defined in `studio/src/sanity/schemaTypes/`):
 - `case-study` - Case study detail document
 - `podcast-listing-page` - Podcast listing page (singleton)
 - `podcast-episode` - Podcast episode detail document
+- `benchmarks-listing-page` - Benchmarks page (singleton)
+- `industry` - Industry page under `/benchmarks`
+- `benchmark` - One benchmark record (industry, company size, region, quarter), loaded by `pnpm seed`, and from your own CSV with `pnpm benchmarks:import <file.csv> --write` in `web/` (without `--write` it only checks the file)
+- `benchmark-edition` - The quarter the site shows (singleton)
 - `author` - Author of posts, case studies and episodes
 - `testimonial` - Reusable testimonial
 - `integration` - Reusable integration entry

@@ -1,4 +1,5 @@
 import { flattenSharedSections } from "@/lib/schema-org/build-graph";
+import { benchmarkTableToMarkdown } from "@/ui/sections/BenchmarkTable/markdown";
 import { bentoGridToMarkdown } from "@/ui/sections/BentoGrid/markdown";
 import { blogListingToMarkdown } from "@/ui/sections/BlogListingSection/markdown";
 import { caseStudiesListingToMarkdown } from "@/ui/sections/CaseStudiesListingSection/markdown";
@@ -30,6 +31,7 @@ import type { MarkdownContext } from "./types";
 // A serializer mirrors what the component shows (docs/guides/markdown-for-agents.md).
 // A section type with no entry fails `pnpm typecheck`; `null` is an explicit "nothing".
 export const SECTION_MARKDOWN_SERIALIZERS = {
+  "benchmark-table": benchmarkTableToMarkdown,
   "bento-grid": bentoGridToMarkdown,
   "blog-listing": blogListingToMarkdown,
   "case-studies-listing": caseStudiesListingToMarkdown,

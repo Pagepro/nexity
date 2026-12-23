@@ -155,6 +155,8 @@ export interface RawSiteSchema {
       caseStudiesListingPage?: string | null;
       podcastListingPage?: string | null;
       podcastEpisode?: string | null;
+      benchmarksListingPage?: string | null;
+      industry?: string | null;
     } | null;
   } | null;
 }
@@ -205,6 +207,8 @@ export const normalizeSiteSchema = (raw: RawSiteSchema): SiteSchemaData => {
       "case-studies-listing-page": defaults?.caseStudiesListingPage ?? null,
       "podcast-listing-page": defaults?.podcastListingPage ?? null,
       "podcast-episode": defaults?.podcastEpisode ?? null,
+      "benchmarks-listing-page": defaults?.benchmarksListingPage ?? null,
+      industry: defaults?.industry ?? null,
     },
   };
 };
@@ -565,6 +569,7 @@ const faqContributor: SectionSchemaContributor = (
 
 // `null` is an explicit "nothing"; a section type with no entry fails `pnpm typecheck`.
 export const SECTION_SCHEMA_CONTRIBUTORS = {
+  "benchmark-table": null, // the figures are sample data, so no Dataset node is claimed
   "bento-grid": null,
   "blog-listing": null,
   "case-studies-listing": null,

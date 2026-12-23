@@ -40,7 +40,9 @@ export const SITE_STRUCTURED_DATA_FRAGMENT = `
       blogListingPage,
       caseStudiesListingPage,
       podcastListingPage,
-      podcastEpisode
+      podcastEpisode,
+      benchmarksListingPage,
+      industry
     }
   }
 `;

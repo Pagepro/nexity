@@ -9,6 +9,10 @@ to check it with, and what "good" looks like. Check the **deployed** site, not
 the config. Most of these bugs were in the gap between what the code says and
 what the server actually sends.
 
+For a repeatable first pass, ask `seo-audit` to compare the production site with a branch
+preview. Supply the intended public routes and any intentional exclusions. Keep the report
+for the post-launch check. Verify the items below that the crawl could not reach.
+
 ```bash
 # Set these once per shell. The examples below use them.
 export SITE=https://www.example.com          # the production origin, no trailing slash
@@ -33,6 +37,8 @@ The template ships with a placeholder brand. The rename
   `apple-icon.png`) and `web/public/` (`icon-192.png`, `icon-512.png` and any
   logo files) are the client's artwork. `web/src/app/manifest.ts` has the
   client's `name`, `short_name`, `theme_color` and `background_color`.
+  A logo is uploaded in Site settings: without one the header shows the starter's
+  own wordmark (`web/src/ui/header/default-logo.tsx`).
 - **Command:**
   ```bash
   curl -s  $SITE/manifest.webmanifest              # name / short_name / colors
@@ -51,7 +57,7 @@ The template ships with a placeholder brand. The rename
 ### 1.2 `llms.txt` and the Markdown pages have the project's content
 
 `web/src/app/llms.txt/route.ts` builds the file from the CMS: the site name and the
-Site settings SEO description, then every public page, post, case study and episode,
+Site settings SEO description, then every public page, post and case study,
 each linked to its Markdown twin (`/x.md`, see `docs/guides/markdown-for-agents.md`).
 Nothing in it is hand-written, so what can go wrong is the data.
 
@@ -184,7 +190,7 @@ ships the **same** description. Nothing warns you about it.
   one the metadata builders use (`studio/src/sanity/lib/seo-title.ts` and each
   route's `generateMetadata`): title = `metadata.seoTitle` → `metadata.title` →
   the document's own `title`; description = `metadata.description` → `excerpt`
-  (posts, case studies) → `summary` (podcast episodes).
+  (posts, case studies).
   ```groq
   *[defined(metadata.slug.current) && !(_id in path("drafts.**")) && metadata.noIndex != true]{
     _type, _id,
@@ -329,8 +335,8 @@ When several links match, the longest path wins, so at most one item lights up.
 The path matching is pure and tested in `utils/active-path.ts`.
 
 - **Check:** click through every top-level nav item on desktop and in the
-  hamburger menu. Then open a nested page, such as `/blog/<a-post>`,
-  `/podcast/<an-episode>` and `/case-studies/<one>`.
+  hamburger menu. Then open a nested page, such as `/blog/<a-post>`
+  and `/case-studies/<one>`.
 - **Command** (in the browser console on each page):
   ```js
   [...document.querySelectorAll("header [aria-current]")].map((link) => [link.textContent.trim(), link.getAttribute("aria-current")])

@@ -12,14 +12,17 @@ import { BaseLink } from "@/ui/components/Link/BaseLink";
 import AccordionColumn from "./AccordionColumn";
 import { FooterSocialProps } from "./types";
 
-const ICON_MAP: Record<string, React.FC<React.ComponentProps<"svg">>> = {
-  "pinterest.com": FaPinterestP,
-  "instagram.com": FaInstagram,
-  "linkedin.com": FaLinkedinIn,
-  "facebook.com": FaFacebookF,
-  "tiktok.com": FaTiktok,
-  "twitter.com": FaXTwitter,
-  "x.com": FaXTwitter,
+const ICON_MAP: Record<
+  string,
+  { Icon: React.FC<React.ComponentProps<"svg">>; name: string }
+> = {
+  "pinterest.com": { Icon: FaPinterestP, name: "Pinterest" },
+  "instagram.com": { Icon: FaInstagram, name: "Instagram" },
+  "linkedin.com": { Icon: FaLinkedinIn, name: "LinkedIn" },
+  "facebook.com": { Icon: FaFacebookF, name: "Facebook" },
+  "tiktok.com": { Icon: FaTiktok, name: "TikTok" },
+  "twitter.com": { Icon: FaXTwitter, name: "X" },
+  "x.com": { Icon: FaXTwitter, name: "X" },
 };
 
 const getIcon = (url: string) => {
@@ -38,18 +41,24 @@ const FooterSocial: React.FC<FooterSocialProps> = ({ social }) => {
       {social.map((item) => {
         if (item._type !== "link") return null;
 
-        const IconComponent = getIcon(item.external || "");
+        const socialNetwork = getIcon(item.external || "");
 
-        if (!IconComponent) return null;
+        if (!socialNetwork) return null;
+
+        const label = item.label?.trim() || socialNetwork.name;
 
         return (
           <BaseLink
             key={item.label || item.external}
             link={item}
+            aria-label={`Follow us on ${label}`}
             className="flex items-center gap-2 transition-colors hover:text-card-foreground"
           >
-            <IconComponent className="size-4 shrink-0 text-card-foreground" />
-            <span>{item.label}</span>
+            <socialNetwork.Icon
+              className="size-4 shrink-0 text-card-foreground"
+              aria-hidden
+            />
+            <span>{label}</span>
           </BaseLink>
         );
       })}

@@ -64,6 +64,7 @@ const INTEGRATION_PROJECTION = `
 const SECTION_BRANCHES_QUERY = `
 	_type == 'hero' => {
 		layout,
+		pretitle,
 		content[] {
 			${RICHTEXT_QUERY}
 		},
@@ -430,6 +431,14 @@ const SECTION_BRANCHES_QUERY = `
       buttonIcon,
       link { ${LINK_FRAGMENT} }
     }
+  },
+  _type == 'benchmark-table' => {
+    pretitle,
+    content[] {
+      ${RICHTEXT_QUERY}
+    },
+    industries[] { _key, _ref },
+    perPage
   },
   _type == 'blog-listing' => {
     "perPage": coalesce(postsPerPage, 6)

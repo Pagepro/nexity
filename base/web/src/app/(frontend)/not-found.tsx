@@ -8,6 +8,7 @@ import { SANITY_TAGS, pageTag } from "@/sanity/lib/tags";
 import type { NotFoundQueryResult } from "@/types/sanity.types";
 import { ErrorState } from "@/ui/error-state";
 import Sections from "@/ui/sections";
+import { hasPageHeadingSection } from "@/ui/sections/page-heading";
 
 import { NotFoundQuery } from "./query";
 
@@ -58,12 +59,17 @@ const NotFound = async () => {
     );
 
   const globals = await fetchGlobalSections(NOT_FOUND_SLUG);
+  const sections = [...globals.before, ...(page.sections ?? []), ...globals.after];
 
   return (
-    <Sections
-      sections={[...globals.before, ...(page.sections ?? []), ...globals.after]}
-      page={page}
-    />
+    <>
+      {!hasPageHeadingSection(sections) && (
+        <h1 className="sr-only">
+          {page.metadata?.title || page.title || "Page not found"}
+        </h1>
+      )}
+      <Sections sections={sections} page={page} />
+    </>
   );
 };
 

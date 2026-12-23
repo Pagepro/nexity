@@ -4,6 +4,7 @@ import { FC } from "react";
 import Image from "@/ui/components/image";
 import { hasLinkTarget } from "@/ui/components/Link/BaseLink/utils";
 
+import { DefaultLogo } from "./default-logo";
 import HamburgerMenu from "./HamburgerMenu";
 import HeaderCta from "./HeaderCta";
 import Navigation from "./Navigation";
@@ -37,14 +38,14 @@ const HeaderContent: FC<HeaderContentProps> = ({
               placeholder="empty"
             />
           ) : (
-            <span className="text-lg font-semibold">{title}</span>
+            <DefaultLogo className="h-5 w-auto md:h-6" />
           )}
         </Link>
 
         <Navigation menu={mainMenu} />
 
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <SearchAction searchLink={searchLink} />
 
             {hasLinkTarget(searchLink) && !!ctas?.length && (
@@ -56,7 +57,7 @@ const HeaderContent: FC<HeaderContentProps> = ({
             ))}
           </div>
 
-          <SearchAction searchLink={searchLink} className="lg:hidden" />
+          <SearchAction searchLink={searchLink} className="xl:hidden" />
           <HamburgerMenu
             menu={menu}
             ctaSlot={

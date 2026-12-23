@@ -159,6 +159,13 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
       "pretitle, content, plans[] (name, logo, price?, cta), groups[] (title?, rows → cells)",
     group: "Conversion",
   },
+  "benchmark-table": {
+    title: "Benchmark table",
+    description:
+      "Sortable, filterable table of the Benchmark records in the active quarter. Use it for data kept as records that changes every quarter; for a hand-written plan comparison pick the comparison table.",
+    accepts: "pretitle, content, industries, perPage  (data-driven rows)",
+    group: "Listings",
+  },
   "blog-listing": {
     title: "Blog listing",
     description:

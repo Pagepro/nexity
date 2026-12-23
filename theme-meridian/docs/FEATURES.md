@@ -7,7 +7,7 @@ for domain vocabulary see [`CONCEPTS.md`](../CONCEPTS.md).
 All counts are verified against the codebase (`studio/src/sanity/schemaTypes/` and
 `web/src/ui/`). When sections or content types are added, update this file.
 
-## 🧱 Page builder — 23 ready-made content blocks
+## 🧱 Page builder — 24 ready-made content blocks
 
 Editors compose any page by stacking and reordering blocks — no developer needed.
 Every block also has shared options: show/hide, color theme, top/bottom dividers, and an
@@ -38,11 +38,12 @@ Dark, the transparent header on top of it switches to light text automatically.
 | **Blog listing** | Auto-updating blog grid; editor just sets posts per page |
 | **Case studies listing** | Auto-updating case-study grid; editor just sets items per page |
 | **Podcast listing** | Auto-updating episode archive with topic filter and search; editor just sets episodes per page |
+| **Benchmark table** | Sortable table of the benchmark records in the active quarter, with industry, size and region filters; editor can limit it to chosen industries |
 | **Text block** | Simple rich text + CTA buttons, left-aligned or centred (e.g. a closing call to action) |
 | **Content section** | Long-form prose for legal pages and articles |
 | **Shared section** | Inserts a reusable block bundle (see below) |
 
-## 📝 Content types editors manage (16)
+## 📝 Content types editors manage (22)
 
 - **Pages** — any marketing page (home, about, pricing…) built from the blocks above
 - **Blog** — posts with category, cover image, author, excerpt; plus a configurable
@@ -53,6 +54,10 @@ Dark, the transparent header on top of it switches to light text automatically.
   summary, chapters, show notes, transcript and per-platform links; plus the podcast page
   (show name, promise, host, cover art, where to listen, pinned latest episode) with a
   searchable, topic-filtered archive
+- **Benchmarks** — one record per industry, company size, region and quarter, loaded from a
+  CSV. **Benchmark edition** holds the active quarter: publishing it moves the benchmarks
+  page, the industry pages, every benchmark table and every figure inside a text to that
+  quarter at once
 - **Reusable libraries** — authors (bylines), testimonials and integrations, written once, reused everywhere
 - **Gated resources** — thank-you copy and files (e-books, reports) that a gated Form unlocks after a
   submit; the page never carries them, though the files stay public to anyone with their link
@@ -72,6 +77,10 @@ Dark, the transparent header on top of it switches to light text automatically.
   `/docs/:path*` → an external docs site. Same ~2-minute, no-rebuild publishing as
   redirects; the Studio refuses paths the app owns (`/api`, `/admin`, `/_next`).
 - **404 page** — the "not found" page is a normal CMS page, fully editable
+- **Chat assistant** — name, welcome message, starter questions per page, the facts it
+  must state as written, and an on/off switch
+- **Unanswered questions** — what visitors asked the chat that the site does not cover,
+  kept as private drafts with a status (new, content in progress, covered)
 
 ## 👩‍💻 Editing experience
 
@@ -83,7 +92,7 @@ Dark, the transparent header on top of it switches to light text automatically.
   ever see published content
 - **Instant publishing** — publishing refreshes just the affected pages automatically;
   no rebuild, no developer involved
-- **Sections gallery / styleguide** — a visual catalog of all 23 blocks with sample
+- **Sections gallery / styleguide** — a visual catalog of all 24 blocks with sample
   content and a "used on N pages" badge, plus brand color/typography galleries
 - **SEO guardrails built into the editor** — character counters (60 for titles, 160
   for descriptions), live Google-result preview, protected slugs on fixed-URL pages
@@ -131,6 +140,17 @@ Dark, the transparent header on top of it switches to light text automatically.
 - **Google Tag Manager** — activates via a single configuration value, no code changes
 - **Blog & case-study listings** with search-as-you-type, category filter tabs, and
   pagination — all reflected in shareable, bookmarkable URLs
+- **Chat assistant** (optional, on once `AI_GATEWAY_API_KEY` is set) — a chat bar on every
+  page that answers from the published site: plans and prices from the Pricing block, case
+  studies, integrations, industry benchmarks, the FAQ, blog and podcast, and facts an editor
+  locks in the Studio.
+  Answers come with insight cards (the plan that fits a team with a year's cost under each
+  billing period, a customer result with before and after bars, how much of a visitor's
+  stack connects), suggested next questions, a demo request form that emails the team a
+  summary of the chat, and a log of the questions the site could not answer. A visitor can
+  select text on a page and ask about it, and get a summary of the conversation to forward
+  to their team. The header's search icon opens the same panel, where typing lists matching
+  pages, case studies, posts and episodes to jump to. See `docs/guides/chat-assistant.md`
 - **Lead forms** (Form block, contact or gated content) — validated, spam-protected (honeypot; on Vercel also a BotID bot check and a WAF rate-limit rule, see `docs/guides/before-release.md` → 8.5), delivered via email (Resend) once `RESEND_API_KEY`, `CONTACT_FORM_RECIPIENT_EMAIL` and `CONTACT_FORM_FROM_EMAIL` are set
 
 ## ⚡ Site infrastructure marketers benefit from

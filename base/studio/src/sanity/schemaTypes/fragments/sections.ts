@@ -6,9 +6,7 @@ export const INNER_SECTIONS = [
   { type: "feature-block" },
   { type: "feature-grid" },
   { type: "bento-grid" },
-  { type: "integrations-grid" },
   { type: "trust-badges" },
-  { type: "impact-calculator" },
   { type: "form" },
   { type: "logos-carousel" },
   { type: "split-sections" },
@@ -23,7 +21,6 @@ export const INNER_SECTIONS = [
   { type: "comparison-table" },
   { type: "blog-listing" },
   { type: "case-studies-listing" },
-  { type: "podcast-listing" },
 ];
 
 export const SECTIONS = [...INNER_SECTIONS, { type: "shared-section-ref" }];
@@ -50,9 +47,7 @@ export default defineField({
             "feature-block",
             "feature-grid",
             "bento-grid",
-            "integrations-grid",
             "trust-badges",
-            "impact-calculator",
             "form",
             "logos-carousel",
             "split-sections",
@@ -69,7 +64,7 @@ export default defineField({
         },
         {
           name: "lists",
-          of: ["blog-listing", "case-studies-listing", "podcast-listing"],
+          of: ["blog-listing", "case-studies-listing"],
         },
         {
           name: "shared",
