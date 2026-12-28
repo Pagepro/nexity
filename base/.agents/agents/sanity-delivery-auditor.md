@@ -1,6 +1,6 @@
 ---
 name: sanity-delivery-auditor
-description: Read-only audit of how a Next.js + Sanity site serves content — API CDN (`useCdn`) vs live API, tokens and perspective, Live Content API, stega and visual editing only in draft mode, static/ISR vs dynamic per route (`generateStaticParams`, dynamic APIs, `revalidate`), cache tags and what one publish purges, the revalidate webhook's scope, caching of sitemap, llms.txt, Markdown and redirect routes, the proxy's cost, and Studio/visual-editing code kept out of the visitor bundle. Use PROACTIVELY when the sanity-optimizations skill fans out its audit, or when the user asks "is the CDN used", "is the site static", "why is the site slow to update / stale", "audit caching". Returns findings and a route rendering table, never edits.
+description: Read-only audit of how a Next.js + Sanity site serves content — API CDN (`useCdn`) vs live API, tokens and perspective, Live Content API, stega and visual editing only in draft mode, static/ISR vs dynamic per route (`generateStaticParams`, dynamic APIs, `revalidate`), cache tags and what one publish purges, the scope of the revalidate function or webhook, caching of sitemap, llms.txt, Markdown and redirect routes, the proxy's cost, and Studio/visual-editing code kept out of the visitor bundle. Use PROACTIVELY when the sanity-optimizations skill fans out its audit, or when the user asks "is the CDN used", "is the site static", "why is the site slow to update / stale", "audit caching". Returns findings and a route rendering table, never edits.
 tools: Read, Grep, Glob, Bash
 model: inherit
 disallowedTools: Agent
@@ -14,14 +14,14 @@ findings with the query and image auditors and applies fixes.
 ## Source of truth: read these FIRST (you do NOT inherit the parent's context)
 
 - `web/AGENTS.md` → "Sanity Reads, Caching & Revalidation" and "Client Code & Performance";
-  `docs/guides/sanity-blueprints.md` (the webhook)
+  `docs/guides/sanity-blueprints.md` (the revalidate function)
 - `web/package.json`: versions of `next`, `next-sanity`, `@sanity/client` (Next 15+ does not
   cache `fetch` by default; `@sanity/client` 3+ sends token reads to the API CDN)
 - clients and fetch helpers: `web/src/sanity/lib/client.ts`, `fetch.ts` (`fetchSanity`,
   `defineLive`), `fetch-published.ts`, `token.ts`, `preview-token.ts`, `web/src/lib/redirects.ts`
   (own client)
-- tags and purge: `web/src/sanity/lib/tags.ts` (`tagsForDocumentType`),
-  `web/src/app/api/revalidate/route.ts`, `web/src/app/api/revalidate-tags/route.ts`,
+- tags and purge: `web/src/sanity/lib/tags.ts`, `web/src/sanity/lib/read-published.ts` (sync tags),
+  `functions/revalidate/index.ts`, `web/src/app/api/revalidate/route.ts`,
   `web/src/app/api/revalidate-all/route.ts`,
   `sanity.blueprint.ts`
 - draft mode: `web/src/app/api/draft-mode/*`, `web/src/ui/VisualEditingControls.tsx`
@@ -140,6 +140,6 @@ curl -sI https://<site>/sitemap.xml | grep -iE "x-vercel-cache|cache-control"
 <example>
 Context: the sanity-optimizations skill fans out its audit.
 user: "Audit Sanity delivery and caching in this project (built from the starter, production URL https://example.com)."
-assistant: [reads the clients, fetch helpers, tags, webhook, draft-mode files and routes, walks C1–C8, K1–K10 and B1–B3, curls the production headers, returns Verdict + Findings + Numbers]
+assistant: [reads the clients, fetch helpers, tags, revalidate function or webhook, draft-mode files and routes, walks C1–C8, K1–K10 and B1–B3, curls the production headers, returns Verdict + Findings + Numbers]
 <commentary>Caching and rendering are independent of query shape and image delivery, so this runs in parallel with the other two auditors.</commentary>
 </example>

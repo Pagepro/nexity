@@ -6,7 +6,6 @@ import { draftMode } from "next/headers";
 
 import { client, previewClient } from "@/sanity/lib/client";
 import { readPublished } from "@/sanity/lib/read-published";
-import { requestTagFor } from "@/sanity/lib/tags";
 import { token } from "@/sanity/lib/token";
 
 // Editor-only: the Live Content API bills against api.sanity.io and opens a browser
@@ -42,7 +41,7 @@ export async function fetchSanity<T = unknown>({
       stega: true,
       token,
       useCdn: false,
-      tag: requestTagFor(tags),
+      tag: tags?.[0],
     });
   }
 

@@ -15,7 +15,7 @@ import type {
   IndustryBenchmarkRecordsQueryResult,
 } from "@/types/sanity.types";
 
-// A missed webhook must not leave old figures up for the 30 days other content gets.
+// A missed purge must not leave old figures up for the 30 days other content gets.
 const BENCHMARKS_REVALIDATE = 3600 * 24;
 
 const BENCHMARK_READ = {

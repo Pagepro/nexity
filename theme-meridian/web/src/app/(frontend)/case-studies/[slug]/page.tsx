@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { buildRevisionMeta } from "@/lib/document-revision";
 import { IS_INDEXABLE } from "@/lib/env";
 import { markdownPathFor } from "@/lib/markdown/negotiation";
 import { toOgImage } from "@/lib/og-image";
@@ -17,7 +18,7 @@ import {
 } from "@/sanity/lib/queries/case-studies";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
 import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
-import { SANITY_TAGS, caseStudyTag } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { CaseStudyDetailQueryResult } from "@/types/sanity.types";
 import { AuthorByline } from "@/ui/components/author-byline";
 import { CopyMarkdownButton } from "@/ui/components/copy-markdown-button";
@@ -48,7 +49,7 @@ const getCaseStudy = cache(async (slug: string) =>
   fetchSanity<CaseStudyDetailQueryResult>({
     query: CaseStudyDetailQuery,
     params: { slug: `case-studies/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS["case-study"], caseStudyTag(slug)],
+    tags: [SANITY_TAGS["case-study"]],
   }),
 );
 
@@ -192,6 +193,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
       images: toOgImage(ogImage),
     },
     ...buildRobotsAndAlternates(caseStudy.metadata, url, { isIndexable: IS_INDEXABLE }),
+    ...buildRevisionMeta(caseStudy),
   };
 };
 

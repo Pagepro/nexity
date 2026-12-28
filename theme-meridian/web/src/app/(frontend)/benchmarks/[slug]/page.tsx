@@ -14,6 +14,7 @@ import {
   formatStakeholders,
   lossReasonLabel,
 } from "@/lib/benchmarks/format";
+import { buildRevisionMeta } from "@/lib/document-revision";
 import { IS_INDEXABLE } from "@/lib/env";
 import { markdownPathFor } from "@/lib/markdown/negotiation";
 import { toOgImage } from "@/lib/og-image";
@@ -31,7 +32,7 @@ import {
 } from "@/sanity/lib/queries/benchmarks";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
 import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
-import { industryTag, SANITY_TAGS } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { IndustryDetailQueryResult } from "@/types/sanity.types";
 import { IndustryTrends } from "@/ui/benchmarks/industry-trends/client-lazy";
 import { TrendBadge } from "@/ui/benchmarks/trend-badge";
@@ -52,7 +53,7 @@ const getIndustry = cache(async (slug: string) =>
   fetchSanity<IndustryDetailQueryResult>({
     query: IndustryDetailQuery,
     params: { documentSlug: slug },
-    tags: [SANITY_TAGS.industry, industryTag(slug)],
+    tags: [SANITY_TAGS.industry],
   }),
 );
 
@@ -249,6 +250,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
       images: toOgImage(industry.metadata?.image),
     },
     ...buildRobotsAndAlternates(industry.metadata, url, { isIndexable: IS_INDEXABLE }),
+    ...buildRevisionMeta(industry),
   };
 };
 

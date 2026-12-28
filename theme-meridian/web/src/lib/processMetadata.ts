@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MetadataFragment } from "@/types/fragments";
 import { SiteQueryResult } from "@/types/sanity.types";
 
+import { buildRevisionMeta } from "./document-revision";
 import { BASE_URL, IS_INDEXABLE } from "./env";
 import { toOgImage } from "./og-image";
 import resolveUrl from "./resolveUrl";
@@ -11,6 +12,7 @@ import { buildSeoDescription, buildSeoTitle, resolveSiteTitle } from "./seo-titl
 
 export default async function processMetadata(
   page: {
+    _rev?: string | null;
     title?: string | null;
     metadata?: MetadataFragment | null;
   },
@@ -42,5 +44,6 @@ export default async function processMetadata(
         `${BASE_URL}/api/og?title=${encodeURIComponent(ogTitle)}`,
     },
     ...buildRobotsAndAlternates(page?.metadata, url, { isIndexable: IS_INDEXABLE }),
+    ...buildRevisionMeta(page),
   };
 }

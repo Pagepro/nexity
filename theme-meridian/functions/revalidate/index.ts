@@ -17,20 +17,16 @@ const postTags = async (syncTags: string[]) => {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
 };
 
-// Sanity documents no retry for this function type, and a lost call leaves pages stale.
 const postWithRetry = async (syncTags: string[]) => {
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+  for (let attempt = 1; ; attempt++) {
     try {
-      await postTags(syncTags);
-
-      return;
+      return await postTags(syncTags);
     } catch (error) {
       console.error(
-        `[revalidate-tags] attempt ${attempt}/${ATTEMPTS}: ${(error as Error).message} (${syncTags.join(", ")})`,
+        `[revalidate] attempt ${attempt}/${ATTEMPTS}: ${String(error)} (${syncTags.join(", ")})`,
       );
-      if (attempt < ATTEMPTS) {
-        await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
-      }
+      if (attempt === ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
     }
   }
 };
@@ -38,9 +34,11 @@ const postWithRetry = async (syncTags: string[]) => {
 export const handler = syncTagInvalidateEventHandler(async ({ event, done }) => {
   const { syncTags } = event.data;
 
-  await postWithRetry(syncTags);
-
-  // Always, even after a failed purge: Sanity holds live events back until it is called.
-  const response = await done(syncTags);
-  if (!response.ok) console.error(`[revalidate-tags] done: HTTP ${response.status}`);
+  try {
+    await postWithRetry(syncTags);
+  } finally {
+    // Also after a failed purge: Sanity holds live events back until it is called.
+    const response = await done(syncTags);
+    if (!response.ok) console.error(`[revalidate] done: HTTP ${response.status}`);
+  }
 });

@@ -13,7 +13,7 @@ import {
   buildCaseStudiesPageQuery,
 } from "@/sanity/lib/queries/case-studies";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
-import { SANITY_TAGS, caseStudyTag, pageTag, postTag } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type {
   BlogListingPageQueryResult,
   BlogPostsPageQueryResult,
@@ -83,7 +83,7 @@ const loadPage = async (slug: string): Promise<MarkdownResult | null> => {
   const page = await fetchPublished<PageQueryResult>({
     query: PageQuery,
     params: { slug },
-    tags: [SANITY_TAGS.page, pageTag(slug)],
+    tags: [SANITY_TAGS.page],
   });
   if (!page) return null;
 
@@ -109,7 +109,7 @@ const loadPost = async (slug: string): Promise<MarkdownResult | null> => {
   const post = await fetchPublished<PostDetailQueryResult>({
     query: PostDetailQuery,
     params: { slug: `blog/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS.post, postTag(slug)],
+    tags: [SANITY_TAGS.post],
   });
   if (!post) return null;
 
@@ -139,7 +139,7 @@ const loadCaseStudy = async (slug: string): Promise<MarkdownResult | null> => {
   const caseStudy = await fetchPublished<CaseStudyDetailQueryResult>({
     query: CaseStudyDetailQuery,
     params: { slug: `case-studies/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS["case-study"], caseStudyTag(slug)],
+    tags: [SANITY_TAGS["case-study"]],
   });
   if (!caseStudy) return null;
 

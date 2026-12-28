@@ -17,4 +17,9 @@ export default createSanityConfig({
 
     return prev;
   },
+  // Not in dev: a publish never purges the local cache.
+  sitePath:
+    process.env.NODE_ENV === "production"
+      ? (document) => resolveUrl(document, { base: false }) || undefined
+      : undefined,
 });

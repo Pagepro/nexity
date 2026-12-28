@@ -48,6 +48,7 @@
     "./config": "./src/sanity/config.ts",
     "./structure": "./src/sanity/structure.tsx",
     "./presentation": "./src/sanity/presentation.ts",
-    "./seo-title": "./src/sanity/lib/seo-title.ts"
+    "./seo-title": "./src/sanity/lib/seo-title.ts",
+    "./site-status": "./src/sanity/lib/site-status.ts"
   }
 }

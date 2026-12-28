@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { buildRevisionMeta } from "@/lib/document-revision";
 import { IS_INDEXABLE } from "@/lib/env";
 import { markdownPathFor } from "@/lib/markdown/negotiation";
 import { toOgImage } from "@/lib/og-image";
@@ -15,7 +16,7 @@ import { fetchSanity } from "@/sanity/lib/fetch";
 import { PostDetailQuery, PostSlugsQuery } from "@/sanity/lib/queries/blog";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
 import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
-import { SANITY_TAGS, postTag } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { PostDetailQueryResult } from "@/types/sanity.types";
 import { AuthorByline } from "@/ui/components/author-byline";
 import { CopyMarkdownButton } from "@/ui/components/copy-markdown-button";
@@ -45,7 +46,7 @@ const getPost = cache(async (slug: string) =>
   fetchSanity<PostDetailQueryResult>({
     query: PostDetailQuery,
     params: { slug: `blog/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS.post, postTag(slug)],
+    tags: [SANITY_TAGS.post],
   }),
 );
 
@@ -194,6 +195,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
       images: toOgImage(ogImage),
     },
     ...buildRobotsAndAlternates(post.metadata, url, { isIndexable: IS_INDEXABLE }),
+    ...buildRevisionMeta(post),
   };
 };
 

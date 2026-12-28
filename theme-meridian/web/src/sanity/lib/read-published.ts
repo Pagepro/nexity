@@ -1,6 +1,6 @@
 import { type QueryOptions, type QueryParams, type SanityClient } from "next-sanity";
 
-import { GLOBAL_TAG, requestTagFor, syncCacheTag } from "@/sanity/lib/tags";
+import { GLOBAL_TAG, syncCacheTag } from "@/sanity/lib/tags";
 
 const PUBLISHED_REVALIDATE = 3600 * 24 * 30;
 
@@ -15,6 +15,7 @@ const CDN_READ = {
 export interface PublishedRead {
   query: string;
   params?: Partial<QueryParams>;
+  /** Cache tags; the first also names the read in Sanity's request log. */
   tags?: string[];
   next?: QueryOptions["next"];
 }
@@ -26,7 +27,7 @@ export const readPublished = async <T>(
   client: SanityClient,
   { query, params = {}, tags = [], next }: PublishedRead,
 ): Promise<T> => {
-  const tag = requestTagFor(tags);
+  const [tag] = tags;
 
   const { syncTags = [] } = await client.fetch(query, params, {
     ...CDN_READ,

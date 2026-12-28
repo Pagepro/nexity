@@ -9,7 +9,7 @@ export const RECOMMENDED_ENV = [
   {
     name: "SANITY_REVALIDATE_SECRET",
     purpose:
-      "Signs the revalidate webhook. Without it a published change waits up to 30 days for the cache.",
+      "Protects the route the revalidate function calls. Without it a published change waits up to 30 days for the cache.",
   },
 ] as const;
 

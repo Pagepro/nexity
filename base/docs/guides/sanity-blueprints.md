@@ -1,6 +1,6 @@
-# Sanity Blueprints: CORS, the revalidate webhook and function as code
+# Sanity Blueprints: CORS and the revalidate function as code
 
-The project's CORS origins, the revalidate webhook and the `revalidate-tags` function are declared in
+The project's CORS origins and the `revalidate` function are declared in
 [`sanity.blueprint.ts`](../../sanity.blueprint.ts) and applied with the
 Sanity CLI, instead of being clicked together in sanity.io/manage. `plan` shows
 the diff against the live project, `deploy` applies it.
@@ -16,12 +16,20 @@ creates a new one.
 |---|---|---|
 | CORS `SANITY_BLUEPRINT_SITE_URL` | once the domain is known | With credentials, the embedded Studio lives at `$SITE/admin` |
 | CORS for each `SANITY_BLUEPRINT_EXTRA_ORIGINS` entry | optional | The `www` variant, a preview wildcard, another local port (`http://localhost:3001`). One entry per port, because the Blueprints API rejects `http://localhost:*` (subdomain wildcards are accepted) |
-| Webhook `revalidate` → `$SITE/api/revalidate` | once the domain is known | Create/update/delete; filter excludes only `sanity.*` and `system.*` types (assets, releases, Presentation's preview secrets), so new document types need no change; `contentOnly` (`delta::changedOnly`) lets a body-only edit purge one route; signed with `SANITY_REVALIDATE_SECRET` |
-| Function `revalidate-tags` → `$SITE/api/revalidate-tags` | once the domain is known | Sync Tag Invalidate Function ([`functions/revalidate-tags`](../../functions/revalidate-tags/index.ts)): runs once a publish is ready to read and sends its sync tags, with `SANITY_REVALIDATE_SECRET` as a Bearer token; retries twice |
+| Function `revalidate` → `$SITE/api/revalidate` | once the domain is known | Sync Tag Invalidate Function ([`functions/revalidate`](../../functions/revalidate/index.ts)): sends the sync tags of a publish, with `SANITY_REVALIDATE_SECRET` as a Bearer token |
 
-**The function and the webhook do the same job.** The function purges only the reads that
-depend on the published document, referenced documents included; the webhook works from
-`_type` and slug. Both run, so a failure of one leaves no stale page.
+**It runs when Sanity's CDN has the change, not at the publish.** That took from half a second
+to about a minute in tests, and about two minutes right after an import of 150 documents. A
+webhook or a document function runs earlier, and a page rebuilt then can store the old content.
+
+**A failed call is repeated.** The function tries three times; when all fail, Sanity ran it
+again after about a minute in tests (not documented). `/api/revalidate-all` refreshes
+everything by hand.
+
+**Editors see the result in the Studio.** On a document with its own page, a badge beside
+Publish reads "Updating the site…", then "On the site", or "Not on the site yet" after five
+minutes. It opens the public page and compares its `sanity-rev` meta tag with the published
+revision, so it needs the embedded Studio (`/admin`) on the live site.
 
 **One function of this type per dataset.** A second stack on the same dataset fails to
 deploy it (`a sync tag invalidation subscription already exists`), so two sites on one
@@ -65,10 +73,10 @@ inline.
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | yes | Project and dataset the webhook watches |
-| `SANITY_BLUEPRINT_SITE_URL` | no | **Your site's URL**: `https://example.com` or `https://<project>.vercel.app`, with the protocol, no trailing slash. Empty → no site CORS, no webhook, no function (fine until the domain is known) |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | yes | Project and dataset the function watches |
+| `SANITY_BLUEPRINT_SITE_URL` | no | **Your site's URL**: `https://example.com` or `https://<project>.vercel.app`, with the protocol, no trailing slash. Empty → no site CORS, no function (fine until the domain is known) |
 | `SANITY_BLUEPRINT_EXTRA_ORIGINS` | no | Comma-separated extra origins, each with the protocol, or empty. Another local port goes here (`http://localhost:3001`), and `http://localhost:3000` or `:3333` when the project lacks it |
-| `SANITY_REVALIDATE_SECRET` | with the site URL | Must equal the value on the **production** deploy (Vercel), or `/api/revalidate` and `/api/revalidate-tags` answer 401 |
+| `SANITY_REVALIDATE_SECRET` | with the site URL | Must equal the value on the **production** deploy (Vercel), or `/api/revalidate` answers 401 |
 
 > **`[blueprint] "…" is not an origin (protocol://host[:port], no path or trailing slash)`**
 > stops `init`, `plan` and `deploy` when one of the two holds a bare host
@@ -96,7 +104,7 @@ A project allows 3 stacks.
 pnpm blueprints:plan     # read-only diff against the live stack
 pnpm blueprints:deploy   # apply (it shows no preview of its own, so plan first)
 pnpm blueprints:info     # what is live on the stack
-pnpm exec sanity functions logs revalidate-tags   # failed calls to the site
+pnpm exec sanity functions logs revalidate   # failed calls to the site
 ```
 
 With production values:
@@ -118,7 +126,7 @@ by hand in sanity.io/manage.
 - **CORS: delete the hand-made duplicates before the first deploy.** An origin
   that already exists fails the deploy with `409 Duplicate origin already
   exists for this project`, and the whole deploy rolls back (resources created
-  earlier in the same run, such as the webhook, are destroyed again). The
+  earlier in the same run, such as the function, are destroyed again). The
   deploy stops at the first conflict, so compare the full list:
   ```bash
   pnpm blueprints:plan                                   # origins the blueprint creates
@@ -129,9 +137,11 @@ by hand in sanity.io/manage.
   Between the delete and the deploy that origin has no CORS entry, so do both in
   one go. Hand-made origins the blueprint doesn't declare (an old preview URL,
   another localhost port) stay untouched; remove the stale ones by hand.
-- **Webhook: delete the hand-made one after the deploy** in sanity.io/manage →
-  API → Webhooks. Webhooks don't conflict, so both would fire and every publish
-  would revalidate twice.
+- **Webhook: delete a hand-made one** in sanity.io/manage → API → Webhooks.
+  `/api/revalidate` no longer accepts it.
+- **A stack that still has the `revalidate` webhook** (an older blueprint): deploy the site
+  first, then `pnpm blueprints:deploy`, which removes the webhook and adds the function.
+  Publishes between the two are not purged: finish with `POST /api/revalidate-all`.
 
 `lifecycle.ownershipAction: { type: "attach", id }` can adopt an existing
 resource, but `@sanity/blueprints` marks it experimental and hidden, so the
@@ -141,11 +151,8 @@ starter doesn't use it.
 
 - **Never delete a resource the stack owns by hand** (sanity.io/manage,
   `sanity cors delete`). The stack still lists it, so the next
-  `blueprints destroy` fails with `HTTP 404 Hook not found` (or the CORS
-  equivalent) and rolls back. Remove it from the blueprint and deploy instead.
+  `blueprints destroy` fails with an `HTTP 404` and rolls back. Remove it from the blueprint and deploy instead.
 
-- Webhooks via Blueprints are marked **beta** in `@sanity/blueprints` and may
-  change. Check the changelog on each bump of the package.
 - Deploying from CI (the official `sanity-io/blueprints-actions`) needs the env
   above as GitHub variables and secrets, plus a deploy token from
   `sanity blueprints mint-deploy-token`. Not set up yet.

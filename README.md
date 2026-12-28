@@ -104,7 +104,7 @@ Both starters share the features below. Meridian adds its own look, seed content
 - **SEO**: per-page title, description, share image, noindex/nofollow, canonical and hreflang; generated share images; XML sitemap; `robots.txt` with a single `IS_INDEXABLE` launch switch; schema.org JSON-LD; pre-launch GROQ checks for missing or out-of-range titles and descriptions (`docs/guides/before-release.md`).
 - **Content for AI agents**: `llms.txt`, and every page as Markdown (add `.md` to any URL). *Meridian only*: a "Copy as Markdown" button on posts, case studies and episodes.
 - **Site basics**: GDPR cookie consent (c15t), Google Tag Manager by env var, a contact form sent through Resend, image optimization through the Sanity CDN, a PWA manifest.
-- **Infrastructure as code**: `sanity.blueprint.ts` sets up CORS origins and the revalidation webhook from env vars.
+- **Infrastructure as code**: `sanity.blueprint.ts` sets up CORS origins and the revalidation function from env vars.
 - **Tooling**: TypeScript, Sanity TypeGen, Zod-validated env vars, Oxlint and Oxfmt.
 - **Agent layer**: `AGENTS.md` (how to build), `DESIGN.md` (how it looks) and `BRAND.md` (what it says) give any coding agent the project's rules, plus skills and read-only agents in `.agents/`. See [Agent layer](#agent-layer).
 

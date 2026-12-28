@@ -17,6 +17,7 @@ import {
   SINGLETONS,
 } from "./singletons";
 import { structure } from "./structure";
+import { type SitePathResolver, createSiteStatusBadge } from "./ui/site-status-badge";
 import { StyleguideTool } from "./ui/StyleguideTool";
 import "./schemaTypes/objects/richText/editor.css";
 
@@ -26,6 +27,8 @@ interface SanityConfigOptions {
   apiVersion: string;
   basePath: string;
   productionUrl?: DocumentPluginOptions["productionUrl"];
+  /** Path of the document's page. Only for a Studio on the site's own origin. */
+  sitePath?: SitePathResolver;
 }
 
 export const createSanityConfig = ({
@@ -34,6 +37,7 @@ export const createSanityConfig = ({
   apiVersion,
   basePath,
   productionUrl,
+  sitePath,
 }: SanityConfigOptions) =>
   defineConfig({
     title: "Meridian",
@@ -88,6 +92,7 @@ export const createSanityConfig = ({
     document: {
       productionUrl,
       singletons: SINGLETONS,
+      badges: sitePath ? [createSiteStatusBadge(sitePath)] : [],
       // Native singletons only drop `duplicate`; a deleted or unpublished singleton breaks the production build.
       actions: (prev, context) => {
         if (context.singleton) {

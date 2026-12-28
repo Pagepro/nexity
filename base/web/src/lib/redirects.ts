@@ -77,7 +77,7 @@ export const resolveRedirectDestination = (
   }
 };
 
-// Zero in local dev: the Sanity webhook cannot reach `localhost`, so nothing would purge it.
+// Zero in local dev: the Sanity Function cannot reach `localhost`, so nothing would purge it.
 const revalidate = process.env.NODE_ENV === "production" ? REDIRECT_TTL_SECONDS : 0;
 
 export const fetchRedirectEntries = async (): Promise<RedirectEntry[]> => {

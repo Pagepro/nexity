@@ -15,7 +15,7 @@ test("a published read uses the API CDN with noStale and carries the sync tags",
       options.filterResponse === false ? { result: [], syncTags: ["s1:abc"] } : [],
   );
 
-  await fetchPublished({ query: "*[]", tags: ["page", "page:/"] });
+  await fetchPublished({ query: "*[]", tags: ["page"] });
 
   const [lookup, read] = fetch.mock.calls.map(
     ({ arguments: [, , options] }) =>
@@ -32,5 +32,5 @@ test("a published read uses the API CDN with noStale and carries the sync tags",
     assert.equal(options.cache, undefined);
   }
   assert.equal(lookup.next, undefined);
-  assert.deepEqual(read.next?.tags, ["sanity", "page", "page:/", "sanity:s1:abc"]);
+  assert.deepEqual(read.next?.tags, ["sanity", "page", "sanity:s1:abc"]);
 });
