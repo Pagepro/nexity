@@ -24,6 +24,23 @@ export default {
     return [SITEMAP_REDIRECT];
   },
 
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
+
   async rewrites() {
     return [SANITY_CDN_REWRITE, SITEMAP_REWRITE];
   },
@@ -54,5 +71,7 @@ export default {
     inlineCss: true,
     globalNotFound: true,
     turbopackFileSystemCacheForDev: true,
+    // Otherwise `next dev` writes upgrade instructions for coding agents into AGENTS.md.
+    agentUpgrade: false,
   },
 } satisfies NextConfig;

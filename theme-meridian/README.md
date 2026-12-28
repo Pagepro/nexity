@@ -277,6 +277,8 @@ When running `pnpm dev:web` the following will be available:
 > http://localhost:3333 (`pnpm dev:studio`). It reloads faster because it doesn't go
 > through the Next.js compiler. Production has only the embedded Studio at `/admin`;
 > the standalone Studio is a local tool and is never deployed.
+>
+> **Note:** Because `next.config.ts` sets `X-Frame-Options: SAMEORIGIN`, the Studio's Editor and Styleguide tabs work only in the embedded Studio at `/admin` and stay blank in the standalone Studio on `:3333`.
 
 Running on another port (e.g. `pnpm dev:web -- --port 6134`)? Set `NEXT_PUBLIC_BASE_URL`
 to that origin — the Studio's Editor and Preview tabs read it to find the site in dev.
