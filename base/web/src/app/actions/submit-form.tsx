@@ -52,7 +52,8 @@ const sendLeadEmail = async (lead: Lead, subject: string): Promise<boolean> => {
   }
 
   try {
-    await new Resend(apiKey).emails.send({
+    // Resend reports a refused message in `error`; it does not throw.
+    const { error } = await new Resend(apiKey).emails.send({
       from: fromEmail,
       to: recipientEmail,
       replyTo: lead.email,
@@ -67,6 +68,12 @@ const sendLeadEmail = async (lead: Lead, subject: string): Promise<boolean> => {
         .filter(Boolean)
         .join("\n"),
     });
+
+    if (error) {
+      console.error("Resend refused the email:", error);
+      return false;
+    }
+
     return true;
   } catch (error) {
     console.error("Resend email error:", error);
