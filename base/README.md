@@ -70,7 +70,7 @@ The deployed site shows the same Next steps screen until you add content.
 ### Option C: clone by hand
 
 1. Install dependencies (below).
-2. Create a Sanity project and the tokens, then fill `web/.env` and `studio/.env` (below).
+2. Create a Sanity project and the tokens, make the dataset private, then fill `web/.env` and `studio/.env` (below).
 3. Create Site settings, the `/` page, the header and the footer in the Studio ([First Steps](#first-steps)).
 4. Continue with [Next steps after init](#next-steps-after-init).
 
@@ -82,7 +82,8 @@ first real deploy.
 1. **Rename the template** (optional, cosmetic): the `@nexity` package scope
    and the `Nexity` display name. [`docs/agents/template-setup.md`](docs/agents/template-setup.md)
    lists every file.
-2. **Set the remaining env vars** that `sanity init` can't create:
+2. **Make the dataset private** if `sanity init` created it as public
+   ([Dataset visibility](#dataset-visibility)), and **set the remaining env vars** that `sanity init` can't create:
    `SANITY_REVALIDATE_SECRET` (`openssl rand -hex 32`). `pnpm --filter @nexity/web envs:validate`
    and the Next steps screen list what is still missing.
 3. **Link the Sanity blueprint** (CORS + revalidate function). First check the
@@ -189,12 +190,30 @@ Create them in [sanity.io/manage](https://www.sanity.io/manage) → your project
 
 | Token | Permission | Variable | Needed for |
 |---|---|---|---|
-| Read token | **Viewer** | `SANITY_API_READ_TOKEN` | Recommended. Draft mode, the visual editor with its live updates, and reading a private dataset. Without it the site still runs on a public dataset, with draft mode off |
+| Read token | **Viewer** | `SANITY_API_READ_TOKEN` | Every read of a private dataset (the default, see [Dataset visibility](#dataset-visibility)), draft mode and the visual editor with its live updates. Without it only a public dataset works, with draft mode off |
 
 `sanity init` (Option A) creates the read token for you. The starter needs no
 write token: if you created one, revoke it.
 
 Generate the revalidate secret yourself: `openssl rand -hex 32`.
+
+#### Dataset visibility
+
+Keep the dataset **private**. The site reads it on the server with
+`SANITY_API_READ_TOKEN`, so nobody else needs to query it. Check it once per dataset
+and switch it if it is public:
+
+```bash
+pnpm --filter @nexity/studio exec sanity dataset visibility get production
+pnpm --filter @nexity/studio exec sanity dataset visibility set production private
+```
+
+- A private dataset needs Sanity's Growth plan or higher. On the Free plan the dataset
+  stays public and the site works the same.
+- Without the token a private dataset answers with empty results, not an error, so the
+  site shows the Next steps screen. Set the token in every environment: local, Preview
+  and Production.
+- Images and files stay public: anyone who has an asset URL can open it.
 
 #### `web/.env` (or `web/.env.local`)
 
@@ -205,8 +224,8 @@ Create a `.env` file in the `web/` directory (`cp web/.env.example web/.env`) an
 NEXT_PUBLIC_SANITY_PROJECT_ID=your-project-id
 NEXT_PUBLIC_SANITY_DATASET=production
 
-# Recommended: the site runs without them, `envs:validate` and the Next steps screen warn
-SANITY_API_READ_TOKEN=your-read-token          # Viewer token: draft mode, visual editor + live updates, private datasets
+# Recommended: the site boots without them, `envs:validate` and the Next steps screen warn
+SANITY_API_READ_TOKEN=your-read-token          # Viewer token: reads the private dataset, draft mode, visual editor + live updates
 SANITY_REVALIDATE_SECRET=your-secret          # Shared with the revalidate function: `openssl rand -hex 32`; same value on Vercel
 
 # Optional
@@ -225,7 +244,7 @@ CONTACT_FORM_RECIPIENT_EMAIL=inbox@example.com
 CONTACT_FORM_FROM_EMAIL=noreply@example.com
 ```
 
-> **Note:** Only `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are required; `pnpm dev` and `pnpm build` won't start without them. A variable left empty (`KEY=`) counts as unset. The recommended ones are warnings, so a project fresh from `sanity init` or the Deploy button boots and tells you what is left. See `web/.env.example` for the full template.
+> **Note:** Only `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are required; `pnpm dev` and `pnpm build` won't start without them. A variable left empty (`KEY=`) counts as unset. The recommended ones are warnings, so a project fresh from `sanity init` or the Deploy button boots and tells you what is left. A private dataset reads as empty until `SANITY_API_READ_TOKEN` is set. See `web/.env.example` for the full template.
 
 > **Note:** `SANITY_REVALIDATE_SECRET` protects `/api/revalidate` (called by the Sanity Function) and `/api/revalidate-all`. The function is declared in `sanity.blueprint.ts` and deployed with `pnpm blueprints:deploy`.
 
@@ -807,6 +826,9 @@ Walk through [`docs/guides/before-release.md`](docs/guides/before-release.md) be
 
 **Error: Missing homepage**
 - Create a page with slug `/` in Sanity Studio
+
+**The Next steps screen shows although the content is published**
+- The dataset is private and `SANITY_API_READ_TOKEN` is missing in that environment. Set a Viewer token and restart (on Vercel: redeploy). See [Dataset visibility](#dataset-visibility)
 
 **Error: Environment variable validation failed**
 - Check that all required environment variables are set in `web/.env`

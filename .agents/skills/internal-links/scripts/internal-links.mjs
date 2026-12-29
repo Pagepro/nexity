@@ -478,7 +478,7 @@ const fetchDocuments = async (items) => {
   if (fromFile) return { documents: fromFile, from: "file" };
   const env = sanityEnv();
   if (!env.projectId || !env.dataset) fail("No Sanity project: set SANITY_PROJECT_ID and SANITY_DATASET, or pass --documents=<file> from a Sanity MCP server (see sanity-query).");
-  if (!env.token) console.error("!! No read token: drafts are invisible, and a draft that exists would be overwritten by a copy of the published document. Set SANITY_API_READ_TOKEN.");
+  if (!env.token) console.error("!! No read token: a private dataset returns nothing. On a public one drafts are invisible, and a draft that exists would be overwritten by a copy of the published document. Set SANITY_API_READ_TOKEN.");
   const slugs = slugsFor(items.flatMap((item) => [item.sourcePath, item.targetPath]));
   return { documents: await sanityClient(env).query(documentsQuery, { slugs }), from: "api" };
 };
@@ -533,7 +533,7 @@ const sanityCheck = async () => {
   };
   print(result, () =>
     [
-      readArgument("documents") ? `Documents from ${readArgument("documents")} (MCP route).` : `Sanity: project ${env.projectId ?? "(unset)"}, dataset ${env.dataset ?? "(unset)"}; read token ${env.hasRead ? "yes" : "no (drafts invisible)"}, write token ${env.hasWrite ? "yes" : "no (needed only for sanity-apply --apply)"}.`,
+      readArgument("documents") ? `Documents from ${readArgument("documents")} (MCP route).` : `Sanity: project ${env.projectId ?? "(unset)"}, dataset ${env.dataset ?? "(unset)"}; read token ${env.hasRead ? "yes" : "no (a private dataset returns nothing; drafts invisible)"}, write token ${env.hasWrite ? "yes" : "no (needed only for sanity-apply --apply)"}.`,
       error ? `!! ${error}` : null,
       documents ? `${documents.length} documents with a slug read.` : null,
       shapes ? `Link annotations in use:\n${shapes.shapes.slice(0, 5).map((entry) => `  ${entry.count}× {${entry.shape}}`).join("\n") || "  none found"}` : null,

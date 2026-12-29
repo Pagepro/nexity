@@ -50,7 +50,7 @@ node $LF fix --rules=… [--to=auto|reference|path] [--apply] [--drafts=both|ski
 | `--include-broken` | own-domain only. Also convert links with no route to paths (default: leave them and list them) |
 | `--dataset=` | Overrides `NEXT_PUBLIC_SANITY_DATASET` |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Required |
-| `SANITY_API_READ_TOKEN` | Enough for `check` and the dry run; **without any token drafts are invisible** |
+| `SANITY_API_READ_TOKEN` | Enough for `check` and the dry run; **without any token a private dataset returns nothing, and a public one hides drafts** |
 | `SANITY_API_WRITE_TOKEN` (or `SANITY_API_TOKEN`) | Editor token, required for `--apply` |
 
 Ground rules: never read or print an `.env` file or a token (the script says what
@@ -139,8 +139,8 @@ suggested value next to it.
 draft can appear twice (published and draft); that is two values to fix, because
 publishing the draft would bring the old value back. Release versions
 (`versions.*`) are counted but never patched: tell the user to fix them in the
-release. If the script warns that no token was set, the draft numbers are missing;
-ask for a read token before going on.
+release. If the script warns that no token was set, a private dataset returned nothing
+and a public one returned no drafts; ask for a read token before going on.
 
 ## Step 2: ask which rules, and how
 

@@ -68,7 +68,8 @@ create command.) The CLI already made the project and dataset, the localhost COR
 origins, a read token (`SANITY_API_READ_TOKEN`, plus a write token when the template
 asks for one), wrote `web/.env.local` and `studio/.env`, and installed the
 dependencies. Mark Steps 1–2 done, fill the gaps `envs:validate` names in Step 3
-(usually `SANITY_REVALIDATE_SECRET`), then go on to Step 4.
+(usually `SANITY_REVALIDATE_SECRET`), check the dataset visibility (Step 2), then go on
+to Step 4.
 
 Then say which step you start at.
 
@@ -105,7 +106,13 @@ safest, because the seed replaces documents (Step 5).
 ```
 
 New project: sanity.io/manage → **Create new project**, note the project ID. Create the
-dataset if the wizard didn't: `! pnpm --filter <scope>/studio exec sanity dataset create production`.
+dataset if the wizard didn't: `! pnpm --filter <scope>/studio exec sanity dataset create production --visibility private`.
+
+The dataset is **private** by default. Check an existing one with
+`pnpm --filter <scope>/studio exec sanity dataset visibility get <dataset>` and switch a
+public one with `... sanity dataset visibility set <dataset> private`. Private needs
+Sanity's Growth plan or higher: on the Free plan say so and leave it public. Images and
+files stay public either way.
 
 Tokens: sanity.io/manage → project → **API → Tokens → Add API token**. The user creates
 them and keeps them at hand for Step 3, where they paste them into `web/.env.local`
@@ -113,11 +120,11 @@ themselves. Never ask for them in the chat:
 
 | Token | Permission | Variable | Why |
 |---|---|---|---|
-| Read token | **Viewer** | `SANITY_API_READ_TOKEN` | Recommended. Draft mode, the visual editor, a private dataset. Without it the site runs on a public dataset with draft mode off (`/api/draft-mode/enable` answers 500 with the reason) |
+| Read token | **Viewer** | `SANITY_API_READ_TOKEN` | Every read of the private dataset, draft mode, the visual editor. Without it a private dataset answers with empty results (the site shows the Next steps screen), and draft mode is off (`/api/draft-mode/enable` answers 500 with the reason) |
 | Write token | **Editor** | `SANITY_API_WRITE_TOKEN` | Only for scripts that write content (`pnpm seed`, a skill's `--apply` step). The older name `SANITY_API_TOKEN` still works. Revoke it when no script needs it |
 
-**Done when:** the user has the project ID, the dataset exists and the tokens they
-want are created.
+**Done when:** the user has the project ID, the dataset exists and is private (or the
+plan is Free), and the tokens they want are created.
 
 ## Step 3: environment files
 
@@ -153,7 +160,7 @@ screen. An empty value (`KEY=`) counts as unset.
 |---|---|---|
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | yes | The project ID from Step 2 |
 | `NEXT_PUBLIC_SANITY_DATASET` | yes | The dataset from Step 2 |
-| `SANITY_API_READ_TOKEN` | recommended | Viewer token |
+| `SANITY_API_READ_TOKEN` | on a private dataset | Viewer token. `envs:validate` only warns, but a private dataset reads as empty without it |
 | `SANITY_REVALIDATE_SECRET` | recommended | A random string: `openssl rand -hex 32`. The revalidate function sends it, so production must have the same value. Without it a published change waits for the 30-day cache |
 | `NEXT_PUBLIC_BASE_URL` | no | Unset falls back to the Vercel URL, else `http://localhost:3000` (`web/src/setup/base-url.ts`). Set it to the real domain once known. **No trailing slash** |
 | `SANITY_API_WRITE_TOKEN` | scripts only | Editor token |

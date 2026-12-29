@@ -46,7 +46,7 @@ Options
   --help                This text
 
 Env (web/.env.local, web/.env): NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET,
-SANITY_API_READ_TOKEN (drafts are invisible without a token), SANITY_API_WRITE_TOKEN for --apply.`;
+SANITY_API_READ_TOKEN (without a token a private dataset returns nothing), SANITY_API_WRITE_TOKEN for --apply.`;
 
 const PAGE_SIZE = 500;
 const ASSET_CHUNK = 200;
@@ -206,7 +206,7 @@ const scan = async () => {
   }
   const { counts } = manifest;
   console.log(`Alt scan — dataset=${dataset}, documents=${documents.length}, lang=${manifest.lang ?? "unknown (pass --lang=)"}`);
-  if (!hasToken) console.log("!! No token: drafts are invisible, only published documents were scanned.");
+  if (!hasToken) console.log("!! No token: a private dataset returns nothing, and drafts are invisible on a public one.");
   console.log(`\nImages: ${counts.usages} usages of ${counts.assets} assets in ${counts.documents} documents`);
   console.log(`  ${String(counts.missing).padStart(5)}  missing alt`);
   console.log(`  ${String(counts.hasAlt).padStart(5)}  have an alt`);

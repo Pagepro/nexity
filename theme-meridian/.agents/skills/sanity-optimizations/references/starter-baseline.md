@@ -14,6 +14,7 @@ search for the named symbol.
 | C1, C4 | Tag-cached published reads on the API CDN with `cacheMode: "noStale"`, so a purge never rebuilds a page from an old answer (two requests per read, the first for the sync tags); `perspective: "published"` explicit | `src/sanity/lib/read-published.ts` (`readPublished`), used by `fetchSanity`, `fetchPublished` and `src/lib/redirects.ts` |
 | C2, C5 | Drafts through `previewClient.fetch` (`useCdn: false`, one request per read, not defineLive's `sanityFetch`, which adds a sync-tag request) only when `draftMode()` is on, never on `NODE_ENV`; `<SanityLive />` mounted only with a validated browser token | `fetch.ts`, `src/ui/VisualEditingControls.tsx`, `src/sanity/lib/preview-token.ts` |
 | C6, Q4, Q11 | Listings paginate on the server through route handlers, clamped integer slices, real GROQ params | `src/app/api/blog/posts/route.ts`, `api/case-studies`, `api/podcast/episodes`, `src/sanity/lib/queries/blog.ts` |
+| C3 | Every site client carries the server-only `SANITY_API_READ_TOKEN` (the dataset is private; the API CDN caches per token), and no client module imports it | `src/sanity/lib/client.ts`, `src/lib/redirects.ts`, `src/sanity/lib/token.ts` |
 | C7 | `requestTagPrefix: "web"` on every site client, plus a `tag` per read (its first type tag) | `src/sanity/lib/client.ts`, `fetch.ts`, `fetch-published.ts`, `src/lib/redirects.ts` |
 | C8 | `fetch.ts` is a `"use server"` module and no client module imports it | `fetch.ts`; keep it that way |
 | K1 | Every published fetch: global `sanity` tag + type tags + 30-day `revalidate` safety net | `fetch.ts`, `fetch-published.ts`, `src/sanity/lib/tags.ts` |
@@ -44,4 +45,3 @@ search for the named symbol.
 | I5 | Info | `src/lib/schema-org/*` | JSON-LD logo and image URLs are raw originals | Fine for crawlers; transform if originals are huge | — |
 | I2 | Info | `next.config.ts` `images` | 2 formats × 4 qualities (75, 80 default, 85, 90, all used) × 16 widths: many potential transformations per image; fine on Pro, watch the 5k Hobby cap | Trim `qualities` to two, or a Sanity loader | Vercel image cost |
 | K8 | Low | `src/app/llms.txt/route.ts`, `/api/markdown` | Dynamic: one function invocation per request (Data Cache hit, no Sanity read) | `llms.txt` can be static and tag-purged | Invocations only |
-| C3 | Info | `src/sanity/lib/client.ts` | The shared client carries `SANITY_API_READ_TOKEN` on published reads (server env, cached per token) | On a public dataset, drop the token outside draft mode | None, hygiene |

@@ -264,7 +264,7 @@ const main = async () => {
       return;
     }
     console.log(`Link check — ${headerLine}`);
-    if (!token) console.log("!! No token: drafts are invisible, only published documents were scanned.");
+    if (!token) console.log("!! No token: a private dataset returns nothing, and drafts are invisible on a public one.");
     if (!ownHosts.size) console.log("!! No site domain: own-domain URLs were not checked for slashes.");
     console.log(`\nFindings: ${summary.total} in ${summary.documents} document(s)\n`);
     printTable(summary.table);
@@ -332,7 +332,7 @@ const main = async () => {
     console.log(
       `${isApply ? "APPLY" : "DRY RUN (nothing written; add --apply)"} — ${headerLine}, --to=${mode}, --drafts=${drafts}${includeBroken ? ", --include-broken" : ""}${verifyHttps ? ", --verify-https" : ""}`,
     );
-    if (!token) console.log("!! No token: drafts are invisible and were not considered.");
+    if (!token) console.log("!! No token: a private dataset returns nothing, and drafts were not considered on a public one.");
     console.log(
       `\nFound ${summary.total}; ${isApply ? "changing" : "would change"} ${changes.length} value(s) in ${patches.length} document(s): ${
         Object.entries(byAction).map(([action, count]) => `${count} ${action}`).join(", ") || "nothing"
