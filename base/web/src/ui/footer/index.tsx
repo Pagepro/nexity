@@ -7,7 +7,7 @@ import Navigation from "./Navigation";
 import SubscribeBand from "./SubscribeBand";
 
 const Footer = async () => {
-  const [{ subscribeHeading, subscribeCtas, social, navigation }, site] =
+  const [{ _rev, subscribeHeading, subscribeCtas, social, navigation }, site] =
     await Promise.all([
       getFooter(),
       // Without Site settings the footer still renders, just without the name.
@@ -16,6 +16,8 @@ const Footer = async () => {
 
   return (
     <footer className="border-t border-border bg-card-muted py-16 text-card-foreground md:py-24">
+      {/* React moves this to `<head>`; the Studio badge reads it. */}
+      <meta name="sanity-rev-footer" content={_rev} />
       <div className="section flex flex-col gap-16 md:gap-24">
         <SubscribeBand heading={subscribeHeading} ctas={subscribeCtas} />
 

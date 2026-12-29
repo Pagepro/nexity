@@ -12,6 +12,7 @@ import { SANITY_TAGS } from "../tags";
 
 const SiteQuery = defineQuery(`
 *[_type == 'site'][0] {
+  _rev,
   title,
   logo {
     ${IMAGE_FRAGMENT}

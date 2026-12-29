@@ -191,7 +191,7 @@ Single-document types (`site`, `header`, `footer`, the listing pages) use Sanity
 
 ## "On the site" Badge (`studio/src/sanity/ui/site-status-badge.ts`)
 
-Tells the editor whether the public page shows the published version. It asks the page itself (its `sanity-rev` meta tag), so **never write a status document** for this: writes to the dataset delay Sanity's CDN refresh. `sitePath` in `web/sanity.config.ts` turns it on, in production only, for every document `resolveUrl` gives a path to. Documents without a page (header, testimonials) have no badge.
+Tells the editor whether the public page shows the published version. It asks the page itself (its `sanity-rev` meta tag), so **never write a status document** for this: writes to the dataset delay Sanity's CDN refresh. `sitePath` in `web/sanity.config.ts` turns it on, in production only, for every document `resolveUrl` gives a path to. The header, footer and site settings are checked on the homepage, through the `sanity-rev-<type>` tags the header and footer components print (`SHARED_TYPES` in `lib/site-status.ts`). Other documents without a page (testimonials) have no badge.
 
 ## After Schema Changes
 

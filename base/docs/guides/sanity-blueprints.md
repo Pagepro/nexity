@@ -29,7 +29,8 @@ everything by hand.
 **Editors see the result in the Studio.** On a document with its own page, a badge beside
 Publish reads "Updating the site…", then "On the site", or "Not on the site yet" after five
 minutes. It opens the public page and compares its `sanity-rev` meta tag with the published
-revision, so it needs the embedded Studio (`/admin`) on the live site.
+revision, so it needs the embedded Studio (`/admin`) on the live site. The header, footer and
+site settings are checked on the homepage.
 
 **One function of this type per dataset.** A second stack on the same dataset fails to
 deploy it (`a sync tag invalidation subscription already exists`), so two sites on one
