@@ -54,7 +54,7 @@ All files in the same section folder — no nested subdirectories. Reference: `w
 
 ## Client-Side Query String State
 
-For filtering/pagination with URL query strings, use `useState` + `window.history.pushState` (instant) instead of `router.push` (triggers server navigation, causes noticeable delay). Read initial state from `useSearchParams()` on mount, then manage locally. Listen to `popstate` for browser back/forward support.
+For filtering/pagination with URL query strings, use `useState` + `window.history.pushState` (instant) instead of `router.push` (triggers server navigation, causes noticeable delay). Read initial state from `useSearchParams()` on mount, then manage locally. Listen to `popstate` for browser back/forward support. Don't push after `popstate`: it repeats the entry and drops the forward ones.
 
 ## Images & Links
 
