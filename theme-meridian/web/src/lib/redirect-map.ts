@@ -4,7 +4,7 @@
 
 export const REDIRECT_TTL_SECONDS = 4 * 60 * 60;
 
-// The real propagation delay for a new redirect: the webhook purges the server cache, but
+// The real propagation delay for a new redirect: a publish purges the server cache, but
 // each running instance keeps its own in-memory copy this long.
 export const PROXY_MEMO_TTL_MS = 60_000;
 

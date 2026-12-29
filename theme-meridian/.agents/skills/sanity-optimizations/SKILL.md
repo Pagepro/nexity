@@ -146,8 +146,9 @@ assets). Do not start without an answer.
   then `pnpm -C web typecheck` and the tests.
 - A projection change changes the generated types: fix every consumer and, in the starter, the
   Sections Gallery fixtures; then run the `groq-parity-reviewer` agent (or walk its checklist).
-- Tag changes touch both sides: the fetch call site and the webhook mapping (`tags.ts` →
-  `tagsForDocumentType` in the starter). Publish a test document and confirm the route updates.
+- Purging: the starter purges by Sanity sync tags, so a query change needs no tag work. In a
+  project with its own tag map, change both the fetch call site and the webhook mapping.
+  Publish a test document and confirm the route updates.
 - Re-run the measurement that found the problem (query size, fetch log, build table, headers)
   and put before/after in the summary. No saving is claimed without a second measurement.
 - Don't change the image pipeline (loader vs optimizer) on your own: it trades Vercel cost against

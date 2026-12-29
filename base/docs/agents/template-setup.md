@@ -51,7 +51,7 @@ Also on setup (not a rename, but "change first"):
   `web/src/setup/env-recommendations.ts` so the Next steps screen and `envs:validate`
   surface it.
 - **Link the Sanity blueprint** (root `sanity.blueprint.ts`, CORS + revalidate
-  webhook) to the new project: `sanity blueprints init . --project-id <id> --stack-name production`
+  function) to the new project: `sanity blueprints init . --project-id <id> --stack-name production`
   from the repo root, then `pnpm blueprints:plan` / `pnpm blueprints:deploy`. Set
   `SANITY_BLUEPRINT_SITE_URL` once the domain is known. See
   [`docs/guides/sanity-blueprints.md`](../guides/sanity-blueprints.md).

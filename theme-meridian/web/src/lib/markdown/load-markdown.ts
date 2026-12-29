@@ -25,14 +25,7 @@ import {
   PodcastListingPageQuery,
   buildPodcastEpisodesPageQuery,
 } from "@/sanity/lib/queries/podcast";
-import {
-  SANITY_TAGS,
-  caseStudyTag,
-  industryTag,
-  pageTag,
-  podcastEpisodeTag,
-  postTag,
-} from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type {
   BenchmarksListingPageQueryResult,
   BlogListingPageQueryResult,
@@ -118,7 +111,7 @@ const loadPage = async (slug: string): Promise<MarkdownResult | null> => {
   const page = await fetchPublished<PageQueryResult>({
     query: PageQuery,
     params: { slug },
-    tags: [SANITY_TAGS.page, pageTag(slug)],
+    tags: [SANITY_TAGS.page],
   });
   if (!page) return null;
 
@@ -144,7 +137,7 @@ const loadPost = async (slug: string): Promise<MarkdownResult | null> => {
   const post = await fetchPublished<PostDetailQueryResult>({
     query: PostDetailQuery,
     params: { slug: `blog/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS.post, postTag(slug)],
+    tags: [SANITY_TAGS.post],
   });
   if (!post) return null;
 
@@ -174,7 +167,7 @@ const loadCaseStudy = async (slug: string): Promise<MarkdownResult | null> => {
   const caseStudy = await fetchPublished<CaseStudyDetailQueryResult>({
     query: CaseStudyDetailQuery,
     params: { slug: `case-studies/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS["case-study"], caseStudyTag(slug)],
+    tags: [SANITY_TAGS["case-study"]],
   });
   if (!caseStudy) return null;
 
@@ -204,7 +197,7 @@ const loadEpisode = async (slug: string): Promise<MarkdownResult | null> => {
   const episode = await fetchPublished<PodcastEpisodeDetailQueryResult>({
     query: PodcastEpisodeDetailQuery,
     params: { slug: `podcast/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS["podcast-episode"], podcastEpisodeTag(slug)],
+    tags: [SANITY_TAGS["podcast-episode"]],
   });
   if (!episode) return null;
 
@@ -396,7 +389,7 @@ const loadIndustry = async (slug: string): Promise<MarkdownResult | null> => {
   const industry = await fetchPublished<IndustryDetailQueryResult>({
     query: IndustryDetailQuery,
     params: { documentSlug: slug },
-    tags: [SANITY_TAGS.industry, industryTag(slug)],
+    tags: [SANITY_TAGS.industry],
   });
   if (!industry) return null;
 

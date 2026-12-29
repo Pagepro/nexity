@@ -9,6 +9,7 @@ import { SANITY_TAGS } from "../tags";
 
 const HeaderQuery = defineQuery(`
 *[_type == 'header'][0] {
+  _rev,
   title,
   menu[] {
     _key,

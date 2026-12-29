@@ -129,7 +129,7 @@ export const GettingStarted = ({ status }: GettingStartedProps) => {
             init” in the README.
           </li>
           <li>
-            Link the Sanity blueprint (CORS and the revalidate webhook):{" "}
+            Link the Sanity blueprint (CORS and the revalidate function):{" "}
             <Command>pnpm blueprints:plan</Command>, then{" "}
             <Command>pnpm blueprints:deploy</Command>.
           </li>

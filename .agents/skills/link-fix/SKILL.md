@@ -215,7 +215,7 @@ What `--apply` does, so you can explain it:
   separately. An editor with the document open sees the change arrive live.
 - **Idempotent**: a fixed value no longer matches any rule, so a second run finds
   nothing to do for it.
-- The API mutations fire the revalidate webhook (`sanity.blueprint.ts`) like a
+- The API mutations run the revalidate function (`sanity.blueprint.ts`) like a
   Studio edit, so the live site picks up the change without a deploy.
 
 ## Step 4: verify
@@ -239,7 +239,7 @@ If the count is right, go on. If not, find out why before re-running anything:
 | http findings remain with `--verify-https` | The host's https did not answer, or blocks scripts | Open the https URL; re-run without the flag (or keep the host with `--keep-http`) |
 | Slash findings flip after a config change | `trailingSlash` changed between runs | Settle the convention first, then run once |
 | Studio still shows the old value | The Studio tab was opened before the patch and is offline / stale | Reload the Studio |
-| The site still renders the old href | Cache not revalidated (webhook missing or failing) | `pnpm blueprints:plan`, or call `/api/revalidate-all`; the dataset itself is already fixed if `check` agrees |
+| The site still renders the old href | Cache not revalidated (revalidate function missing or failing) | `pnpm blueprints:plan`, or call `/api/revalidate-all`; the dataset itself is already fixed if `check` agrees |
 | A link kind is never found | A project-specific link object that doesn't use `type`/`external`/`internalPath`, or a routed type missing from `lib.mjs` | Add it to `lib.mjs`, re-run `check` |
 
 Spot-check one fixed page in the browser: an internal link should be root-relative

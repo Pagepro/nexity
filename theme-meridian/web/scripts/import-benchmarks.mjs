@@ -8,9 +8,8 @@
 // Usage (from web/): pnpm benchmarks:import [file.csv] [--dataset=name] [--write]
 //
 // The industry column holds an Industry's slug. The site shows a new quarter only after
-// Benchmark edition points to it. New records do not refresh the site by themselves (see the
-// webhook filter in sanity.blueprint.ts): publish Benchmark edition after adding records to a
-// quarter the site already shows.
+// Benchmark edition points to it. A large import delays Sanity's CDN refresh, so the next
+// publishes can take about two minutes to reach the site.
 //
 // Env (web/.env.local, then web/.env): NEXT_PUBLIC_SANITY_PROJECT_ID,
 // NEXT_PUBLIC_SANITY_DATASET, SANITY_API_WRITE_TOKEN (an Editor token).

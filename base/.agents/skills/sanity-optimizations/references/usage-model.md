@@ -70,10 +70,10 @@ Function, so each matched request is an invocation plus CPU time.
 - **Response size** = average JSON size of those responses. Measure it: run the query in
   Vision or `curl` the API and look at the byte count, or log `JSON.stringify(result).length`.
 - **Cached** = routes are static/ISR, every published fetch has `next.tags` + `revalidate`,
-  the webhook purges tags. Sanity is read at build time, after a publish, and on the small
+  the revalidate function or webhook purges tags. Sanity is read at build time, after a publish, and on the small
   share of views that miss (`1 - hitRatio`, default 1%: cold regions, evictions, routes
-  not prerendered). `--cachedTarget=api` (default) when tag-cached reads use `useCdn: false`,
-  as they should with a webhook purge; `cdn` when they go to the API CDN.
+  not prerendered). `--cachedTarget=cdn` when tag-cached reads go to the API CDN with
+  `cacheMode: "noStale"`, as in the starters; `api` (default) when they use `useCdn: false`.
 - **Uncached** = every page view renders on the server and every fetch reaches Sanity
   (dynamic route, `cache: "no-store"`, `revalidate: 0`, or fetches without explicit cache
   options on a dynamic route). `--uncachedTarget=cdn` when the client keeps

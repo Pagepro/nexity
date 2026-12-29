@@ -214,7 +214,7 @@ What `apply` does:
   touched.
 - **`--live`** (only when the user asks for it): patches the published document **and** its
   open draft, so publishing the draft later doesn't bring the old alt back. The revalidate
-  webhook updates the site like a Studio publish.
+  revalidate function updates the site like a Studio publish.
 - **Never replaces an alt that wasn't approved.** An empty alt is filled; a non-empty one is
   replaced only when the user approved that card (`overwrite`) **and** it still is the alt
   they saw. Changed since the review, replaced image, image moved: skipped and listed.

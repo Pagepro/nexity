@@ -9,7 +9,7 @@ import { client } from "@/sanity/lib/client";
 import { fetchSanity } from "@/sanity/lib/fetch";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
 import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
-import { SANITY_TAGS, pageTag } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { PageQueryResult, PageSlugsQueryResult } from "@/types/sanity.types";
 import { StructuredData } from "@/ui/components/structured-data";
 import Sections from "@/ui/sections";
@@ -22,7 +22,7 @@ const PageSlugsQuery = defineQuery(`*[
   _type == 'page' && defined(metadata.slug.current)
 ].metadata.slug.current`);
 
-// Only where the webhook purges `page`: elsewhere a page published after the list was cached
+// Only where a publish purges the list: elsewhere a page published after the list was cached
 // would 404 until the 30-day revalidate.
 const GUARD_UNKNOWN_SLUGS =
   process.env.VERCEL_ENV === "production" &&
@@ -60,7 +60,7 @@ const getPage = cache(async (slug: string) => {
   return fetchSanity<PageQueryResult>({
     query: PageQuery,
     params: { slug },
-    tags: [SANITY_TAGS.page, pageTag(slug)],
+    tags: [SANITY_TAGS.page],
   });
 });
 

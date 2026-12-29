@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { buildRevisionMeta } from "@/lib/document-revision";
 import { IS_INDEXABLE } from "@/lib/env";
 import { markdownPathFor } from "@/lib/markdown/negotiation";
 import { toOgImage } from "@/lib/og-image";
@@ -21,7 +22,7 @@ import {
   PodcastEpisodeSlugsQuery,
 } from "@/sanity/lib/queries/podcast";
 import { getSite, getSiteSchema } from "@/sanity/lib/queries/site";
-import { SANITY_TAGS, podcastEpisodeTag } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { PodcastEpisodeDetailQueryResult } from "@/types/sanity.types";
 import { AuthorByline } from "@/ui/components/author-byline";
 import { CopyMarkdownButton } from "@/ui/components/copy-markdown-button";
@@ -46,7 +47,7 @@ const getEpisode = cache(async (slug: string) =>
   fetchSanity<PodcastEpisodeDetailQueryResult>({
     query: PodcastEpisodeDetailQuery,
     params: { slug: `podcast/${slug}`, documentSlug: slug },
-    tags: [SANITY_TAGS["podcast-episode"], podcastEpisodeTag(slug)],
+    tags: [SANITY_TAGS["podcast-episode"]],
   }),
 );
 
@@ -251,6 +252,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
       images: toOgImage(ogImage),
     },
     ...buildRobotsAndAlternates(episode.metadata, url, { isIndexable: IS_INDEXABLE }),
+    ...buildRevisionMeta(episode),
   };
 };
 

@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Set up a new project from this Next.js + Sanity starter step by step, from `sanity init --template` or a plain `git clone` to a running site and go-live. Checks what is already done, then walks through Node and pnpm, `pnpm install`, the Sanity project and tokens, `web/.env.local` and `studio/.env(.local)`, linking `sanity.blueprint.ts` (CORS + revalidate webhook, `pnpm blueprints:plan` / `blueprints:deploy`), the first content (Studio, or `pnpm seed` when the project has it), checking `pnpm dev` and the Studio, the optional rename and brand files, and go-live on Vercel, stopping for confirmation after each step. Use when the user asks how to set up, bootstrap or start a project from the starter, to continue a half-done setup, which env vars to set, what the Next steps screen means, or why a fresh clone doesn't run.
+description: Set up a new project from this Next.js + Sanity starter step by step, from `sanity init --template` or a plain `git clone` to a running site and go-live. Checks what is already done, then walks through Node and pnpm, `pnpm install`, the Sanity project and tokens, `web/.env.local` and `studio/.env(.local)`, linking `sanity.blueprint.ts` (CORS + revalidate function, `pnpm blueprints:plan` / `blueprints:deploy`), the first content (Studio, or `pnpm seed` when the project has it), checking `pnpm dev` and the Studio, the optional rename and brand files, and go-live on Vercel, stopping for confirmation after each step. Use when the user asks how to set up, bootstrap or start a project from the starter, to continue a half-done setup, which env vars to set, what the Next steps screen means, or why a fresh clone doesn't run.
 ---
 
 # Set up a new project, step by step
@@ -154,7 +154,7 @@ screen. An empty value (`KEY=`) counts as unset.
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | yes | The project ID from Step 2 |
 | `NEXT_PUBLIC_SANITY_DATASET` | yes | The dataset from Step 2 |
 | `SANITY_API_READ_TOKEN` | recommended | Viewer token |
-| `SANITY_REVALIDATE_SECRET` | recommended | A random string: `openssl rand -hex 32`. The webhook signs with it, so production must have the same value. Without it a published change waits for the 30-day cache |
+| `SANITY_REVALIDATE_SECRET` | recommended | A random string: `openssl rand -hex 32`. The revalidate function sends it, so production must have the same value. Without it a published change waits for the 30-day cache |
 | `NEXT_PUBLIC_BASE_URL` | no | Unset falls back to the Vercel URL, else `http://localhost:3000` (`web/src/setup/base-url.ts`). Set it to the real domain once known. **No trailing slash** |
 | `SANITY_API_WRITE_TOKEN` | scripts only | Editor token |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | no | Defaults to `2024-12-01` |
@@ -182,13 +182,13 @@ common silent failure: the Studio edits one project while the site reads another
 **Done when:** `pnpm --filter <scope>/web envs:validate` passes, and the user confirms
 the studio file has the same project ID and dataset.
 
-## Step 4: link the Sanity blueprint (CORS + webhook)
+## Step 4: link the Sanity blueprint (CORS + revalidate function)
 
 **Check:** `.sanity/blueprint.config.json` exists and `pnpm blueprints:plan` shows no
 pending changes.
 
 `sanity.blueprint.ts` in the project root declares the CORS origins and the revalidate
-webhook. Full guide: `docs/guides/sanity-blueprints.md`.
+function. Full guide: `docs/guides/sanity-blueprints.md`.
 
 **Before `init`, settle the two blueprint variables** in `web/.env.local`. The blueprint
 reads them at `init`, `plan` and `deploy` and stops on anything that isn't a full
@@ -301,7 +301,7 @@ Report each as pass or fail:
 - `http://localhost:3000/admin` lets the user log in and lists the documents.
 - In the Studio, **Open in Visual Editor** on the homepage shows the page with overlays.
 - Editing a published page and viewing it **outside** draft mode still shows the old
-  version locally. That is expected: the revalidate webhook can't reach localhost, so
+  version locally. That is expected: the revalidate function can't reach localhost, so
   the published cache only refreshes on restart. Don't debug it.
 
 **Done when:** all four pass. Then suggest revoking the write token if no script needs
@@ -363,7 +363,7 @@ To work locally on a project created that way, clone it and
    recommended `web/` vars, `NEXT_PUBLIC_BASE_URL` set to the domain,
    `IS_INDEXABLE="false"` until launch day, and the **same** `SANITY_REVALIDATE_SECRET`
    as in the blueprint command below.
-2. **CORS + webhook for the domain**:
+2. **CORS + revalidate function for the domain**:
    ```bash
    SANITY_BLUEPRINT_SITE_URL=https://<domain> SANITY_REVALIDATE_SECRET=<prod secret> pnpm blueprints:plan
    ! SANITY_BLUEPRINT_SITE_URL=https://<domain> SANITY_REVALIDATE_SECRET=<prod secret> pnpm blueprints:deploy
@@ -375,7 +375,7 @@ To work locally on a project created that way, clone it and
 3. Until the dataset has content the deployed site shows the Next steps screen, and
    `/admin` can't log in until the domain is a CORS origin (step 2).
 4. Before launch, work through `docs/guides/before-release.md` with the user: indexing,
-   SEO title and description on every routed page, CORS, webhook, redirects, and a
+   SEO title and description on every routed page, CORS, revalidate function, redirects, and a
    Lighthouse or PageSpeed Insights run (mobile) on the homepage and one heavy page.
 
 **Done when:** the production URL serves the site, `/admin` logs in there, publishing a

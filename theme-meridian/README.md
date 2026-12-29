@@ -84,13 +84,13 @@ first real deploy.
 2. **Set the remaining env vars** that `sanity init` can't create:
    `SANITY_REVALIDATE_SECRET` (`openssl rand -hex 32`). `pnpm --filter @meridian/web envs:validate`
    and the Next steps screen list what is still missing.
-3. **Link the Sanity blueprint** (CORS + revalidate webhook). First check the
+3. **Link the Sanity blueprint** (CORS + revalidate function). First check the
    two blueprint variables in `web/.env.local`, because the blueprint reads them
    and refuses anything that isn't a full origin:
    - `SANITY_BLUEPRINT_SITE_URL`: **your site's URL** with the protocol and no
      trailing slash, e.g. `https://acme.com` or `https://acme.vercel.app`. Leave
      it **empty** until the site has a domain; then the stack starts empty, and
-     the site origin and the webhook come later.
+     the site origin and the function come later.
    - `SANITY_BLUEPRINT_EXTRA_ORIGINS`: optional, comma-separated, each with the
      protocol (`https://www.acme.com,https://*-acme-team.vercel.app`), or empty.
 
@@ -159,7 +159,7 @@ After the first deploy:
    `/admin` can't log in: set `SANITY_BLUEPRINT_SITE_URL` to the site's URL
    (`https://<project>.vercel.app` or your domain, with `https://`, no trailing
    slash) and deploy the blueprint ([`docs/guides/sanity-blueprints.md`](docs/guides/sanity-blueprints.md)).
-   That also creates the revalidate webhook. Without the blueprint, add the origin
+   That also creates the revalidate function. Without the blueprint, add the origin
    by hand in [sanity.io/manage](https://www.sanity.io/manage) → API → CORS origins
    with **Allow credentials** on; a later `blueprints:deploy` then fails with
    `409 Duplicate origin` until you delete it ([Link the Sanity blueprint](#next-steps-after-init), step 3).
@@ -196,7 +196,7 @@ Create them in [sanity.io/manage](https://www.sanity.io/manage) → your project
 
 `sanity init` (Option A) creates the read and the write token for you.
 
-Generate the webhook secret yourself: `openssl rand -hex 32`.
+Generate the revalidate secret yourself: `openssl rand -hex 32`.
 
 #### `web/.env` (or `web/.env.local`)
 
@@ -209,13 +209,13 @@ NEXT_PUBLIC_SANITY_DATASET=production
 
 # Recommended: the site runs without them, `envs:validate` and the Next steps screen warn
 SANITY_API_READ_TOKEN=your-read-token          # Viewer token: draft mode, visual editor + live updates, private datasets
-SANITY_REVALIDATE_SECRET=your-secret          # Webhook signing secret: `openssl rand -hex 32`; same value on Vercel
+SANITY_REVALIDATE_SECRET=your-secret          # Shared with the revalidate function: `openssl rand -hex 32`; same value on Vercel
 
 # Optional
 NEXT_PUBLIC_SANITY_API_VERSION=2024-12-01    # Unset: 2024-12-01 (src/sanity/lib/env.ts)
 NEXT_PUBLIC_BASE_URL=http://localhost:3000   # Must NOT end with a slash. Unset: the Vercel URL, else localhost:3000 (src/setup/base-url.ts)
 SANITY_API_WRITE_TOKEN=                       # Editor token, only for `pnpm seed`; revoke it after seeding
-SANITY_BLUEPRINT_SITE_URL=                    # Your site's URL, e.g. https://acme.com (with https://, no trailing slash); empty until known. Read only by sanity.blueprint.ts (site CORS origin + webhook)
+SANITY_BLUEPRINT_SITE_URL=                    # Your site's URL, e.g. https://acme.com (with https://, no trailing slash); empty until known. Read only by sanity.blueprint.ts (site CORS origin + function)
 SANITY_BLUEPRINT_EXTRA_ORIGINS=               # Comma-separated extra CORS origins, each with the protocol (www, preview wildcard); may stay empty
 HTTP_BASIC_AUTH=username:password             # Basic HTTP auth for dev/staging
 NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX                # Google Tag Manager ID
@@ -234,7 +234,7 @@ AI_CHAT_MODEL=google/gemini-2.5-flash         # Overrides the model picked in th
 
 > **Note:** Only `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` are required; `pnpm dev` and `pnpm build` won't start without them. A variable left empty (`KEY=`) counts as unset. The recommended ones are warnings, so a project fresh from `sanity init` or the Deploy button boots and tells you what is left. See `web/.env.example` for the full template.
 
-> **Note:** `SANITY_REVALIDATE_SECRET` signs the revalidate webhook (`/api/revalidate`, `/api/revalidate-all`). The webhook itself is declared in `sanity.blueprint.ts` and deployed with `pnpm blueprints:deploy`.
+> **Note:** `SANITY_REVALIDATE_SECRET` protects `/api/revalidate` (called by the Sanity Function) and `/api/revalidate-all`. The function is declared in `sanity.blueprint.ts` and deployed with `pnpm blueprints:deploy`.
 
 #### `studio/.env`
 
@@ -346,8 +346,8 @@ Run `pnpm typecheck`, then `pnpm dev`, and confirm:
 
 **Expected locally, not a bug:** after you edit and publish a page that was already
 published, the site outside draft mode keeps showing the old version. Published reads
-are cached by tag, and only the Sanity webhook purges that cache, which can't reach
-localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the secret.
+are cached by tag, and only the Sanity Function purges that cache, and it
+can't reach localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the secret.
 
 ## What's Built In
 
@@ -358,7 +358,7 @@ localhost. Check edits in draft mode, or `POST /api/revalidate-all` with the sec
 ### Core Features
 
 - ✅ **Preview Mode** - Sanity visual editing with live preview (draft mode reads through the Live Content API)
-- ✅ **Tag-based revalidation** - Published reads are cached with Next cache tags and purged by the Sanity webhook (`/api/revalidate`). Locally the webhook can't reach you, so verify edits to already-published pages in draft mode (see [Troubleshooting](#troubleshooting))
+- ✅ **Tag-based revalidation** - Published reads are cached with Next cache tags and purged by a Sanity Function once Sanity's CDN has the change; a badge in the Studio says when it is on the site. Locally the function can't reach you, so verify edits to already-published pages in draft mode (see [Troubleshooting](#troubleshooting))
 - ✅ **Page Builder** - Flexible section-based page building system
 - ✅ **Section color theme** - Per-section Light / Dark / unset. Unset keeps the section's own design surface, and a stored theme always wins over it (`section-themed` + `bg-section-surface`). A transparent header over a dark first section switches to the dark palette when that section opts in with `data-header-overlay` (Hero does)
 - ✅ **Shared & Global Sections** - Reusable section bundles (shared) and path-matched before/after sections (global)
@@ -718,7 +718,7 @@ pnpm --filter @meridian/web ts:generate
 | `pnpm check:client` | Client-boundary check: heavy server-side modules (`RichText`, `Image`, `ButtonLink`, `cn()`, …) stay out of `"use client"` code ([web/AGENTS.md](web/AGENTS.md)) |
 | `pnpm format` / `pnpm format:check` | Format with Oxfmt / check formatting |
 | `pnpm typecheck` | Run TypeScript type checking in all packages |
-| `pnpm blueprints:plan` | Preview the diff of `sanity.blueprint.ts` (CORS origins + revalidate webhook) against the live Sanity project. Read-only |
+| `pnpm blueprints:plan` | Preview the diff of `sanity.blueprint.ts` (CORS origins + revalidate function) against the live Sanity project. Read-only |
 | `pnpm blueprints:deploy` | Apply that diff (run `plan` first) |
 | `pnpm blueprints:info` | Show what is deployed on the linked stack |
 | `pnpm dev:web:next` | Run `next dev` in `web/` without the `predev` env check and typegen |
@@ -747,7 +747,8 @@ pnpm --filter @meridian/web ts:generate
 .
 ├── package.json              # Root workspace scripts
 ├── pnpm-workspace.yaml       # Workspace package definitions
-├── sanity.blueprint.ts       # CORS origins + revalidate webhook (pnpm blueprints:*)
+├── functions/                # Sanity Functions (revalidate), deployed by the blueprint
+├── sanity.blueprint.ts       # CORS origins + revalidate function (pnpm blueprints:*)
 ├── LICENSE                   # MIT
 ├── AGENTS.md                 # Project rules for every coding agent (short; links docs/agents/)
 ├── CLAUDE.md                 # `@AGENTS.md`: loads AGENTS.md into Claude Code
@@ -843,7 +844,7 @@ Walk through [`docs/guides/before-release.md`](docs/guides/before-release.md) be
 - Check that the document has a valid slug
 
 **Published an edit, but localhost still shows the old page / `<head>`**
-- Published reads are tag-cached and only the webhook purges them, and it can't reach localhost. Check the change in draft mode (Studio → *Open In Visual Editor*, then open the page in the same browser; `/api/draft-mode/disable` afterwards), or `POST /api/revalidate-all` with the secret
+- Published reads are tag-cached and only the Sanity Function purges them, and it can't reach localhost. Check the change in draft mode (Studio → *Open In Visual Editor*, then open the page in the same browser; `/api/draft-mode/disable` afterwards), or `POST /api/revalidate-all` with the secret
 
 **No JSON-LD / everything is `noindex` locally**
 - Expected unless `IS_INDEXABLE="true"`. The page's own `noIndex` also suppresses JSON-LD and drops it from the sitemap

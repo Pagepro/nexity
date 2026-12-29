@@ -24,6 +24,9 @@ out
 build
 dist
 
+# Sanity Functions, built by `blueprints:deploy`
+functions/**/.build
+
 # misc
 .DS_Store
 *.pem

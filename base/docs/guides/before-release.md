@@ -362,7 +362,7 @@ The path matching is pure and tested in `utils/active-path.ts`.
 
 ### 6.1 CORS origins
 
-CORS origins and the revalidate webhook (6.2) are declared in
+CORS origins and the revalidate function (6.2) are declared in
 `sanity.blueprint.ts` (repo root). Set the production domain and apply both at once:
 
 ```bash
@@ -397,22 +397,21 @@ live: `pnpm --filter @nexity/studio exec sanity cors list`.
   the production domain, open a page in the Presentation tool, and confirm that
   visual editing loads.
 
-### 6.2 Revalidation webhook and tokens
+### 6.2 Revalidation function and tokens
 
-- **Check:** a Sanity webhook for the **production dataset** posts to
-  `$SITE/api/revalidate`. It projects `_type` and the slug, and it sends the
-  `SANITY_REVALIDATE_SECRET` header (see
-  [`sanity-blueprints.md`](./sanity-blueprints.md)).
-  The webhook must target the real domain, not a preview URL. It is deployed
-  from `sanity.blueprint.ts` (repo root) (6.1). Delete any hand-made copy in
-  sanity.io/manage → API → Webhooks, or every publish revalidates twice.
+- **Check:** the `revalidate` Sanity Function is deployed for the **production dataset**
+  (`pnpm blueprints:info`) and posts to `$SITE/api/revalidate` on the real domain, not a
+  preview URL. It is deployed from `sanity.blueprint.ts` (6.1). No webhook is needed:
+  delete a hand-made one in sanity.io/manage → API → Webhooks.
 - **Command:**
   ```bash
   curl -s -o /dev/null -w '%{http_code}\n' -X POST $SITE/api/revalidate-all          # 401 without the secret
+  curl -s -o /dev/null -w '%{http_code}\n' -X POST $SITE/api/revalidate              # 401 without the secret
   curl -s -X POST -H "x-vercel-webhook-secret: $SANITY_REVALIDATE_SECRET" $SITE/api/revalidate-all
   ```
 - **Good:** 401 without the header, 200 with it. Edit and publish a page title,
-  and the live page shows the change within about a minute, with no deploy.
+  and the live page shows the change within about a minute, with no deploy. The
+  badge beside Publish in the Studio then reads "On the site".
   Check a **listing** that shows the document too (the blog grid for a post),
   not only the document's own page.
 - Rotate or remove any write token used to import content. The deployed site needs

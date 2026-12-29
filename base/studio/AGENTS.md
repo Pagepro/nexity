@@ -189,6 +189,10 @@ Single-document types (`site`, `header`, `footer`, the listing pages) use Sanity
 - **Missing document (new project / fresh dataset):** the structure item still opens. Studio shows an empty "New …" form bound to the fixed `documentId`, the first edit creates the draft under that `_id`, and Publish creates the document. Blocking Delete/Unpublish doesn't affect this. Until `site`, `header` and `footer` (and a page with slug `/`) are **published**, the frontend layout renders the Next steps screen instead of the site (`getSetupStatus()` → `web/src/ui/getting-started/`); it no longer crashes the build. A missing listing-page singleton still 404s its route. There is no sample content: create them in the Studio (or import an ndjson, see above).
 - `S.documentTypeListItems()` excludes singleton types automatically — no manual `filter()`.
 
+## "On the site" Badge (`studio/src/sanity/ui/site-status-badge.ts`)
+
+Tells the editor whether the public page shows the published version. It asks the page itself (its `sanity-rev` meta tag), so **never write a status document** for this: writes to the dataset delay Sanity's CDN refresh. `sitePath` in `web/sanity.config.ts` turns it on, in production only, for every document `resolveUrl` gives a path to. The header, footer and site settings are checked on the homepage, through the `sanity-rev-<type>` tags the header and footer components print (`SHARED_TYPES` in `lib/site-status.ts`). Other documents without a page (testimonials) have no badge.
+
 ## After Schema Changes
 
 Always regenerate types:

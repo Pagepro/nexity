@@ -31,7 +31,7 @@ JSON-LD, `llms.txt` and a Markdown version of every page.
 ## Guides
 
 - **[guides/sanity-blueprints.md](./guides/sanity-blueprints.md)**: CORS origins and
-  the revalidate webhook as code (root `sanity.blueprint.ts`): env, first run,
+  the revalidate function as code (root `sanity.blueprint.ts`): env, first run,
   plan/deploy, moving off hand-made resources.
 - **[guides/before-release.md](./guides/before-release.md)**: pre-launch checklist:
   what to check on the deployed site, the exact command for each check, and what

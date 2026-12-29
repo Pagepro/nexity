@@ -11,6 +11,7 @@ import { SANITY_TAGS } from "../tags";
 
 const FooterQuery = defineQuery(`
 *[_type == 'footer'][0] {
+  _rev,
   subscribeHeading,
   subscribeCtas[] { ${CTA_FRAGMENT} },
   subscribeExcludePaths,

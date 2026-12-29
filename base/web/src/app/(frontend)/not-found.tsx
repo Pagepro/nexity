@@ -4,7 +4,7 @@ import { buildSeoTitle } from "@/lib/seo-title";
 import { fetchSanity } from "@/sanity/lib/fetch";
 import { fetchGlobalSections } from "@/sanity/lib/queries/global-sections";
 import { getSite } from "@/sanity/lib/queries/site";
-import { SANITY_TAGS, pageTag } from "@/sanity/lib/tags";
+import { SANITY_TAGS } from "@/sanity/lib/tags";
 import type { NotFoundQueryResult } from "@/types/sanity.types";
 import { ErrorState } from "@/ui/error-state";
 import Sections from "@/ui/sections";
@@ -20,7 +20,7 @@ async function get404() {
     params: {
       slug: NOT_FOUND_SLUG,
     },
-    tags: [SANITY_TAGS.page, pageTag(NOT_FOUND_SLUG), SANITY_TAGS["global-section"]],
+    tags: [SANITY_TAGS.page, SANITY_TAGS["global-section"]],
   });
 
   return response;
