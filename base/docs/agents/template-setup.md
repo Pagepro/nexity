@@ -36,9 +36,12 @@ Also on setup (not a rename, but "change first"):
 - **Sanity project** — set `SANITY_STUDIO_PROJECT_ID`, `NEXT_PUBLIC_SANITY_PROJECT_ID`
   and dataset in `studio/.env` / `web/.env` (or `web/.env.local`, which `sanity init`
   writes and every script reads) to the new project's values. Project IDs are
-  **env-driven, never hardcoded** — no code edit needed.
+  **env-driven, never hardcoded** — no code edit needed. Keep the dataset **private**
+  (`sanity dataset visibility set <dataset> private`; Growth plan or higher).
 - **First content** — on an empty dataset every route shows the Next steps screen
   (`web/src/ui/getting-started/`, gated by `getSetupStatus()` in the frontend layout).
+  A private dataset read without `SANITY_API_READ_TOKEN` looks the same: it answers
+  with empty results, not an error.
   There is no sample content: create and publish Site settings, Header, Footer and a page with
   the slug `/` in the Studio (`/admin`), then the listing pages (Blog, Case studies)
   you need; their routes 404 until they exist. The Sections Gallery needs

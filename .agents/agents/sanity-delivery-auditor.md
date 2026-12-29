@@ -50,17 +50,19 @@ Each finding needs a file and line.
   not cache uses `useCdn: true`, or every view bills the live API. Find: `rg -n "useCdn|cacheMode" src`.
 - **C2. Drafts only in draft mode.** Draft reads use `useCdn: false` / `perspective: "drafts"`
   and run only when `draftMode()` is enabled, never because `NODE_ENV === "development"`.
-- **C3. Tokens.** A server read token is fine (the API CDN caches per token); no token in a
-  `NEXT_PUBLIC_*` variable or in a module a client component imports. On a public dataset the
-  token on published reads is unnecessary (Info).
+- **C3. Tokens.** Assume the dataset is private: every content read carries the server read
+  token (the API CDN caches per token). Never advise removing it. A read without a token
+  (`createClient` with no `token`, a browser query) gets HTTP 200 with empty results from a
+  private dataset, not an error (High). No token in a `NEXT_PUBLIC_*` variable or in a module
+  a client component imports. Find: `rg -n "createClient|token" src`.
 - **C4. Perspective explicit:** `perspective: "published"` on public reads, so a token with
   draft access never leaks drafts (Critical when missing with such a token).
 - **C5. Live Content API only for editors.** `defineLive` / `<SanityLive />` open an SSE stream
   per browser and bill the live API: mounted only in draft mode, with a validated browser token
   (an invalid one reconnects in a loop).
 - **C6. No browser-side Sanity reads.** A client component that queries Sanity makes one request
-  per visitor and ships `@sanity/client`; use server reads or a route handler that reads through
-  the Data Cache.
+  per visitor, ships `@sanity/client` and returns nothing from a private dataset; use server
+  reads or a route handler that reads through the Data Cache.
 - **C7. Request tags.** `requestTagPrefix` on the client (and `tag` per fetch) attribute usage per
   route in Sanity's request logs (Low).
 - **C8. Fetch helpers are not callable from the browser.** A `"use server"` module exports Server

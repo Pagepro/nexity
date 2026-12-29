@@ -4,7 +4,7 @@ export const RECOMMENDED_ENV = [
   {
     name: "SANITY_API_READ_TOKEN",
     purpose:
-      "Draft mode, the visual editor and its live updates. A private dataset can't be read without it either.",
+      "A private dataset answers every query with empty results without it. Also needed for draft mode, the visual editor and its live updates.",
   },
   {
     name: "SANITY_REVALIDATE_SECRET",

@@ -83,6 +83,7 @@ All Sanity reads go through `fetchSanity` (`@/sanity/lib/fetch`). It returns the
 const site = await fetchSanity<SiteQueryResult>({ query: SiteQuery, tags: [SANITY_TAGS.site] });
 ```
 
+- **The dataset is private.** Read it on the server through these helpers: a browser query or a client without `SANITY_API_READ_TOKEN` gets empty results, not an error.
 - **Preview is driven ONLY by draft mode** (`(await draftMode()).isEnabled`) — **never** by `dev`/`NODE_ENV`. Gating preview on `dev` makes every local render hit the uncached API and burns quota.
 - **Published reads go through `readPublished`** (`@/sanity/lib/read-published`: pages, Markdown, redirects alike): cache tags, a long `revalidate`, and the API CDN with `cacheMode: "noStale"`. Never drop `noStale`: a plain CDN read can return the old value for a minute or more after a publish, and the rebuilt page would keep it. It makes two requests, the first only for the sync tags.
 - **The Live Content API (`<SanityLive />` from `defineLive`) is editor-only.** It bills against `api.sanity.io` and opens a browser SSE stream. `<SanityLive />` must mount **only in draft mode** — `VisualEditingControls` returns `null` outside draft mode so public traffic never touches it. Never mount `<SanityLive />` for regular visitors (even "deferred").

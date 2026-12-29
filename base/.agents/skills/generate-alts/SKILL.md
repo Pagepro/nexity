@@ -57,7 +57,7 @@ node $ALTS --help                     # every option
 | `--dir=` | Working folder, default `../.alts` (the project root) |
 | `--dataset=` | Overrides `NEXT_PUBLIC_SANITY_DATASET` |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Required for `scan` and `apply` |
-| `SANITY_API_READ_TOKEN` | Without any token drafts are invisible |
+| `SANITY_API_READ_TOKEN` | Without any token a private dataset returns nothing, and a public one hides drafts |
 | `SANITY_API_WRITE_TOKEN` (or `SANITY_API_TOKEN`) | Editor token, required for `apply --apply` |
 
 Never read or print an `.env` file or a token; the script says what is missing. Creating a
@@ -86,7 +86,8 @@ comes back in the next `batches`.
 Run `scan` and report the counts: usages, assets, documents, **missing**, **has alt**,
 **decorative** (empty, and either a decorative field such as a background, or decided
 earlier), fields without an alt, and missing alts by document type. If it warns that
-there was no token, ask for a read token first: draft-only images would be missing.
+there was no token, ask for a read token first: a private dataset returns nothing
+without one, and a public one leaves out draft-only images.
 
 Settle the **content language**. The script's guess comes from `<html lang>`; check it
 against the actual copy and `BRAND.md` (voice, product names, terms the brand uses). The

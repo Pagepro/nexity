@@ -414,6 +414,23 @@ live: `pnpm --filter @meridian/studio exec sanity cors list`.
 - Rotate or remove any write token used for seeding. The deployed site needs
   only `SANITY_API_READ_TOKEN`.
 
+### 6.3 The dataset is private
+
+- **Check:** nobody can read the production dataset without a token. A private
+  dataset needs Sanity's Growth plan or higher; on the Free plan skip this check.
+- **Command:**
+  ```bash
+  pnpm --filter @meridian/studio exec sanity dataset visibility get $DATASET
+  curl -s "https://$PROJECT_ID.api.sanity.io/v2024-10-01/data/query/$DATASET?query=count(*)"
+  ```
+- **Good:** `private`, and the query answers `"result":0`. If it is public, first
+  set `SANITY_API_READ_TOKEN` in every Vercel environment (8.2), then run
+  `pnpm --filter @meridian/studio exec sanity dataset visibility set $DATASET private`.
+- **Trap:** a private dataset answers a read without a token with HTTP 200 and
+  empty results. A missing token then looks like an empty dataset: the site
+  shows the Next steps screen and caches it. Images and files stay public, because
+  private covers documents only.
+
 ---
 
 ## 7. Cookie consent and analytics

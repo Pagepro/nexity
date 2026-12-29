@@ -209,7 +209,7 @@ After adding or renaming a schema type:
 2. **Restart the web dev server** (`pnpm dev:web`) so it reloads `SECTION_MAP` (`map.ts`) and the `SECTION_BRANCHES_QUERY` GROQ branch.
 3. Only **then** create/edit documents that use the new type. If a doc was already touched by the stale Studio, re-import or re-create it.
 
-Debugging "missing content": query the dataset directly and compare perspectives (`raw` / `drafts` / `published`) before assuming an HMR/build problem — in dev the frontend reads `drafts`, while imports and scripts write `published`. A Studio still running an old schema also strips unknown section types on save, so restart it after adding a section.
+Debugging "missing content": query the dataset directly, with a token (it is private: an anonymous query returns nothing), and compare perspectives (`raw` / `drafts` / `published`) before assuming an HMR/build problem — in dev the frontend reads `drafts`, while imports and scripts write `published`. A Studio still running an old schema also strips unknown section types on save, so restart it after adding a section.
 
 ### Creating Reusable Fragment Types
 

@@ -28,6 +28,9 @@ API CDN facts that matter for the model ([API CDN docs](https://www.sanity.io/do
   characters.
 - Authenticated requests are cached too, segmented per token. A token on a `useCdn: true`
   client (`@sanity/client` 3+) no longer forces the live API.
+- A private dataset (Growth and up) is cached by the regional API CDN only, not by the global
+  layer in front of it. A request without a token gets HTTP 200 with empty results and still
+  counts against the quota.
 - `perspective: "drafts"` (or any multi-perspective array) makes `@sanity/client` drop
   the CDN and call the live API (verified in `@sanity/client` 8.9 source,
   `_prepareRequest`).
