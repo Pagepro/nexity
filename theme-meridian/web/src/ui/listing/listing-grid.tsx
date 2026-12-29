@@ -85,7 +85,7 @@ const ListingGrid = <TItem extends ListingItem>({
 
   const requestIdRef = useRef(0);
   const isFirstFetchRun = useRef(true);
-  const isFirstUrlRun = useRef(true);
+  const isViewFromUrl = useRef(true);
 
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const clampedPage = clampPage(page, totalPages);
@@ -154,22 +154,22 @@ const ListingGrid = <TItem extends ListingItem>({
   ]);
 
   useEffect(() => {
-    if (isFirstUrlRun.current) {
-      isFirstUrlRun.current = false;
+    // On load and after Back or Forward the view comes from the URL: a push would repeat
+    // the entry and drop the forward ones.
+    if (isViewFromUrl.current) return;
 
-      return;
+    const url = buildListingUrl(categorySlug, debouncedQuery.trim(), clampedPage);
+
+    if (url !== (window.location.search || window.location.pathname)) {
+      window.history.pushState(null, "", url);
     }
-
-    window.history.pushState(
-      null,
-      "",
-      buildListingUrl(categorySlug, debouncedQuery.trim(), clampedPage),
-    );
-  }, [categorySlug, debouncedQuery, clampedPage]);
+    // `page` too: right after Back it can change while the old `total` holds `clampedPage` at 1.
+  }, [categorySlug, debouncedQuery, page, clampedPage]);
 
   const handlePopState = useCallback(() => {
     const next = readState(new URLSearchParams(window.location.search), categories);
 
+    isViewFromUrl.current = true;
     setCategorySlug(next.categorySlug);
     setQuery(next.query);
     setDebouncedQuery(next.query);
@@ -183,16 +183,19 @@ const ListingGrid = <TItem extends ListingItem>({
   }, [handlePopState]);
 
   const handleCategoryChange = (slug: string) => {
+    isViewFromUrl.current = false;
     setCategorySlug(slug);
     setPage(1);
   };
 
   const handleSearch = (value: string) => {
+    isViewFromUrl.current = false;
     setQuery(value);
     setPage(1);
   };
 
   const handlePageChange = (nextPage: number) => {
+    isViewFromUrl.current = false;
     setPage(nextPage);
     sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
